@@ -454,6 +454,10 @@ body.habbo .hudtog:hover{background:rgba(255,255,255,.28)}
 .thct{color:#dfe4ff;overflow-wrap:anywhere}
 .thcm.q{background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.45);border-radius:9px;padding:5px 6px}
 .thcm.mine .thct{color:#bfe3ff}.thcm.wh{opacity:.85}
+.thrxb{margin-left:4px;padding:0 4px;font-size:12px;line-height:16px;background:transparent;border:0;opacity:.55;cursor:pointer}.thcm:hover .thrxb{opacity:1}
+.thrx2{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.thrx2 button{display:inline-flex;align-items:center;gap:3px;padding:0 6px 0 4px;border-radius:999px;font-size:11.5px;line-height:18px;background:#22284a;border:1px solid #39407a;color:#fff;cursor:pointer}
+.thrx2 button b{font-size:10.5px;color:#aab3d9}.thrx2 button.on{border-color:#ffd23f;background:#3a3420}.thrx2 button.on b{color:#ffd23f}
 .thci{display:flex;gap:6px;padding:8px;border-top:1px solid #262c4a}
 .thci input{flex:1;min-width:0;background:#171b2d;border:1px solid #39407a;color:#fff;border-radius:9px;padding:7px 9px;font-size:13px}
 .thci button{padding:6px 11px;background:#8b5cf6;border-color:#8b5cf6;color:#fff;font-weight:800}
@@ -473,6 +477,9 @@ body.habbo .hudtog:hover{background:rgba(255,255,255,.28)}
 .thscr video[hidden],.thscr img[hidden]{display:none}
 .thmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cfd6ff;font-size:18px;font-weight:700;text-align:center;padding:20px}
 .thmsg[hidden]{display:none}
+.thmsg .thsrv{margin-top:12px;padding:8px 16px;font-size:14px;font-weight:800;border-radius:999px;background:#ffd23f;border-color:#ffd23f;color:#1d2233;cursor:pointer;pointer-events:auto}
+.thmsg .thsrvn{font-size:12px;font-weight:600;color:#aab3d9;margin-top:6px}
+
 .thhear{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:10px 18px;font-size:14px;font-weight:800;background:#ffd23f;border-color:#ffd23f;color:#1d2233}
 .thhear[hidden]{display:none}
 body.thv #stage,body.thv #bubbles{top:80vh;top:80dvh}
@@ -735,6 +742,21 @@ body.habbo .wd-it.on{border-color:#e8342e;box-shadow:inset 0 0 0 2px rgba(255,25
 img.imgm{display:block;max-width:220px;max-height:200px;width:auto;height:auto;border-radius:8px;background:var(--color-surface-active)}
 .bub.speech img.imgb2,.hbc img.imgb2{display:inline-block;vertical-align:middle;max-height:64px;max-width:96px;border-radius:6px;margin-left:2px}
 .hbc .imgb2{max-height:56px}
+.msg .rp.rxb{margin-left:0}
+.msg .mrx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.msg.mine .mrx{justify-content:flex-end}
+.msg .mrx button{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 5px;border-radius:999px;font-size:12px;line-height:18px;background:var(--color-surface);border:1px solid var(--color-border-light);color:var(--color-text);cursor:pointer}
+.msg .mrx button b{font-size:11px;font-weight:800;color:var(--color-text-muted)}
+.msg .mrx button.on{border-color:var(--page-accent);background:color-mix(in srgb,var(--page-accent) 14%,var(--color-surface))}
+.msg .mrx button.on b{color:var(--page-accent)}
+.msg .mrx button.pop{animation:rxPop .35s ease-out}
+@keyframes rxPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.rxpk{position:fixed;z-index:3700;display:flex;flex-wrap:wrap;gap:2px;padding:5px;width:232px;background:var(--color-bg-secondary);border:1px solid var(--color-border-light);border-radius:14px;box-shadow:0 10px 30px rgba(8,10,24,.3)}
+.rxpk[hidden]{display:none}
+.rxpk button{width:36px;height:36px;padding:0;border:0;border-radius:10px;background:transparent;font-size:21px;line-height:36px;cursor:pointer;transition:transform .1s}
+.rxpk button:hover,.rxpk button:focus-visible{background:var(--color-surface);transform:scale(1.2)}
+.rxpk button.on{background:color-mix(in srgb,var(--page-accent) 18%,transparent)}
+body.habbo .rxpk{border:2px solid #111;border-radius:8px}
 </style>
 </head>
 <body>
@@ -3878,10 +3900,10 @@ function main(){
       d.className = 'msg' + (who === 'me' ? ' mine' : '') + (wh ? ' whisper' : '') + (priv ? ' room' : '') + (pinged || (who !== 'me' && mentionsMe(text)) ? ' ment' : '');
       d.dataset.mid = mid;
       const label = '<b>' + esc(who === 'me' ? 'You' : w.name) + '</b>' + (wh ? '<span class="wh">🤫 whisper ' + (who === 'me' ? 'to ' + esc(byId[o.to].name) : 'to you') + '</span>' : '') + (priv ? '<span class="rm">🔒 Harbour room</span>' : '') + (o.late ? '<span class="rm late">earlier</span>' : '');
-      d.innerHTML = '<span class="av sm" style="--c:' + w.color + '">' + esc(w.name[0]) + '</span><div class="mb"><div class="mh">' + label + fmtT(t0) + '<button class="rp" data-reply="' + mid + '" title="Reply" aria-label="Reply">↩</button></div>' + reHtml(o.re) + (imgOf(text) ? '<div class="mt imgmt">' + imgHTML(imgOf(text), 'imgm') + '</div></div>' : '<div class="mt">' + (voice ? '<span class="vc" title="Said out loud">🎙️</span>' : '') + fmtMsg(text) + '</div></div>');
+      d.innerHTML = '<span class="av sm" style="--c:' + w.color + '">' + esc(w.name[0]) + '</span><div class="mb"><div class="mh">' + label + fmtT(t0) + '<button class="rp rxb" data-rxo="' + mid + '" title="React" aria-label="React to this message">😊</button><button class="rp" data-reply="' + mid + '" title="Reply" aria-label="Reply">↩</button></div>' + reHtml(o.re) + (imgOf(text) ? '<div class="mt imgmt">' + imgHTML(imgOf(text), 'imgm') + '</div></div>' : '<div class="mt">' + (voice ? '<span class="vc" title="Said out loud">🎙️</span>' : '') + fmtMsg(text) + '</div></div>');
       MSGS.set(mid, { who: who, name: who === 'me' ? me.name : w.name, text: text, el: d, wh: wh, to: o.to || null });
       if (MSGS.size > 300) MSGS.delete(MSGS.keys().next().value);
-      if (!o.late) { try { thChatAdd(who, who === 'me' ? me.name : w.name, text, wh); } catch (e) {} }
+      if (!o.late) { try { thChatAdd(who, who === 'me' ? me.name : w.name, text, wh, mid); } catch (e) {} }
       w.speech = { text: text, until: Date.now() + 5500, whisper: wh, to: o.to || null };
       if (!o.late) hbChat(w, (o.re ? '↩ ' : '') + text, wh, o.to || null, (priv ? 'room' : '') + (pinged || (who !== 'me' && mentionsMe(text)) ? ' ment' : ''));
       if (voice && who !== 'me' && !isImg(text)) w.talkUntil = Date.now() + Math.min(6000, 900 + text.length * 55);
@@ -3895,6 +3917,7 @@ function main(){
       }
     }
     msgsEl.appendChild(d);
+    if (who === 'me' && mid && !o.to) { try { rxBots(mid, text); } catch (e) {} }
     while (msgsEl.children.length > 150) msgsEl.removeChild(msgsEl.firstChild);
     if (near || who === 'me') msgsEl.scrollTop = msgsEl.scrollHeight;
   }
@@ -5960,6 +5983,7 @@ function main(){
     else if (m.t === 'ev' && m.k === 'th') thNet(m);
     else if (m.t === 'ev' && m.k === 'hall') hallNet(m);
     else if (m.t === 'snap') thSnapIn(m.d);
+    else if (m.t === 'tha') thsIn(m.d);
     else if (m.t === 'ev') { const w0 = peerW(m.from); hush(w0, () => netEvent(w0, m)); }
     else if (m.t === 'rtc') { if (m.data && m.data.scr) thRtc(String(m.from || ''), m.data); else if (m.data && m.data.ss) ssRtc(String(m.from || ''), m.data); else onRtc(String(m.from || ''), m.data); }
     else if (m.t === 'token' && m.token) saveToken(String(m.token));
@@ -6091,6 +6115,7 @@ function main(){
       else if (m.k === 'bbpass') { const to = byPid(String(m.to || '')); if (to) matchPass(w, to); }
       else if (m.k === 'bbsteal') { if (!MATCH.fl) { MATCH.holder = pidOf(w); MATCH.lastEv = elapsed; } }
       else if (m.k === 'ko') ringKoNet(m, w);
+      else if (m.k === 'mrx') rxNet(m, w);
       else if (m.k === 'gymbell') { if (GYM.bell) { tsound('ding'); setTimeout(() => tsound('ding'), 260); floatFx(ptAt(GYM.bell.position.x, 1.7, GYM.bell.position.z), '🔔'); } post(null, '🔔 ' + (w ? w.name : 'Someone') + ' rang the bell! Round ' + (+m.n || 1) + ', FIGHT!'); if (RG.me) { RG.me.hp = 100; renderRingBar(); } }
       else if (m.k === 'hit' && MELEE[m.type]) { const tgt = m.to === NET.id ? me : m.to === 'dummy' ? DUMMY : peerW(m.to); if (tgt && tgt !== w) doMelee(w, tgt, m.type); }
       else if (m.k === 'carry' && ['pick', 'throw', 'drop', 'free'].indexOf(m.act) > -1) applyNetCarry(m, w);
@@ -7126,6 +7151,8 @@ function main(){
   }
   $('rBar').addEventListener('click', e => { if (e.target.closest('[data-rb]')) { clearReply(); chatIn.focus(); } });
   msgsEl.addEventListener('click', e => {
+    const ro = e.target.closest('[data-rxo]'); if (ro) { rxOpen(ro.dataset.rxo, ro); return; }
+    const rt = e.target.closest('[data-rxt]'); if (rt) { rxToggle(rt.dataset.rxm, rt.dataset.rxt); return; }
     const r = e.target.closest('[data-reply]'); if (r) { setReply(r.dataset.reply); return; }
     const j = e.target.closest('[data-jump]');
     if (j) {
@@ -7135,6 +7162,83 @@ function main(){
       m.el.classList.remove('flash'); void m.el.offsetWidth; m.el.classList.add('flash');
     }
   });
+
+  // ================= 😊 reactions on chat messages =================
+  const MRX = ['👍', '❤️', '😂', '😮', '😢', '🎉', '🙏', '🔥', '👀', '💯', '👏', '😡'];
+  const rxPk = document.createElement('div'); rxPk.className = 'rxpk'; rxPk.id = 'rxPick'; rxPk.hidden = true; rxPk.setAttribute('role', 'dialog'); rxPk.setAttribute('aria-label', 'React to message'); document.body.appendChild(rxPk);
+  let rxFor = null;
+  const myRxKey = () => 'me';
+  function rxNameOf(k) { if (k === 'me') return 'You'; const w = byId[k]; return w ? w.name : 'Someone'; }
+  function rxOpen(mid, anchor) {
+    if (!rxPk.hidden && rxFor === mid) { rxClose(); return; }
+    const m = MSGS.get(mid); if (!m) return;
+    rxFor = mid;
+    const mine = e => !!(m.rx && m.rx[e] && m.rx[e].has('me'));
+    rxPk.innerHTML = MRX.map(e => '<button data-rxe="' + e + '" class="' + (mine(e) ? 'on' : '') + '" title="' + (mine(e) ? 'Remove ' : 'React ') + e + '" aria-label="React ' + e + '">' + e + '</button>').join('');
+    rxPk.hidden = false;
+    const r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight / 2, bottom: innerHeight / 2 };
+    const w = 232, h = rxPk.offsetHeight || 84;
+    let left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w + 10));
+    let top = r.top - h - 6; if (top < 8) top = r.bottom + 6;
+    rxPk.style.left = left + 'px'; rxPk.style.top = Math.max(8, Math.min(innerHeight - h - 8, top)) + 'px';
+    const f = rxPk.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function rxClose() { rxPk.hidden = true; rxFor = null; }
+  function rxRender(mid, popE) {
+    const m = MSGS.get(mid); if (!m || !m.el) return;
+    const mb = m.el.querySelector('.mb'); if (!mb) return;
+    let box = mb.querySelector('.mrx');
+    const list = MRX.filter(e => m.rx && m.rx[e] && m.rx[e].size);
+    if (!list.length) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.className = 'mrx'; mb.appendChild(box); }
+    box.innerHTML = list.map(e => { const s = m.rx[e], on = s.has('me'), names = Array.from(s).map(rxNameOf);
+      return '<button data-rxt="' + e + '" data-rxm="' + esc(mid) + '" class="' + (on ? 'on' : '') + (e === popE ? ' pop' : '') + '" title="' + esc(names.join(', ')) + ' reacted ' + e + '" aria-label="' + e + ' ' + s.size + ', ' + esc(names.join(', ')) + '" aria-pressed="' + on + '">' + e + '<b>' + s.size + '</b></button>'; }).join('');
+    const near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80; if (near) msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+  // set one person's reaction on a message; returns true if anything changed
+  function rxSet(mid, e, who, on) {
+    const m = MSGS.get(mid); if (!m || MRX.indexOf(e) < 0) return false;
+    m.rx = m.rx || {};
+    const s = m.rx[e] || (m.rx[e] = new Set());
+    if (on === s.has(who)) return false;
+    if (on) { if (Object.keys(m.rx).reduce((n, k) => n + m.rx[k].size, 0) > 60) return false; s.add(who); } else s.delete(who);
+    if (!s.size) delete m.rx[e];
+    rxRender(mid, on ? e : null);
+    try { thRxSync(mid); } catch (er) {}
+    return true;
+  }
+  function rxToggle(mid, e) {
+    const m = MSGS.get(mid); if (!m) return;
+    const on = !(m.rx && m.rx[e] && m.rx[e].has('me'));
+    if (!rxSet(mid, e, 'me', on)) return;
+    if (on) { try { tsound('pop'); } catch (er) {} }
+    // tell the others: whispers only to the other person; everyone else gets it like any event
+    if (ONLINE && NET.on) {
+      const ev = { t: 'ev', k: 'mrx', id: mid, type: e, on: on };
+      if (m.wh) { const other = m.who === 'me' ? m.to : m.who, ow = byId[other]; if (!ow || !ow.remote) return; ev.to = ow.netId; }
+      netSend(ev);
+    } else if (!ONLINE && on && m.who !== 'me' && byId[m.who] && !byId[m.who].remote && Math.random() < 0.35) {
+      const w = byId[m.who]; setTimeout(() => { if (MSGS.has(mid)) { react(w, rnd(['love', 'laugh', 'thumbs', 'clap']), true); } }, 900 + Math.random() * 1200);
+    }
+  }
+  function rxNet(m, w) {
+    const mid = String(m.id || '').slice(0, 24), e = String(m.type || ''); if (!mid || !w) return;
+    const msg = MSGS.get(mid); if (!msg) return;
+    if (!rxSet(mid, e, w.id, !!m.on)) return;
+    if (m.on && msg.who === 'me') { if (tab !== 'chat') toast(e + ' ' + w.name + ' reacted to your message'); try { blip(); } catch (er) {} }
+  }
+  // coworkers (offline practice mode only) sometimes react to what you say
+  function rxBots(mid, text) {
+    if (ONLINE) return;
+    const pool = workers.filter(w => w !== me && !w.remote && !inRoom(w) === !inRoom(me)); if (!pool.length || Math.random() > 0.4) return;
+    const n = 1 + (Math.random() < 0.3 ? 1 : 0);
+    for (let k = 0; k < n; k++) { const w = rnd(pool), e = /\?/.test(text) ? rnd(['👀', '🙏', '👍']) : /lol|haha|😂|🤣/i.test(text) ? '😂' : /thank|salamat/i.test(text) ? rnd(['❤️', '🙏']) : rnd(['👍', '❤️', '🎉', '🔥', '💯', '👏']);
+      setTimeout(() => rxSet(mid, e, w.id, true), 1500 + Math.random() * 3500 + k * 900); }
+  }
+  rxPk.addEventListener('click', e => { const b = e.target.closest('[data-rxe]'); if (!b || !rxFor) return; const mid = rxFor; rxToggle(mid, b.dataset.rxe); rxClose(); });
+  rxPk.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') rxClose(); });
+  window.addEventListener('pointerdown', e => { if (rxPk.hidden || !e.target || !e.target.closest) return; if (e.target.closest('#rxPick') || e.target.closest('[data-rxo]')) return; rxClose(); }, true);
+  msgsEl.addEventListener('scroll', () => { if (!rxPk.hidden) rxClose(); });
   function pingMe(w, text, kind) {
     tsound('ding');
     if (w && w.v) floatFx(w, kind === 'reply' ? '↩️' : '🔔');
@@ -12902,11 +13006,17 @@ function main(){
     x.fillStyle = '#e8ecff'; x.font = '600 44px Segoe UI, Arial'; x.fillText(line2 || 'Press 🖥️ Present a tab at the top to share your screen', w / 2, h * 0.62);
     if (TOWN.idleTex) TOWN.idleTex.needsUpdate = true;
   }
+  function thVidCopy() {   // the 3D screen in the room: a small copy of the shared video, 8 times a second
+    if (!TH.vtex || !TH.vcv || TH.view || TH.snap || !thVid.srcObject || !thVid.videoWidth || !inTown()) return;
+    const n = performance.now(); if (n - (TH.vcT || 0) < 125) return; TH.vcT = n;
+    const x = TH.vcv.getContext && TH.vcv.getContext('2d'); if (!x) return;
+    try { x.drawImage(thVid, 0, 0, TH.vcv.width, TH.vcv.height); TH.vtex.needsUpdate = true; } catch (e) {}
+  }
   function thScreen() {
     if (!TOWN.mat) return;
     let key, map;
     if (TH.snap && TH.stex) { key = 'snap'; map = TH.stex; }
-    else if (thVid.srcObject && TH.by) { if (!TH.vtex) { try { TH.vtex = new THREE.VideoTexture(thVid); TH.vtex.encoding = THREE.sRGBEncoding; } catch (e) { TH.vtex = null; } } key = 'vid'; map = TH.vtex || TOWN.idleTex; }
+    else if (thVid.srcObject && TH.by) { if (!TH.vtex) { try { const c = document.createElement('canvas'); c.width = 640; c.height = 360; TH.vcv = c; TH.vtex = new THREE.CanvasTexture(c); TH.vtex.encoding = THREE.sRGBEncoding; } catch (e) { TH.vtex = null; } } key = 'vid'; map = TH.vtex || TOWN.idleTex; }
     else { key = 'idle|' + (TH.by || '') + (inTown() ? 1 : 0); map = TOWN.idleTex; }
     if (key === TH.srcKey) return; TH.srcKey = key;
     if (key.indexOf('idle') === 0) thIdle(TH.by ? '⏳ Connecting to ' + thName(TH.by) + '’s presentation…' : '');
@@ -12959,13 +13069,13 @@ function main(){
     if (!md || typeof md.getDisplayMedia !== 'function') { toast('🏛️ This browser can’t share a tab. Use Chrome or Edge on a computer.'); return; }
     let s;
     try {
-      s = await md.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 24 }, width: { max: 1920 }, height: { max: 1080 } },
+      s = await md.getDisplayMedia({ video: { frameRate: { ideal: 20, max: 24 }, width: { max: 1280 }, height: { max: 720 } },
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: true }, preferCurrentTab: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'include' });
     } catch (e) { toast(e && e.name === 'NotAllowedError' ? '🏛️ Sharing was cancelled.' : '🏛️ Couldn’t start sharing (' + ((e && e.name) || 'error') + ').'); return; }
     const vt = s && s.getVideoTracks()[0];
     if (!vt) { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
     if (TH.by && TH.by !== myNid() && HALL.next !== myNid()) { s.getTracks().forEach(t => t.stop()); toast('🏛️ ' + thName(TH.by) + ' started presenting first.'); return; }
-    try { vt.contentHint = 'detail'; } catch (e) {}
+    try { vt.contentHint = 'motion'; } catch (e) {}   // keep it smooth (videos, scrolling) rather than pin-sharp
     const lb = String(vt.label || '');
     { const at0 = s.getAudioTracks()[0]; let st = {}; try { st = at0 && at0.getSettings ? at0.getSettings() : {}; } catch (e) {} TH.selfAudio = !!(at0 && st.suppressLocalAudioPlayback === true); }   // the tab is silent on its own: you hear it here, at the slider's volume
     TH.local = s; TH.title = /:\/\/|^(screen|window|web-contents|tab)[:-]/i.test(lb) ? '' : lb.slice(0, 80);
@@ -12978,7 +13088,7 @@ function main(){
     thEnterView();
   }
   function thStopShare() {
-    const s = TH.local; TH.local = null; TH.selfAudio = false;
+    const s = TH.local; TH.local = null; TH.selfAudio = false; thsStop();
     if (s) { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} }
     if (TH.by === myNid()) { netSend({ t: 'ev', k: 'th', act: 'stop' }); post(null, '🏛️ You stopped presenting.'); }
     thEnd();
@@ -12994,7 +13104,7 @@ function main(){
   function thRate(K) {
     try {
       const p = K.vs.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      p.encodings[0].maxBitrate = TH.local ? 2500000 : 1800000; p.encodings[0].maxFramerate = 24;
+      p.encodings[0].maxBitrate = TH.local ? 1500000 : 1200000; p.encodings[0].maxFramerate = 24; p.degradationPreference = 'maintain-framerate';
       const r = K.vs.setParameters(p); if (r && r.catch) r.catch(() => {});
     } catch (e) {}
   }
@@ -13070,13 +13180,13 @@ function main(){
   const isQ = t => /\?|^\s*(q|question)\s*[:.-]/i.test(String(t || ''));
   function thChatRow(m) {
     const d = document.createElement('div');
-    d.className = 'thcm' + (m.who === 'me' ? ' mine' : '') + (m.wh ? ' wh' : '') + (m.q ? ' q' : '');
+    d.className = 'thcm' + (m.who === 'me' ? ' mine' : '') + (m.wh ? ' wh' : '') + (m.q ? ' q' : ''); if (m.mid) d.dataset.tmid = m.mid;
     const w = m.who === 'me' ? me : byId[m.who];
-    d.innerHTML = '<span class="av sm" style="--c:' + esc((w && w.color) || '#888') + '">' + esc(String(m.name || '?')[0]) + '</span><div><div class="thcn"><b>' + esc(m.who === 'me' ? 'You' : m.name) + '</b>' + (m.wh ? '<i>🤫 whisper</i>' : '') + (m.q ? '<i class="qb">❓ Question</i>' : '') + '<span>' + esc(m.tm) + '</span></div><div class="thct">' + (m.img ? '🖼️ sent an image' : fmtMsg(m.text)) + '</div></div>';
+    d.innerHTML = '<span class="av sm" style="--c:' + esc((w && w.color) || '#888') + '">' + esc(String(m.name || '?')[0]) + '</span><div><div class="thcn"><b>' + esc(m.who === 'me' ? 'You' : m.name) + '</b>' + (m.wh ? '<i>🤫 whisper</i>' : '') + (m.q ? '<i class="qb">❓ Question</i>' : '') + '<span>' + esc(m.tm) + '</span>' + (m.mid ? '<button class="thrxb" data-rxo="' + esc(m.mid) + '" title="React" aria-label="React to this message">😊</button>' : '') + '</div><div class="thct">' + (m.img ? '🖼️ sent an image' : fmtMsg(m.text)) + '</div>' + thRxChips(m.mid) + '</div>';
     return d;
   }
-  function thChatAdd(who, name, text, wh) {
-    const m = { who: who, name: name, text: String(text || ''), wh: !!wh, img: isImg(text), tm: fmtT(new Date()) };
+  function thChatAdd(who, name, text, wh, mid) {
+    const m = { who: who, name: name, text: String(text || ''), wh: !!wh, img: isImg(text), tm: fmtT(new Date()), mid: mid || '' };
     m.q = !m.img && who !== 'me' && isQ(m.text);
     TCH.list.push(m); if (TCH.list.length > 120) TCH.list.shift();
     if (m.q) TCH.q++;
@@ -13089,6 +13199,22 @@ function main(){
     if (m.q && who !== 'me' && TH.by === myNid()) { try { tsound('ding'); } catch (e) {} }
     thChatUI();
   }
+  function thRxChips(mid) {   // the same reaction chips as the main chat
+    const M2 = mid && typeof MSGS !== 'undefined' ? MSGS.get(mid) : null; if (!M2 || !M2.rx) return '';
+    const list = MRX.filter(e => M2.rx[e] && M2.rx[e].size); if (!list.length) return '';
+    return '<div class="thrx2">' + list.map(e => '<button data-rxt="' + e + '" data-rxm="' + esc(mid) + '" class="' + (M2.rx[e].has('me') ? 'on' : '') + '">' + e + '<b>' + M2.rx[e].size + '</b></button>').join('') + '</div>';
+  }
+  function thRxSync(mid) {   // a reaction changed: refresh that message in the town hall side chat
+    const L = $('thChL'); if (!L || !L.querySelector) return;
+    let row = null; try { row = L.querySelector('[data-tmid="' + String(mid).replace(/["\\]/g, '') + '"]'); } catch (e) {} if (!row) return;
+    const body = row.children && row.children[1]; if (!body) return;
+    const old = body.querySelector && body.querySelector('.thrx2'); if (old) old.remove();
+    const h = thRxChips(mid); if (h) body.insertAdjacentHTML('beforeend', h);
+  }
+  $('thChL').addEventListener('click', e => {
+    const ro = e.target.closest && e.target.closest('[data-rxo]'); if (ro) { rxOpen(ro.dataset.rxo, ro); return; }
+    const rt = e.target.closest && e.target.closest('[data-rxt]'); if (rt) rxToggle(rt.dataset.rxm, rt.dataset.rxt);
+  });
   function thChatFill() {
     const L = $('thChL'); if (!L) return;
     L.innerHTML = '';
@@ -13130,7 +13256,7 @@ function main(){
   function thSendSnap() {
     TH.snapT = Date.now();
     const v = thVid; if (!TH.local || !v.videoWidth || !thSnapCv.getContext || typeof thSnapCv.toDataURL !== 'function') return;
-    let w = 960, q = 0.55;
+    let w = 800, q = 0.5;
     for (let k = 0; k < 3; k++) {
       const h = Math.max(2, Math.round(w * v.videoHeight / v.videoWidth)); thSnapCv.width = w; thSnapCv.height = h;
       const x = thSnapCv.getContext('2d'); if (!x) return; x.drawImage(v, 0, 0, w, h);
@@ -13138,6 +13264,44 @@ function main(){
       if (d.length <= 60000) { netSend({ t: 'snap', d: d }); return; }
       w = Math.round(w * 0.75); q = Math.max(0.3, q - 0.12);
     }
+  }
+  setInterval(() => { try { if (TH.local && TH.snapN > 0 && Date.now() - TH.snapT > 320) thSendSnap(); } catch (e) {} }, 110);
+  // ---- server stream sound: the presenter's tab audio, sent through the server to people who can't connect directly ----
+  const THS = { cap: null, seq: 0, buf: [], acc: 0, rate: 16000, g: null, next: 0, last: 0 };
+  function thsStop() { const C = THS.cap; THS.cap = null; THS.buf.length = 0; if (C) { try { C.src.disconnect(); C.pr.disconnect(); C.z.disconnect(); } catch (e) {} } }
+  function thsCapTick() {
+    const at = TH.local && TH.local.getAudioTracks ? (TH.local.getAudioTracks()[0] || null) : null;
+    const want = !!(at && at.readyState !== 'ended' && TH.snapN > 0 && NET.on && TH.by === myNid());
+    if (THS.cap && (!want || THS.cap.track !== at)) thsStop();
+    if (!want || THS.cap) return;
+    const c = actx(); if (!c || typeof c.createScriptProcessor !== 'function' || typeof c.createMediaStreamSource !== 'function') return;
+    try {
+      const src = c.createMediaStreamSource(new MediaStream([at])), pr = c.createScriptProcessor(2048, 1, 1), zz = c.createGain(); zz.gain.value = 0;
+      const ratio = c.sampleRate / THS.rate, N = 1600;   // 100 ms chunks at 16 kHz
+      pr.onaudioprocess = ev => {
+        const inp = ev.inputBuffer.getChannelData(0);
+        let p = THS.acc; for (; p < inp.length; p += ratio) { const i0 = Math.floor(p), i1 = Math.min(inp.length - 1, i0 + 1), f = p - i0; THS.buf.push(inp[i0] * (1 - f) + inp[i1] * f); }
+        THS.acc = p - inp.length;
+        while (THS.buf.length >= N) {
+          const ch = THS.buf.splice(0, N), u = new Uint8Array(N);
+          for (let i = 0; i < N; i++) { const v = Math.max(-1, Math.min(1, ch[i])); u[i] = MU.enc[((v * 32767) | 0) & 0xffff]; }
+          THS.seq = (THS.seq + 1) & 0xffff; netSend({ t: 'tha', d: b64(u), s: THS.seq });
+        }
+      };
+      src.connect(pr); pr.connect(zz); zz.connect(c.destination);
+      THS.cap = { src: src, pr: pr, z: zz, track: at };
+    } catch (e) { THS.cap = null; }
+  }
+  function thsIn(d) {
+    if (!TH.snap || !audio.speaker || typeof d !== 'string' || d.length > 4000) return;
+    const c = actx(); if (!c || c.state !== 'running') { if (!TH.local) $('thHear').hidden = false; return; }
+    let u; try { u = unb64(d); } catch (e) { return; } if (!u.length || u.length > 3000) return;
+    if (!THS.g) { THS.g = c.createGain(); THS.g.connect(audio.gain); }
+    THS.g.gain.value = Math.max(0, Math.min(1, TH.vol / 100));
+    const ab = c.createBuffer(1, u.length, THS.rate), chd = ab.getChannelData(0);
+    for (let i = 0; i < u.length; i++) chd[i] = MU.dec[u[i]];
+    const now = c.currentTime; if (THS.next < now + 0.05 || THS.next > now + 1.2) THS.next = now + 0.3;   // a small cushion so it plays smoothly
+    const sN = c.createBufferSource(); sN.buffer = ab; sN.connect(THS.g); sN.start(THS.next); THS.next += ab.duration; THS.last = Date.now();
   }
   function thSnapIn(d) {
     if (!TH.snap || typeof d !== 'string' || d.length > 64000 || !/^[A-Za-z0-9+/=]+$/.test(d)) return;
@@ -13167,7 +13331,7 @@ function main(){
     else if (a === 'kid') thKid(String(m.id || ''));
     else if (a === 'unkid') thDropKid(String(m.id || ''));
     else if (a === 'parent') thParent(String(m.id || ''));
-    else if (a === 'snap') { if (m.on) { TH.snap = true; thCloseUp(); TH.upId = null; thSetSrc(null); toast('🏛️ Your network blocks the live stream, so you’ll see a still picture once a second (no sound).'); } }
+    else if (a === 'snap') { if (m.on) { TH.snap = true; thCloseUp(); TH.upId = null; thSetSrc(null); try { actx(); } catch (e) {} toast('📡 A direct connection to the presenter didn’t work on your network, so the presentation comes through the server: about 3 pictures a second, with sound.'); } }
     else if (a === 'snapn') TH.snapN = Math.max(0, +m.n || 0);
     thUI(true);
   }
@@ -13214,7 +13378,7 @@ function main(){
   }
   function thUI(force) {
     const here = inTown() && !setupOpen, live = !!TH.by, mine = !!TH.local && TH.by === myNid();
-    const sig = [here, live, TH.by, TH.title, mine, TH.view, ONLINE, NET.on, TH.snap, !!thVid.srcObject, me.mode === 'sit' && !me.path.length, HALL.hands.join(','), HALL.floor, HALL.quiet, HALL.next, HALL.qOpen].join('|');
+    const sig = [here, live, TH.by, TH.title, mine, TH.view, ONLINE, NET.on, TH.snap, !!thVid.srcObject, TH.want && Date.now() - (TH.upT || Date.now()) > 5000, me.mode === 'sit' && !me.path.length, HALL.hands.join(','), HALL.floor, HALL.quiet, HALL.next, HALL.qOpen].join('|');
     if (!force && sig === TH.sig) return; TH.sig = sig;
     thBar.hidden = !here || TH.view;
     if (!thBar.hidden) {
@@ -13234,7 +13398,7 @@ function main(){
     const msg = $('thMsg');
     if (!live) { msg.hidden = false; msg.textContent = 'Nobody is presenting right now.'; }
     else if (TH.snap) { msg.hidden = !!TH.hasSnap; msg.textContent = 'Waiting for the next picture…'; }
-    else if (!thVid.srcObject) { msg.hidden = false; msg.textContent = '⏳ Connecting to ' + thName(TH.by) + '’s screen…'; }
+    else if (!thVid.srcObject) { msg.hidden = false; const slow = TH.want && Date.now() - (TH.upT || Date.now()) > 5000; msg.innerHTML = '<div>⏳ Connecting to ' + esc(thName(TH.by)) + '’s screen…' + (slow ? '<br><button class="thsrv" data-thsrv="1">📡 Use the server stream instead</button><div class="thsrvn">Use this if it keeps connecting. A few pictures a second, with sound.</div>' : '') + '</div>'; }
     else msg.hidden = true;
     thVid.hidden = !!TH.snap;
     try { thHandsRender(); } catch (e) {}
@@ -13248,13 +13412,14 @@ function main(){
     else if (!want && TH.want) { TH.want = false; if (NET.on && TH.by) netSend({ t: 'ev', k: 'th', act: 'leave' }); thCloseUp(); thDropAllKids(); TH.upId = null; TH.snap = false; TH.stream = null; thSetSrc(null); }
     if (TH.want && !TH.snap) {
       const U = TH.up;
-      if (TH.upId && !U && now - TH.upT > 15000) thFail();
-      else if (U && (U.state === 'new' || U.state === 'connecting') && now - U.t0 > 15000) thFail();
+      if (TH.upId && !U && now - TH.upT > 9000) thFail();
+      else if (U && (U.state === 'new' || U.state === 'connecting') && now - U.t0 > 9000) thFail();
       else if (U && U.state === 'disconnected' && U.dT && now - U.dT > 8000) thFail();
       else if (!TH.upId && now - TH.upT > 20000) { TH.upT = now; netSend({ t: 'ev', k: 'th', act: 'want' }); }
     }
     TH.kids.forEach((K, id) => { if ((K.state === 'new' || K.state === 'connecting') && now - K.t0 > 25000) thDropKid(id); });
-    if (TH.local && TH.snapN > 0 && now - TH.snapT > 1000) thSendSnap();
+    if (TH.local && TH.snapN > 0 && now - TH.snapT > 320) thSendSnap();
+    thsCapTick();
     const seated = here && me.mode === 'sit' && !me.path.length;   // sitting down in the town hall opens the shared screen
     if (TH.skipAt && (!seated || me.at !== TH.skipAt)) TH.skipAt = null;
     if (TH.by && seated && !TH.view && !TH.skipAt) thEnterView();
@@ -13272,9 +13437,10 @@ function main(){
   }
   function thUserExit() { if (me.mode === 'sit') TH.skipAt = me.at || true; thExitView(); }   // closed by you: it won't pop back open until you stand up or change seats
   $('thExit').addEventListener('click', thUserExit);
+  $('thMsg').addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-thsrv]') && NET.on && TH.by) { netSend({ t: 'ev', k: 'th', act: 'srv' }); e.target.disabled = true; } });
   $('thStop2').addEventListener('click', thStopShare);
   $('thFs').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else if (thView.requestFullscreen) thView.requestFullscreen(); } catch (e) {} });
-  const thVolSet = e => { TH.vol = Math.max(0, Math.min(100, +e.target.value || 0)); $('thVolPct').textContent = TH.vol + '%'; try { actx(); } catch (er) {} thAudioSync(); try { localStorage.setItem('virtualOffice.thVol', String(TH.vol)); } catch (er) {} };
+  const thVolSet = e => { TH.vol = Math.max(0, Math.min(100, +e.target.value || 0)); $('thVolPct').textContent = TH.vol + '%'; try { actx(); } catch (er) {} thAudioSync(); if (THS.g) THS.g.gain.value = TH.vol / 100; try { localStorage.setItem('virtualOffice.thVol', String(TH.vol)); } catch (er) {} };
   $('thVol').addEventListener('input', thVolSet); $('thVol').addEventListener('change', thVolSet);
   $('thVol').addEventListener('keydown', e => e.stopPropagation());
   $('thHear').addEventListener('click', () => { $('thHear').hidden = true; THA.blocked = false; try { actx(); } catch (e) {} try { const p = thVid.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} thAudPlay(); });
@@ -13506,13 +13672,13 @@ function main(){
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(clk.getDelta(), 0.05); elapsed += dt;
-    micTick(dt); musicLevel(); xmasTick(dt); roomTick(); pantryTick(dt); touchTick(dt); netTick(dt); voiceTick(dt); wingTick(dt); zoneTick(dt); camTick(); furnTick(dt); slideTick(); movieTick(); quietTick(); thTick(dt); starTick();
+    micTick(dt); musicLevel(); xmasTick(dt); roomTick(); pantryTick(dt); touchTick(dt); netTick(dt); voiceTick(dt); wingTick(dt); zoneTick(dt); camTick(); furnTick(dt); slideTick(); movieTick(); quietTick(); thTick(dt); starTick(); thVidCopy();
     dogBody.scale.y = 0.1 * (1 + Math.sin(elapsed * 2.2) * 0.06);
     dogT -= dt; if (dogT <= 0) { dogT = 1.7; if (elapsed > dogAwake) floatFx(dogW, rnd(['z', 'Z', 'zz']), 'z'); }
     if (marker.visible) { if (!me.path.length || me.at !== marker.userData.tgt) marker.visible = false; else { const k = 1 + Math.sin(elapsed * 6) * 0.12; marker.scale.set(k, k, k); } }
     workers.forEach(w => animateWorker(w, dt));
     if (TH.view) thCam(); else if (MV.on) movieCam(dt); else if (walking) stepWalk(dt); else { stepTween(now || performance.now()); applyCam(); }
-    renderer.render(scene, camera);
+    if (!(TH.view && (TH.rf = (TH.rf || 0) + 1) % 2)) renderer.render(scene, camera);   // in the presentation view the room strip is drawn at half rate
     placeBubbles();
     uiTick += dt;
     if (uiTick > 1 && !card.hidden && !cs.open) { uiTick = 0; const wc = byId[card.dataset.id]; if (wc) { const el = card.querySelector('.where'); if (el) el.textContent = placeOf(wc); } }

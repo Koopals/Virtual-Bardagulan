@@ -11,7 +11,7 @@ const ARC_TABLES = ['pong', 'hockey', 'foos', 'darts', 'cycles'];
 const newArc = () => ({ seats: [null, null], st: '', watch: new Set() });   // game room arcade tables: seats, the last game state, who is watching
 const arcView = r => { const o = {}; ARC_TABLES.forEach(g => { const t = r.arc && r.arc[g]; if (t) o[g] = { seats: t.seats, st: t.seats[0] && t.seats[1] ? t.st : '' }; }); return o; };
 // 🏛️ town hall screen sharing: one presenter; viewers are joined into a tree (the presenter feeds 4, everyone else passes it on to 3)
-const TH_FAN0 = 4, TH_FAN = 3;
+const TH_FAN0 = 3, TH_FAN = 3;   // the presenter feeds 3 people directly (less upload, less lag); each of them passes it on to 3
 const newHall = () => ({ hands: [], floor: null, quiet: false, next: null, nextT: 0 });   // town hall Q&A: raised hands in order, who has the floor, quiet mode, a pending hand-over
 const hallView = h => ({ hands: h.hands.slice(), floor: h.floor, quiet: h.quiet, next: h.next });
 const newTh = () => ({ by: null, title: '', t0: 0, par: new Map(), kids: new Map(), bad: new Map(), fails: new Map(), snap: new Set() });
@@ -177,12 +177,23 @@ function createHub(opts) {
       }
 
       if (m.t === 'snap') {   // town hall fallback picture: from the presenter to the people who can't get the live stream
-        c.stok = Math.min(3, (c.stok == null ? 3 : c.stok) + (t - (c.slast || t)) / 600); c.slast = t;
+        c.stok = Math.min(8, (c.stok == null ? 8 : c.stok) + (t - (c.slast || t)) / 250); c.slast = t;   // up to 4 pictures a second
         if (c.stok < 1 || !c.room) return;
         c.stok -= 1;
         const room = rooms.get(c.room); if (!room || !room.th || room.th.by !== c.id || !room.th.snap.size) return;
         const d = typeof m.d === 'string' && m.d.length <= 62000 && /^[A-Za-z0-9+/=]+$/.test(m.d) ? m.d : null; if (!d) return;
         const out = JSON.stringify({ t: 'snap', from: c.id, d: d });
+        room.th.snap.forEach(id => { const x = room.clients.get(id); if (x) { try { x.sock.send(out); } catch (e) {} } });
+        return;
+      }
+
+      if (m.t === 'tha') {   // town hall server stream sound: from the presenter to the people on the server stream
+        c.htok = Math.min(30, (c.htok == null ? 30 : c.htok) + (t - (c.hlast || t)) / 60); c.hlast = t;   // about 16 a second
+        if (c.htok < 1 || !c.room) return;
+        c.htok -= 1;
+        const room = rooms.get(c.room); if (!room || !room.th || room.th.by !== c.id || !room.th.snap.size) return;
+        const d = typeof m.d === 'string' && m.d.length <= 4000 && /^[A-Za-z0-9+/=]+$/.test(m.d) ? m.d : null; if (!d) return;
+        const out = JSON.stringify({ t: 'tha', from: c.id, d: d, s: (+m.s | 0) & 0xffff });
         room.th.snap.forEach(id => { const x = room.clients.get(id); if (x) { try { x.sock.send(out); } catch (e) {} } });
         return;
       }
@@ -292,11 +303,12 @@ function createHub(opts) {
             thAttach(room, c.id); return;
           }
           if (ev.act === 'leave') { thRemove(room, c.id); return; }
+          if (ev.act === 'srv') { if (!th.snap.has(c.id)) thSnapOn(room, c.id); else thTo(room, c.id, { act: 'snap', on: 1 }); return; }   // the viewer asked for the server stream
           if (ev.act === 'fail') {
             if (th.par.get(c.id) !== ev.id) return;
             const b = th.bad.get(c.id) || new Set(); b.add(ev.id); th.bad.set(c.id, b);
             const f = (th.fails.get(c.id) || 0) + 1; th.fails.set(c.id, f);
-            if (f >= 3) thSnapOn(room, c.id); else thAttach(room, c.id);
+            if (f >= 2) thSnapOn(room, c.id); else thAttach(room, c.id);
             return;
           }
           return;
@@ -355,7 +367,7 @@ function createHub(opts) {
         }
         if (ev.k === 'music') room.music = ev.kind === 'stop' ? null : Object.assign({}, ev, { by: c.id });
         if (ev.k === 'movie') room.movie = ev.kind === 'stop' ? null : Object.assign({}, ev, { by: c.id });
-        if ((ev.k === 'dance' || ev.k === 'call') && ev.to) {   // dance invites and 📞 talk requests go to one person
+        if ((ev.k === 'dance' || ev.k === 'call' || ev.k === 'mrx') && ev.to) {   // dance invites, 📞 talk requests and reactions to whispers go to one person
           const tgt = room.clients.get(String(ev.to));
           if (tgt) send(tgt, ev);
           return;
