@@ -123,6 +123,15 @@ Voice already falls back to going through the office server when direct voice is
 
 You can also set **ICE_SERVERS** by hand (JSON list of STUN/TURN servers) instead.
 
+## Chat history (last 2 days)
+
+The chat keeps the last 2 days of messages for each room. When you open the office, earlier messages appear above a "📜 Messages from the last 2 days" divider, with "Yesterday" or the weekday next to older times. Replies and reactions are kept too.
+
+- **The server** keeps each room's public messages for 2 days (up to 400 per room) and sends them to everyone who comes in. Whispers and anything said in the Harbour meeting room are never kept on the server. It saves them to `chat-history.json` every 20 seconds. Set `HISTORY_FILE` to another path, or to `off` to keep them in memory only.
+- **Your browser** also keeps its own copy of what you saw, including your whispers. On Render's free plan the server forgets everything when it sleeps or redeploys. When that happens, you still see your copy, and everyone automatically puts their own recent messages back on the server when they return.
+- Pictures pasted into the chat are kept for 2 days as well. Older ones show "🖼️ Image expired".
+- `chat-history.json` is in `.gitignore`, so it is never uploaded to GitHub.
+
 ## Room passcodes
 
 There are two ways to lock a room:

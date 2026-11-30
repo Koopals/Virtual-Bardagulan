@@ -9,7 +9,8 @@
 //   TURN_API_URL      or: a link that returns TURN servers (e.g. Metered Open Relay's credentials link); loaded hourly
 //   MAX_PER_ROOM      how many people fit in one room (default 60, enough for a full town hall)
 //   YOUTUBE_API_KEY   optional: a YouTube Data API key, turns on song search in the Music menu
-//   (chat images need no setting: pasted images are kept in memory for a day)
+//   (chat images need no setting: pasted images are kept in memory for 2 days)
+//   HISTORY_FILE      where chat history (the last 2 days) is saved; default chat-history.json next to this file, 'off' to keep it in memory only
 
 const http = require('http');
 const fs = require('fs');
@@ -70,10 +71,10 @@ async function ytSearch(q) {
   ytCache.set(key, { t: Date.now(), items: items }); if (ytCache.size > 500) ytCache.delete(ytCache.keys().next().value);
   return items;
 }
-// ---- images pasted into the chat: kept in memory for a day (they're gone after the server restarts) ----
+// ---- images pasted into the chat: kept in memory for 2 days, like the chat history (they're gone after the server restarts) ----
 const imgStore = new Map(), imgHits = new Map();
 let imgBytes = 0;
-const IMG_MAX = 3 * 1024 * 1024, IMG_TOTAL = 80 * 1024 * 1024, IMG_TTL = 24 * 3600 * 1000;
+const IMG_MAX = 3 * 1024 * 1024, IMG_TOTAL = 80 * 1024 * 1024, IMG_TTL = 48 * 3600 * 1000;
 function imgType(b) {
   if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
   if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png';
@@ -154,7 +155,17 @@ const server = http.createServer((req, res) => {
   res.end('Not found');
 });
 
-const hub = createHub({ maxPerRoom: MAX_PER_ROOM, newId: () => crypto.randomBytes(6).toString('hex'), passFor: passFor, hash: hash, safeEqual: safeEqual });
+// 📜 chat history (the last 2 days) is saved to a file now and then, so a restart of this server doesn't lose it.
+// (On Render's free plan the disk is wiped when the service sleeps or redeploys; the pages keep their own copy too.)
+const HIST_SETTING = String(process.env.HISTORY_FILE || '').trim();
+const HIST_FILE = HIST_SETTING.toLowerCase() === 'off' ? '' : (HIST_SETTING || path.join(__dirname, 'chat-history.json'));
+const histStore = HIST_FILE ? {
+  load: () => { try { return JSON.parse(fs.readFileSync(HIST_FILE, 'utf8')); } catch (e) { return null; } },
+  save: obj => { try { const tmp = HIST_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(obj)); fs.renameSync(tmp, HIST_FILE); } catch (e) { console.warn('Could not save chat history: ' + e.message); } }
+} : null;
+const hub = createHub({ maxPerRoom: MAX_PER_ROOM, newId: () => crypto.randomBytes(6).toString('hex'), passFor: passFor, hash: hash, safeEqual: safeEqual, store: histStore });
+setInterval(() => hub.flush(), 20000);
+['SIGTERM', 'SIGINT'].forEach(sig => process.on(sig, () => { try { hub.flush(); } catch (e) {} process.exit(0); }));
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
 
 wss.on('connection', (ws, req) => {
@@ -183,5 +194,5 @@ setInterval(() => hub.sweep(), 10 * 60 * 1000);
 
 server.listen(PORT, () => {
   console.log('Virtual Office is running on http://localhost:' + PORT + ' · version ' + BUILD);
-  console.log('Office password: ' + (OFFICE_PASSWORD ? 'on' : 'off') + ' · room passwords: ' + Object.keys(ROOM_PASSWORDS).length + ' · TURN/STUN servers: ' + (ICE ? ICE.length : 'default') + (TURN_API_URL ? ' + TURN_API_URL' : '') + ' · YouTube search: ' + (YT_KEY ? 'on' : 'off') + ' · chat images: on');
+  console.log('Office password: ' + (OFFICE_PASSWORD ? 'on' : 'off') + ' · room passwords: ' + Object.keys(ROOM_PASSWORDS).length + ' · TURN/STUN servers: ' + (ICE ? ICE.length : 'default') + (TURN_API_URL ? ' + TURN_API_URL' : '') + ' · YouTube search: ' + (YT_KEY ? 'on' : 'off') + ' · chat images: on · chat history: ' + (HIST_FILE ? 'saved to ' + path.basename(HIST_FILE) : 'memory only'));
 });

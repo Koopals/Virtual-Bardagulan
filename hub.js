@@ -52,6 +52,51 @@ function createHub(opts) {
   const TOKEN_MS = 12 * 3600 * 1000;                     // people already inside can reconnect without the passcode
   const rooms = new Map(), locks = new Map(), tokens = new Map(), ipFails = new Map();
 
+  // 📜 chat history: everyone's public messages from the last 2 days, per room (whispers and the Harbour room are never kept)
+  const HIST_TTL = 48 * 3600 * 1000, HIST_MAX = 400, HIST_RX = ['👍', '❤️', '😂', '😮', '😢', '🎉', '🙏', '🔥', '👀', '💯', '👏', '😡'];
+  const store = opts.store || null;   // optional { load(), save(obj) } so history survives a restart
+  const hist = new Map();
+  let histDirty = false;
+  const histMid = v => typeof v === 'string' && /^[A-Za-z0-9_-]{4,24}$/.test(v) ? v : '';
+  const tcOf = s => { const c = s && s.look && s.look.topColor; return typeof c === 'number' && isFinite(c) ? (c | 0) & 0xffffff : 0x8f6fe0; };
+  function histClean(it, u) {
+    if (!it || typeof it !== 'object') return null;
+    const mid = histMid(it.mid), text = str(it.text, 300).trim(), ts = +it.ts;
+    if (!mid || !text || !isFinite(ts)) return null;
+    const out = { mid: mid, u: str(u != null ? u : it.u, 24), n: str(it.n, 20) || 'Someone', tc: typeof it.tc === 'number' && isFinite(it.tc) ? (it.tc | 0) & 0xffffff : 0x8f6fe0, text: text, ts: Math.round(ts), voice: !!it.voice, rx: {} };
+    if (it.re && typeof it.re === 'object') out.re = { mid: str(it.re.mid, 24), u: str(it.re.u, 24), n: str(it.re.n, 20), t: str(it.re.t, 90) };
+    if (it.rx && typeof it.rx === 'object') HIST_RX.forEach(e => { const a = it.rx[e]; if (Array.isArray(a) && a.length) out.rx[e] = a.slice(0, 40).map(n => str(n, 20)).filter(Boolean); });
+    return out;
+  }
+  const histOf = name => { let h = hist.get(name); if (!h) { h = []; hist.set(name, h); } return h; };
+  function histPrune(h) {
+    const cut = now() - HIST_TTL; let i = 0;
+    while (i < h.length && !(h[i].ts >= cut)) i++;
+    if (i) { h.splice(0, i); histDirty = true; }
+    if (h.length > HIST_MAX) { h.splice(0, h.length - HIST_MAX); histDirty = true; }
+  }
+  function histAdd(name, it) {
+    if (!it) return false;
+    const h = histOf(name); if (h.some(x => x.mid === it.mid)) return false;
+    let i = h.length; while (i > 0 && h[i - 1].ts > it.ts) i--;
+    h.splice(i, 0, it); histPrune(h); histDirty = true; return h.indexOf(it) > -1;
+  }
+  function histView(name) { const h = hist.get(name); if (!h) return []; histPrune(h); return h.slice(); }
+  function histRx(name, mid, e, who, on) {
+    const h = hist.get(name), it = h && h.find(x => x.mid === mid); if (!it || HIST_RX.indexOf(e) < 0 || !who) return;
+    const a = it.rx[e] || []; const i = a.indexOf(who);
+    if (on && i < 0 && a.length < 40) a.push(who); else if (!on && i > -1) a.splice(i, 1); else return;
+    if (a.length) it.rx[e] = a; else delete it.rx[e];
+    histDirty = true;
+  }
+  function flush() {
+    if (!store || !histDirty) return;
+    histDirty = false; const o = {};
+    for (const [k, h] of hist) { histPrune(h); if (h.length) o[k] = h; else hist.delete(k); }
+    try { store.save(o); } catch (e) {}
+  }
+  if (store) { try { const d = store.load(); if (d && typeof d === 'object') Object.keys(d).forEach(k => { if (!Array.isArray(d[k])) return; const h = d[k].map(it => histClean(it)).filter(Boolean).sort((a, b) => a.ts - b.ts); histPrune(h); if (h.length) hist.set(roomName(k), h); }); histDirty = false; } catch (e) {} }
+
   const roomOf = name => {
     let r = rooms.get(name);
     if (!r) { r = { clients: new Map(), music: null, games: {}, bill: newBill(), arc: {}, th: newTh(), hall: newHall() }; GAME_TABLES.forEach(g => { r.games[g] = newTable(); }); ARC_TABLES.forEach(g => { r.arc[g] = newArc(); }); rooms.set(name, r); }
@@ -227,12 +272,20 @@ function createHub(opts) {
         const peers = [...room.clients.values()].map(p => ({ id: p.id, state: p.state }));
         room.clients.set(c.id, c);
         send(c, { t: 'welcome', id: c.id, room: name, peers: peers, music: room.music, movie: room.movie || null, games: room.games, bill: room.bill || null, arc: arcView(room), th: room.th && room.th.by ? { by: room.th.by, title: room.th.title } : null, hall: hallView(room.hall || (room.hall = newHall())), token: issueToken(c, name), locked: !!need, admin: !!passFor(name) });
+        send(c, { t: 'hist', items: histView(name) });
         broadcast(room, { t: 'join', id: c.id, state: c.state }, c.id);
         return;
       }
       if (!c.room) return;
       const room = rooms.get(c.room);
       if (!room) return;
+      if (m.t === 'hseed') {   // after a restart, each person puts back their own messages from the last 2 days (once per visit)
+        if (c.seeded || !Array.isArray(m.items)) return; c.seeded = true;
+        const cut = t - HIST_TTL, added = [];
+        m.items.slice(0, 80).forEach(x => { const it = histClean(x, c.id); if (!it || it.ts < cut || it.ts > t + 300000) return; if (it.ts > t) it.ts = t; it.rx = {}; if (histAdd(c.room, it)) added.push(it); });
+        if (added.length) broadcast(room, { t: 'hist', items: added, add: true }, c.id);
+        return;
+      }
 
       if (m.t === 'state') {
         const p = cleanState(m.patch);
@@ -248,6 +301,7 @@ function createHub(opts) {
           return;
         }
         const out = Object.assign({ t: 'chat', from: c.id, text: text, voice: !!m.voice, priv: !!m.priv }, chatExtra(m));
+        if (!m.priv && out.mid) histAdd(c.room, histClean({ mid: out.mid, n: c.state.name || 'Someone', tc: tcOf(c.state), text: text, ts: t, voice: !!m.voice, re: out.re }, c.id));
         if (m.priv) {   // said inside the meeting room: only people inside get the words
           broadcast(room, out, c.id, p => p.state.zone === 'room');
           broadcast(room, { t: 'muf', from: c.id }, c.id, p => p.state.zone !== 'room');
@@ -367,6 +421,7 @@ function createHub(opts) {
         }
         if (ev.k === 'music') room.music = ev.kind === 'stop' ? null : Object.assign({}, ev, { by: c.id });
         if (ev.k === 'movie') room.movie = ev.kind === 'stop' ? null : Object.assign({}, ev, { by: c.id });
+        if (ev.k === 'mrx' && !ev.to) histRx(c.room, str(ev.id, 24), String(ev.type || ''), str(c.state.name, 20) || 'Someone', !!ev.on);
         if ((ev.k === 'dance' || ev.k === 'call' || ev.k === 'mrx') && ev.to) {   // dance invites, 📞 talk requests and reactions to whispers go to one person
           const tgt = room.clients.get(String(ev.to));
           if (tgt) send(tgt, ev);
@@ -396,7 +451,7 @@ function createHub(opts) {
     return { id: c.id, message: message, close: close };
   }
 
-  return { connect: connect, rooms: rooms, sweep: sweep };
+  return { connect: connect, rooms: rooms, sweep: sweep, flush: flush, history: name => histView(roomName(name)) };
 }
 
 module.exports = { createHub: createHub, cleanState: cleanState, roomName: roomName };

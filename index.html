@@ -757,6 +757,9 @@ img.imgm{display:block;max-width:220px;max-height:200px;width:auto;height:auto;b
 .rxpk button:hover,.rxpk button:focus-visible{background:var(--color-surface);transform:scale(1.2)}
 .rxpk button.on{background:color-mix(in srgb,var(--page-accent) 18%,transparent)}
 body.habbo .rxpk{border:2px solid #111;border-radius:8px}
+.msg.hist .mh{opacity:.85}
+.msg.hsep{margin:6px auto 10px;padding:3px 12px;font-size:11px;font-weight:800;color:var(--color-text-muted);background:var(--color-surface);border:1px solid var(--color-border-light);border-radius:999px;width:max-content;max-width:90%;text-align:center}
+.imgexp{display:inline-block;font-size:12px;line-height:1.3;padding:6px 8px;color:var(--color-text-muted)}
 </style>
 </head>
 <body>
@@ -3886,6 +3889,7 @@ function main(){
     const near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 60;
     const d = document.createElement('div');
     let mid = null, pinged = '';
+    d.dataset.ts = String(Date.now());
     if (!who) { d.className = 'msg sys'; d.textContent = text; }
     else {
       const w = byId[who], wh = !!o.to;
@@ -3902,6 +3906,7 @@ function main(){
       const label = '<b>' + esc(who === 'me' ? 'You' : w.name) + '</b>' + (wh ? '<span class="wh">🤫 whisper ' + (who === 'me' ? 'to ' + esc(byId[o.to].name) : 'to you') + '</span>' : '') + (priv ? '<span class="rm">🔒 Harbour room</span>' : '') + (o.late ? '<span class="rm late">earlier</span>' : '');
       d.innerHTML = '<span class="av sm" style="--c:' + w.color + '">' + esc(w.name[0]) + '</span><div class="mb"><div class="mh">' + label + fmtT(t0) + '<button class="rp rxb" data-rxo="' + mid + '" title="React" aria-label="React to this message">😊</button><button class="rp" data-reply="' + mid + '" title="Reply" aria-label="Reply">↩</button></div>' + reHtml(o.re) + (imgOf(text) ? '<div class="mt imgmt">' + imgHTML(imgOf(text), 'imgm') + '</div></div>' : '<div class="mt">' + (voice ? '<span class="vc" title="Said out loud">🎙️</span>' : '') + fmtMsg(text) + '</div></div>');
       MSGS.set(mid, { who: who, name: who === 'me' ? me.name : w.name, text: text, el: d, wh: wh, to: o.to || null });
+      if (ONLINE) { try { histRec({ mid: mid, n: who === 'me' ? me.name : w.name, tc: (w.look && w.look.topColor) || 0, text: text, ts: Date.now(), re: o.re ? { mid: o.re.mid, n: o.re.who === 'me' ? me.name : o.re.n, t: snip(o.re.t, 90) } : null, mine: who === 'me', wh: wh ? (who === 'me' ? 'to' : 'from') : '', wn: wh ? (who === 'me' ? ((byId[o.to] || {}).name || '') : w.name) : '', priv: !!priv, voice: !!voice }); } catch (e) {} }
       if (MSGS.size > 300) MSGS.delete(MSGS.keys().next().value);
       if (!o.late) { try { thChatAdd(who, who === 'me' ? me.name : w.name, text, wh, mid); } catch (e) {} }
       w.speech = { text: text, until: Date.now() + 5500, whisper: wh, to: o.to || null };
@@ -3918,7 +3923,7 @@ function main(){
     }
     msgsEl.appendChild(d);
     if (who === 'me' && mid && !o.to) { try { rxBots(mid, text); } catch (e) {} }
-    while (msgsEl.children.length > 150) msgsEl.removeChild(msgsEl.firstChild);
+    while (msgsEl.children.length > 450) msgsEl.removeChild(msgsEl.firstChild);
     if (near || who === 'me') msgsEl.scrollTop = msgsEl.scrollHeight;
   }
 
@@ -5975,6 +5980,7 @@ function main(){
       closeVPeer(String(m.id)); gamesPeerLeft(String(m.id)); billPeerLeft(String(m.id)); arcPeerLeft(String(m.id)); thPeerLeft(String(m.id)); callPeerLeft(String(m.id)); removePeer(m.id); netStatus('on');
     } else if (m.t === 'state') { const w = peerW(m.id); if (w) applyPatch(w, m.patch); }
     else if (m.t === 'chat') { const w = peerW(m.from); if (w && m.text) post(w.id, String(m.text).slice(0, 300), { net: true, to: m.to ? 'me' : null, voice: !!m.voice, priv: !!m.priv, mid: m.mid ? String(m.mid).slice(0, 24) : null, re: reIn(m.re) }); }
+    else if (m.t === 'hist') histNet(m);
     else if (m.t === 'va') { if (typeof m.d === 'string') svReceive(String(m.from || ''), m.d, m.s); }
     else if (m.t === 'muf') { const w = peerW(m.from); if (w) muffled(w); }
     else if (m.t === 'ev' && m.k === 'game') gameNet(m);
@@ -7168,7 +7174,7 @@ function main(){
   const rxPk = document.createElement('div'); rxPk.className = 'rxpk'; rxPk.id = 'rxPick'; rxPk.hidden = true; rxPk.setAttribute('role', 'dialog'); rxPk.setAttribute('aria-label', 'React to message'); document.body.appendChild(rxPk);
   let rxFor = null;
   const myRxKey = () => 'me';
-  function rxNameOf(k) { if (k === 'me') return 'You'; const w = byId[k]; return w ? w.name : 'Someone'; }
+  function rxNameOf(k) { if (k === 'me') return 'You'; if (/^n:/.test(k)) return k.slice(2) || 'Someone'; const w = byId[k]; return w ? w.name : 'Someone'; }
   function rxOpen(mid, anchor) {
     if (!rxPk.hidden && rxFor === mid) { rxClose(); return; }
     const m = MSGS.get(mid); if (!m) return;
@@ -7205,6 +7211,7 @@ function main(){
     if (!s.size) delete m.rx[e];
     rxRender(mid, on ? e : null);
     try { thRxSync(mid); } catch (er) {}
+    try { histRxSave(mid); } catch (er) {}
     return true;
   }
   function rxToggle(mid, e) {
@@ -7224,7 +7231,7 @@ function main(){
   function rxNet(m, w) {
     const mid = String(m.id || '').slice(0, 24), e = String(m.type || ''); if (!mid || !w) return;
     const msg = MSGS.get(mid); if (!msg) return;
-    if (!rxSet(mid, e, w.id, !!m.on)) return;
+    if (!rxSet(mid, e, w.remote ? 'n:' + (w.name || 'Someone') : w.id, !!m.on)) return;
     if (m.on && msg.who === 'me') { if (tab !== 'chat') toast(e + ' ' + w.name + ' reacted to your message'); try { blip(); } catch (er) {} }
   }
   // coworkers (offline practice mode only) sometimes react to what you say
@@ -7239,6 +7246,109 @@ function main(){
   rxPk.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') rxClose(); });
   window.addEventListener('pointerdown', e => { if (rxPk.hidden || !e.target || !e.target.closest) return; if (e.target.closest('#rxPick') || e.target.closest('[data-rxo]')) return; rxClose(); }, true);
   msgsEl.addEventListener('scroll', () => { if (!rxPk.hidden) rxClose(); });
+
+  // ================= 📜 chat history: the last 2 days =================
+  // The server keeps every room's public messages for 2 days and sends them when you come in.
+  // Your browser also keeps its own copy (including your whispers), so the chat is still there if the free server slept.
+  const HIST_MS = 48 * 3600 * 1000, HIST_KEY = 'virtualOffice.chat.v1.' + NET.room;
+  const HST = { list: null, saveT: null, seeded: false, sep: null, boot: false };
+  function histLoad() {
+    if (HST.list) return HST.list;
+    let a = []; try { a = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (e) {}
+    const cut = Date.now() - HIST_MS;
+    HST.list = (Array.isArray(a) ? a : []).filter(it => it && typeof it.mid === 'string' && typeof it.text === 'string' && +it.ts > cut).slice(-400);
+    return HST.list;
+  }
+  function histSave() {
+    clearTimeout(HST.saveT);
+    HST.saveT = setTimeout(() => {
+      const cut = Date.now() - HIST_MS, L = histLoad().filter(it => +it.ts > cut).sort((a, b) => a.ts - b.ts).slice(-400); HST.list = L;
+      let s = JSON.stringify(L); while (s.length > 600000 && L.length > 40) { L.splice(0, 40); s = JSON.stringify(L); }
+      try { localStorage.setItem(HIST_KEY, s); } catch (e) {}
+    }, 400);
+  }
+  function histRec(it) {
+    if (!ONLINE || !it || !it.mid) return;
+    const L = histLoad(), i = L.findIndex(x => x.mid === it.mid);
+    if (i > -1) L[i] = Object.assign({}, L[i], it, { mine: L[i].mine || it.mine }); else L.push(it);
+    histSave();
+  }
+  function histRxSave(mid) {
+    if (!ONLINE) return;
+    const m = MSGS.get(mid), it = histLoad().find(x => x.mid === mid); if (!m || !it) return;
+    const o = {}; if (m.rx) Object.keys(m.rx).forEach(e => { if (m.rx[e].size) o[e] = Array.from(m.rx[e]); });
+    it.rx = o; histSave();
+  }
+  function histDay(ts) {
+    const d = new Date(ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const diff = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    return diff <= 0 ? '' : diff === 1 ? 'Yesterday ' : d.toLocaleDateString([], { weekday: 'short' }) + ' ';
+  }
+  function histPlace(d, ts) {
+    const kids = msgsEl.children;
+    if (msgsEl.insertBefore) for (let i = 0; i < kids.length; i++) { const k = kids[i]; if (k === d) continue; const kt = +(k.dataset && k.dataset.ts) || 0; if (kt > ts) { msgsEl.insertBefore(d, k); return; } }
+    msgsEl.appendChild(d);
+  }
+  // reactions: kept by name, 'me' for yours
+  function histRxIn(rx, byName) {
+    const o = {}; if (!rx || typeof rx !== 'object') return o;
+    MRX.forEach(e => { const a = rx[e]; if (!Array.isArray(a) || !a.length) return; o[e] = new Set(a.slice(0, 40).map(k => { k = String(k).slice(0, 24); if (!byName) return k === 'me' || /^n:/.test(k) ? k : 'n:' + k; return k === me.name ? 'me' : 'n:' + k; })); });
+    return o;
+  }
+  // put one kept message into the chat (in time order); returns true if it's new here
+  function histShow(it, fromServer) {
+    if (!it || typeof it.mid !== 'string' || !/^[A-Za-z0-9_-]{4,24}$/.test(it.mid) || typeof it.text !== 'string' || !isFinite(+it.ts)) return false;
+    const mid = it.mid, ts = +it.ts, text = String(it.text).slice(0, 300), local = histLoad().find(x => x.mid === mid);
+    const mine = !!((local && local.mine) || it.mine || (it.u && NET.id && it.u === NET.id));
+    const old = MSGS.get(mid);
+    if (old && old.el && old.el.parentNode) {   // already showing: just bring its reactions up to date
+      if (fromServer && it.rx) { old.rx = histRxIn(it.rx, true); rxRender(mid); }
+      return false;
+    }
+    const wh = !!(local ? local.wh : it.wh), wn = String((local && local.wn) || it.wn || ''), priv = !!(local ? local.priv : it.priv), name = String(it.n || 'Someone').slice(0, 20);
+    const d = document.createElement('div');
+    d.className = 'msg hist' + (mine ? ' mine' : '') + (wh ? ' whisper' : '') + (priv ? ' room' : '') + (!mine && mentionsMe(text) ? ' ment' : '');
+    d.dataset.mid = mid; d.dataset.ts = String(ts);
+    const label = '<b>' + esc(mine ? 'You' : name) + '</b>' + (wh ? '<span class="wh">🤫 whisper ' + ((local ? local.wh : it.wh) === 'to' ? 'to ' + esc(wn || 'someone') : 'to you') + '</span>' : '') + (priv ? '<span class="rm">🔒 Harbour room</span>' : '');
+    const re = it.re && typeof it.re === 'object' ? { mid: String(it.re.mid || '').slice(0, 24), who: String(it.re.n || '') === me.name ? 'me' : '', n: String(it.re.n || 'Someone').slice(0, 20), t: String(it.re.t || '').slice(0, 90) } : null;
+    const g = imgOf(text);
+    d.innerHTML = '<span class="av sm" style="--c:' + avColor(+it.tc || 0x8f6fe0) + '">' + esc((mine ? me.name : name)[0] || '?') + '</span><div class="mb"><div class="mh">' + label + esc(histDay(ts)) + fmtT(new Date(ts)) +
+      '<button class="rp rxb" data-rxo="' + mid + '" title="React" aria-label="React to this message">😊</button><button class="rp" data-reply="' + mid + '" title="Reply" aria-label="Reply">↩</button></div>' + reHtml(re) +
+      (g ? '<div class="mt imgmt">' + imgHTML(g, 'imgm') + '</div></div>' : '<div class="mt">' + (it.voice ? '<span class="vc" title="Said out loud">🎙️</span>' : '') + fmtMsg(text) + '</div></div>');
+    MSGS.set(mid, { who: mine ? 'me' : 'h:' + name, name: mine ? me.name : name, text: text, el: d, wh: wh, to: null, hist: true, rx: fromServer ? histRxIn(it.rx, true) : histRxIn(local ? local.rx : it.rx, false) });
+    if (MSGS.size > 600) MSGS.delete(MSGS.keys().next().value);
+    histPlace(d, ts); rxRender(mid);
+    if (fromServer) histRec({ mid: mid, n: name, tc: +it.tc || 0, text: text, ts: ts, re: it.re ? { mid: re.mid, n: re.n, t: re.t } : null, mine: mine, wh: '', wn: '', priv: false, voice: !!it.voice, rx: (() => { const o = {}, r = MSGS.get(mid).rx; Object.keys(r).forEach(e => { o[e] = Array.from(r[e]); }); return o; })() });
+    return true;
+  }
+  function histMark() {   // one small divider after the newest kept message
+    let newest = 0; MSGS.forEach(m => { if (m.hist && m.el && m.el.parentNode) newest = Math.max(newest, +m.el.dataset.ts || 0); });
+    if (!newest) return;
+    if (!HST.sep) { HST.sep = document.createElement('div'); HST.sep.className = 'msg sys hsep'; HST.sep.textContent = '📜 Messages from the last 2 days'; }
+    HST.sep.dataset.ts = String(newest + 0.5);
+    if (HST.sep.parentNode) HST.sep.parentNode.removeChild(HST.sep);
+    histPlace(HST.sep, newest + 0.5);
+  }
+  function histBatch(items, fromServer) {
+    const near = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80;
+    let n = 0; (items || []).slice(-400).forEach(it => { try { if (histShow(it, fromServer)) n++; } catch (e) {} });
+    if (n) { histMark(); while (msgsEl.children.length > 450) msgsEl.removeChild(msgsEl.firstChild); if (near || !HST.boot) msgsEl.scrollTop = msgsEl.scrollHeight; }
+    HST.boot = true;
+    return n;
+  }
+  function histNet(m) {
+    const items = Array.isArray(m.items) ? m.items : [];
+    histBatch(items, true);
+    if (m.add || HST.seeded) return;
+    HST.seeded = true;   // the server may have restarted: give it back your own public messages it no longer has
+    const have = new Set(items.map(it => it && it.mid)), cut = Date.now() - HIST_MS + 60000;
+    const mine = histLoad().filter(it => it.mine && !it.wh && !it.priv && +it.ts > cut && !have.has(it.mid)).slice(-60)
+      .map(it => ({ mid: it.mid, n: it.n, tc: it.tc, text: it.text, ts: it.ts, voice: !!it.voice, re: it.re ? { mid: it.re.mid, n: it.re.n, t: it.re.t } : undefined }));
+    if (mine.length && NET.on) netSend({ t: 'hseed', items: mine });
+  }
+  // pictures in old messages may have expired on the server
+  msgsEl.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('imgm')) return; const a = (t.closest && t.closest('a')) || t, s = document.createElement('span'); s.className = 'imgexp'; s.textContent = '🖼️ Image expired'; try { a.replaceWith(s); } catch (er) {} }, true);
+  setTimeout(() => { if (ONLINE) histBatch(histLoad(), false); }, 0);
   function pingMe(w, text, kind) {
     tsound('ding');
     if (w && w.v) floatFx(w, kind === 'reply' ? '↩️' : '🔔');
