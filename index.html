@@ -2456,7 +2456,7 @@ function main(){
   const mShoe = M(0x2b2b33);
   const mCup = M(0xffffff, { roughness: 0.4 });
   const mPants = M(0x3b4252);
-  const HIP = 0.68, HEADY = 1.5, SADJ = 0.30 - HIP, BUB_Y = 2.0;
+  const HIP = 0.78, HEADY = 1.555, SADJ = 0.30 - HIP, BUB_Y = 2.0;   // Sims-style proportions (the old blocky look used 0.68 and 1.5)
   const capG = {};
   const capsule = (r, l) => capG[r + '_' + l] || (capG[r + '_' + l] = new THREE.CapsuleGeometry(r, l, 6, 14));
   const hairCapG = new THREE.SphereGeometry(1, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.56);
@@ -2732,6 +2732,38 @@ function main(){
     if (sx) m.scale.set(sx, sy, sz);
     m.castShadow = true; par.add(m); return m;
   }
+
+  // ---- rounded boxes for the Sims-style characters (smooth corners, smooth shading) ----
+  const rbxC = {};
+  function RBX(w, h, d, r, o) {
+    const mn = Math.min(w, h, d);
+    if (r == null) r = Math.min(0.045, mn * 0.42);
+    r = Math.min(r, mn / 2 - 0.0005);
+    if (!(r >= 0.006)) return BX(w, h, d);
+    const key = w + '_' + h + '_' + d + '_' + r + '_' + (o ? o.k : ''); if (rbxC[key]) return rbxC[key];
+    const n = r > 0.05 ? 3 : r > 0.014 ? 2 : 1, seg = 2 * n + 1;
+    const g = new THREE.BoxGeometry(w, h, d, seg, seg, seg), P = g.attributes.position, N = g.attributes.normal;
+    const hw = [w / 2, h / 2, d / 2], inner = hw.map(v => v - r), v = [0, 0, 0], c = [0, 0, 0];
+    // spread the grid so most points sit in the rounded corners
+    const remap = (u, H, I) => { const t = (u + H) / (2 * H), a = n / seg; if (t <= a) return -H + (r * t / a); if (t >= 1 - a) return H - r * (1 - t) / a; return -I + (2 * I) * (t - a) / (1 - 2 * a); };
+    for (let i = 0; i < P.count; i++) {
+      v[0] = remap(P.getX(i), hw[0], inner[0]); v[1] = remap(P.getY(i), hw[1], inner[1]); v[2] = remap(P.getZ(i), hw[2], inner[2]);
+      for (let k = 0; k < 3; k++) c[k] = Math.max(-inner[k], Math.min(inner[k], v[k]));
+      let dx = v[0] - c[0], dy = v[1] - c[1], dz = v[2] - c[2], l = Math.hypot(dx, dy, dz);
+      if (l < 1e-9) { dx = N.getX(i); dy = N.getY(i); dz = N.getZ(i); l = 1; }
+      dx /= l; dy /= l; dz /= l;
+      let X = c[0] + dx * r, Y = c[1] + dy * r, Z = c[2] + dz * r;
+      if (o && o.tb != null) { const ty = (Y + hw[1]) / h; X *= o.tb + (o.tt - o.tb) * ty; }
+      if (o && o.jaw && Y < 0) { const q = Math.pow(-Y / hw[1], 1.6); X *= 1 - o.jaw * q; Z *= 1 - o.jaw * 0.35 * q; }
+      P.setXYZ(i, X, Y, Z); N.setXYZ(i, dx, dy, dz);
+    }
+    P.needsUpdate = true; N.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere();
+    rbxC[key] = g; return g;
+  }
+  // eye colors and body shapes
+  const EYEC = [0x5a3a22, 0x2e1d12, 0x7a5a2e, 0x3f7a4a, 0x3f6fb0, 0x6f7d8a, 0xa07a2a, 0x6a4a8c];
+  const BUILDS = [['avg', 'Average'], ['slim', 'Slim'], ['broad', 'Broad'], ['curvy', 'Curvy']];
+  const BUILD_SH = { avg: { sx: 1, sh: 0.232, hx: 1, tb: 0.9, tt: 1.05 }, slim: { sx: 0.9, sh: 0.212, hx: 0.92, tb: 0.92, tt: 1.03 }, broad: { sx: 1.14, sh: 0.262, hx: 1.06, tb: 0.84, tt: 1.08 }, curvy: { sx: 0.98, sh: 0.226, hx: 1.13, tb: 0.78, tt: 1.04 } };
   const bxC = {};
   const BX = (w, h, d) => { const k = w + '_' + h + '_' + d; return bxC[k] || (bxC[k] = new THREE.BoxGeometry(w, h, d)); };
   const pyrG = new THREE.ConeGeometry(0.27, 0.36, 4);
@@ -2824,7 +2856,8 @@ function main(){
     const mP2 = mc(shade(S ? 0x555555 : pCol, 0.72));
     const fit = BR && BR.fit, thin = fit === 'skinny' || fit === 'tight', wU = thin ? 0.115 : fit === 'baggy' ? 0.15 : 0.13, wL = thin ? 0.105 : fit === 'baggy' ? 0.145 : 0.12;
     const pantsOn = BR && !skirtLen && !shorts;
-    const bx = (w, hh, d, mat, x, y, z, par) => part(BX(w, hh, d), mat, x, y, z, par);
+    const bx = (w, hh, d, mat, x, y, z, par) => part(RBX(w, hh, d), mat, x, y, z, par);
+    const BLD = BUILD_SH[L.build] || BUILD_SH.avg;
     // legs
     const legs = [], knees = [];
     [-1, 1].forEach(s => {
@@ -2854,19 +2887,19 @@ function main(){
       if (S && S.pads) bx(0.135, 0.1, 0.155, mc(S.pads), 0, -0.02, 0, knee);
       legs.push(hip); knees.push(knee);
     });
-    bx(fit === 'baggy' ? 0.33 : 0.3, 0.12, 0.17, skirtLen ? mSkirt : mP, 0, HIP + 0.03, 0, body);
+    bx(fit === 'baggy' ? 0.33 : 0.3, 0.12, 0.17, skirtLen ? mSkirt : mP, 0, HIP + 0.03, 0, body).userData.pelvis = true;
     if (skirtLen) {
-      const sg = new THREE.Group(); sg.position.set(0, HIP + 0.08 - skirtLen / 2, 0); sg.scale.z = 0.72; body.add(sg);
+      const sg = new THREE.Group(); sg.position.set(0, HIP + 0.08 - skirtLen / 2, 0); sg.scale.z = 0.72; sg.userData.hangTop = HIP + 0.08; body.add(sg);
       const sk = part(new THREE.CylinderGeometry(0.235, BR && BR.narrow ? 0.24 : BR && BR.wide ? 0.28 + skirtLen * 0.2 : 0.27 + skirtLen * 0.22, skirtLen, 4, 1), mSkirt, 0, 0, 0, sg); sk.rotation.y = Math.PI / 4;
-      if (!S && bottom !== 'long' && top !== 'dress') bx(0.31, 0.03, 0.18, mT2, 0, HIP + 0.075, 0, body);
+      if (!S && bottom !== 'long' && top !== 'dress') bx(0.31, 0.03, 0.18, mT2, 0, HIP + 0.075, 0, body).userData.hipRel = true;
     }
     // torso
     const tW = TR && (TR.over || TR.puff) ? 0.37 : 0.34, tD = TR && TR.puff ? 0.235 : TR && TR.over ? 0.215 : 0.2;
     if (TR && TR.len === 'crop') { bx(tW, 0.3, tD, mT, 0, 1.01, 0, body); bx(0.33, 0.17, 0.19, mS, 0, 0.775, 0, body); }
-    else bx(tW, 0.46, tD, mT, 0, 0.93, 0, body);
+    else { const tm = part(RBX(tW, 0.46, tD, 0.045, { k: 'tor' + BLD.tb + '_' + BLD.tt, tb: BLD.tb, tt: BLD.tt }), mT, 0, 0.93, 0, body); tm.userData.torso = true; }
     if (TR && TR.len === 'hip') bx(tW + 0.01, 0.12, tD + 0.01, mT, 0, 0.7, 0, body);
     const coatLen = TR ? ({ tunic: 0.22, coat: 0.4, long: 0.52, robe: 0.68 }[TR.len] || 0) : 0;
-    if (coatLen) { const cg = new THREE.Group(); cg.position.set(0, HIP + 0.1 - coatLen / 2, 0); cg.scale.z = 0.76; body.add(cg); const ck = part(new THREE.CylinderGeometry(0.25, 0.265 + coatLen * (TR.len === 'robe' ? 0.32 : TR.len === 'tunic' ? 0.2 : 0.07), coatLen, 4, 1), mT, 0, 0, 0, cg); ck.rotation.y = Math.PI / 4; if (TR.len === 'long' || TR.len === 'coat') { const gap = part(BX(0.05, coatLen, 0.012), mP, 0, HIP + 0.1 - coatLen / 2 - 0.02, 0.135 + coatLen * 0.04, body); gap.scale.y = 0.9; } }
+    if (coatLen) { const cg = new THREE.Group(); cg.position.set(0, HIP + 0.1 - coatLen / 2, 0); cg.scale.z = 0.76; cg.userData.hangTop = HIP + 0.1; body.add(cg); const ck = part(new THREE.CylinderGeometry(0.25, 0.265 + coatLen * (TR.len === 'robe' ? 0.32 : TR.len === 'tunic' ? 0.2 : 0.07), coatLen, 4, 1), mT, 0, 0, 0, cg); ck.rotation.y = Math.PI / 4; if (TR.len === 'long' || TR.len === 'coat') { const gap = part(BX(0.05, coatLen, 0.012), mP, 0, HIP + 0.1 - coatLen / 2 - 0.02, 0.135 + coatLen * 0.04, body); gap.scale.y = 0.9; } }
     const front = (w2, h2, mat, y, xx) => part(BX(w2, h2, 0.012), mat, xx || 0, y, tD / 2 + 0.004, body);
     if (TR) topRecipe();
     if (BR && BR.bib && !skirtLen) { front(0.22, 0.24, mP, 0.84); [-1, 1].forEach(s => { front(0.04, 0.24, mP, 1.04, s * 0.085); front(0.025, 0.025, mA, 0.95, s * 0.085); }); bx(0.345, 0.1, 0.205, mP, 0, 0.74, 0, body); }
@@ -3002,7 +3035,7 @@ function main(){
       if (S.hammer) { const hg = new THREE.Group(); hg.position.set(0.21, 0.72, 0.03); hg.rotation.z = 0.15; body.add(hg); bx(0.03, 0.24, 0.03, mc(0x6b4a2a), 0, -0.1, 0, hg); bx(0.15, 0.09, 0.1, mc(0x9aa2ae), 0, -0.25, 0, hg); }
       if (S.quiver) { const qg = new THREE.Group(); qg.position.set(-0.06, 0.98, -0.14); qg.rotation.z = -0.35; body.add(qg); bx(0.1, 0.36, 0.09, mc(0x6b4a2a), 0, 0, 0, qg); [-0.03, 0, 0.03].forEach(xx => bx(0.02, 0.08, 0.02, mT, xx, 0.21, 0, qg)); }
     }
-    bx(0.1, 0.18, 0.1, (S && S.mask === 'helm') ? mc(S.mc) : mS, 0, 1.25, 0, body);
+    bx(0.1, 0.18, 0.1, (S && S.mask === 'helm') ? mc(S.mc) : mS, 0, 1.25, 0, body).userData.neck = true;
     // arms
     const arms = [], elbows = [], hands = [];
     [-1, 1].forEach(s => {
@@ -3027,21 +3060,33 @@ function main(){
     });
     const cup = part(new THREE.CylinderGeometry(0.045, 0.038, 0.09, 12), mCup, 0, -0.02, 0.06, hands[1]);
     cup.visible = false;
-    // big square head
+    // ---- head: rounded, with a real face (Sims-style) ----
     const head = new THREE.Group(); head.position.set(0, HEADY, 0); body.add(head);
-    bx(0.38, 0.38, 0.36, mS, 0, 0.02, 0, head);
-    [-1, 1].forEach(s => bx(0.035, 0.08, 0.07, mS, s * 0.2, -0.01, 0, head));
-    bx(0.05, 0.045, 0.035, mN, 0, -0.02, 0.195, head);
+    part(RBX(0.38, 0.38, 0.36, 0.085, { k: 'head', jaw: 0.16 }), mS, 0, 0.02, 0, head);
+    [-1, 1].forEach(s => { part(RBX(0.042, 0.092, 0.075, 0.018), mS, s * 0.196, -0.005, -0.005, head); part(RBX(0.012, 0.05, 0.04, 0.0055), mN, s * 0.216, -0.005, 0, head).castShadow = false; });
+    part(RBX(0.05, 0.085, 0.05, 0.022), mS, 0, -0.005, 0.176, head);
+    part(RBX(0.064, 0.04, 0.05, 0.019), mN, 0, -0.045, 0.188, head).castShadow = false;
+    const mIr = mc(L.eyes != null ? L.eyes : EYEC[0]), mLash = mc(0x1a1416);
     let eyes = [];
+    const brows = [];
     [-1, 1].forEach(s => {
-      const eg = new THREE.Group(); eg.position.set(s * 0.085, 0.045, 0.181); head.add(eg);
-      part(BX(0.045, 0.065, 0.012), mEye, 0, 0, 0, eg).castShadow = false;
-      part(BX(0.016, 0.018, 0.004), mShine, 0.01, 0.014, 0.007, eg).castShadow = false;
+      const eg = new THREE.Group(); eg.position.set(s * 0.082, 0.04, 0.18); head.add(eg);
+      part(RBX(0.078, 0.046, 0.01, 0.0195), mWhiteEye, 0, 0, 0, eg).castShadow = false;
+      part(RBX(0.038, 0.04, 0.006, 0.016), mIr, s * -0.004, -0.002, 0.006, eg).castShadow = false;
+      part(BX(0.017, 0.02, 0.004), mEye, s * -0.004, -0.002, 0.0095, eg).castShadow = false;
+      part(BX(0.01, 0.011, 0.003), mShine, s * -0.004 + 0.009, 0.009, 0.0115, eg).castShadow = false;
+      const lash = part(BX(0.086, 0.011, 0.012), mLash, 0, 0.024, 0.004, eg); lash.rotation.z = s * -0.12; lash.castShadow = false;
       eyes.push(eg);
-      part(BX(0.075, 0.02, 0.012), mH, s * 0.088, 0.118, 0.182, head).castShadow = false;
-      part(BX(0.055, 0.028, 0.004), mBlush, s * 0.135, -0.045, 0.181, head).castShadow = false;
+      const bg = new THREE.Group(); bg.position.set(s * 0.085, 0.095, 0.185); head.add(bg);
+      const br = part(RBX(0.085, 0.017, 0.014, 0.0068), mH, 0, 0, 0, bg); br.rotation.z = s * -0.08; br.castShadow = false;
+      brows.push(bg);
     });
-    const smile = part(BX(0.085, 0.02, 0.012), mMouth, 0, -0.088, 0.181, head); smile.castShadow = false;
+    const lipC = mixC(skinC, 0xb24a58, 0.38), mLip = mc(lipC), mLip2 = mc(shade(lipC, 0.86)), mIn = mc(0x4a1a22);
+    const smile = new THREE.Group(); smile.position.set(0, -0.098, 0.177); head.add(smile);
+    part(RBX(0.068, 0.02, 0.006, 0.0075), mIn, 0, 0, -0.002, smile).castShadow = false;
+    part(RBX(0.078, 0.013, 0.012, 0.006), mLip2, 0, 0.011, 0.002, smile).castShadow = false;
+    part(RBX(0.06, 0.016, 0.014, 0.0075), mLip, 0, -0.01, 0.002, smile).castShadow = false;
+    [-1, 1].forEach(s => { const cc = part(BX(0.018, 0.008, 0.01), mLip2, s * 0.04, 0.01, 0.001, smile); cc.rotation.z = s * 0.8; cc.castShadow = false; });
     const helm = S && S.mask === 'helm';
     if (helm) {
       const mM = mc(S.mc);
@@ -3345,6 +3390,36 @@ function main(){
     if (L.wheelchair || (S && S.chair)) { wc = makeWheelchair(S && S.chair ? 0x2b2d33 : L.accent, xm); root.add(wc.g); }
     let sk = null;
     if (L.skate && !wc) { sk = makeSkateboard(L.accent, xm); root.add(sk.g); }
+
+    // ---- Sims-style proportions: longer legs, a taller torso, longer arms and a smaller head than the old blocky look ----
+    const LK = HIP / 0.68, TK = 1.15, T0 = 0.70, T1 = HIP + 0.02, AK = 1.14, TOP = T1 + 0.46 * TK;
+    const tor = new THREE.Group(); tor.position.y = T1 - T0 * TK; tor.scale.set(BLD.sx, TK, 1);
+    const tf = y => BLD.tb + (BLD.tt - BLD.tb) * Math.max(0, Math.min(1, (y - T0) / 0.46));
+    body.children.slice().forEach(c => {
+      if (c === head || legs.indexOf(c) > -1) return;
+      const u = c.userData;
+      if (u.neck) { c.position.y = TOP + 0.045; c.scale.set(1.2, 0.72, 1.15); return; }
+      if (u.pelvis || u.hipRel) { c.scale.x *= BLD.hx; return; }
+      if (u.hangTop != null) { c.scale.x *= BLD.hx; c.scale.y *= LK; c.position.y = u.hangTop - (u.hangTop - c.position.y) * LK; return; }
+      const y = c.position.y;
+      if (y < 0.69 || y > 1.46) return;
+      if (c.isMesh) {
+        body.remove(c); tor.add(c);
+        if (!u.torso) { const f = tf(y); c.position.x *= f; if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); const bb = c.geometry.boundingBox; if (bb && (bb.max.x - bb.min.x) * Math.abs(c.scale.x) > 0.24) c.scale.x *= f; }
+      } else { c.position.y = T1 + (y - T0) * TK; if (arms.indexOf(c) > -1) c.position.x = Math.sign(c.position.x) * BLD.sh; else c.position.x *= BLD.sx; }
+    });
+    body.add(tor);
+    // legs: stretch thigh and shin, keep the feet the same size
+    legs.forEach((h, i) => { h.position.x *= BLD.hx; h.scale.x = BLD.hx; h.scale.z = (1 + BLD.hx) / 2;
+      h.children.forEach(c => { if (c === knees[i]) c.position.y *= LK; else if (c.isMesh) { c.position.y *= LK; c.scale.y *= LK; } });
+      let first = true;
+      knees[i].children.forEach(c => { if (!c.isMesh) return; if (c.position.y <= -0.268) c.position.y -= 0.305 * (LK - 1); else { c.position.y *= LK; c.scale.y *= LK; if (first) { c.scale.y *= 1.1; c.position.y += 0.016; first = false; } } }); });
+    // arms: longer, with the forearm tucked into the upper arm so the elbow looks joined; snug short sleeves
+    arms.forEach((sh, i) => { const up = sh.children[0]; if (!up) return;
+      up.children.forEach(c => { if (c === elbows[i]) c.position.y *= AK; else if (c.isMesh) { c.position.y *= AK; c.scale.y *= AK; if (c.position.y < -0.02 && c.position.y > -0.08) { c.scale.y *= 1.3; c.scale.x *= 0.9; c.scale.z *= 0.9; c.position.y -= 0.012; } } });
+      let first = true;
+      elbows[i].children.forEach(c => { if (c === hands[i]) c.position.y *= AK; else if (c.isMesh) { c.position.y *= AK; c.scale.y *= AK; if (first) { c.scale.y *= 1.15; c.position.y += 0.016; first = false; } } }); });
+    head.scale.setScalar(0.68);
     const outlines = [], mlist = [];
     root.traverse(o => { if (o.isMesh) mlist.push(o); });
     mlist.forEach(m => {
@@ -3353,13 +3428,13 @@ function main(){
       const ex = (bb.max.x - bb.min.x) / 2 * Math.abs(m.scale.x), ey = (bb.max.y - bb.min.y) / 2 * Math.abs(m.scale.y), ez = (bb.max.z - bb.min.z) / 2 * Math.abs(m.scale.z);
       const mx = Math.max(ex, ey, ez), mn = Math.min(ex, ey, ez);
       if (!(mx >= 0.045) || !(mn >= 0.004)) return;
-      const t = Math.min(0.022, Math.max(0.006, mn * 0.45));
+      const t = Math.min(0.016, Math.max(0.005, mn * 0.4));
       const ol = new THREE.Mesh(g, mOutline); ol.scale.set((ex + t) / ex, (ey + t) / ey, (ez + t) / ez);
       ol.userData.outline = true; ol.castShadow = false; ol.visible = habbo; ol.raycast = () => {};
       m.add(ol); outlines.push(ol);
     });
     const tall = L.santa || TALL_HAT[hat] || (hs === 'afro' && !capOn) || (HR && HR.tall && !capOn && !hairOff);
-    return { outlines: outlines, root: root, body: body, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, head: head, cup: cup, eyes: eyes, smile: smile, cape: cape, wchair: wc ? wc.g : null, wcWheels: wc ? wc.wheels : [], skate: sk ? sk.g : null, skWheels: sk ? sk.wheels : [], bubY: VERY_TALL[hat] || (HR && HR.h > 0.5 && !capOn && !hairOff) ? 2.45 : tall ? 2.3 : BUB_Y, mats: [mS, mH, mT, mT2, mP, mA, mN].concat(xm) };
+    return { outlines: outlines, root: root, body: body, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, head: head, cup: cup, eyes: eyes, smile: smile, cape: cape, brows: brows, tor: tor, bld: BLD, wchair: wc ? wc.g : null, wcWheels: wc ? wc.wheels : [], skate: sk ? sk.g : null, skWheels: sk ? sk.wheels : [], bubY: VERY_TALL[hat] || (HR && HR.h > 0.5 && !capOn && !hairOff) ? 2.45 : tall ? 2.3 : BUB_Y, mats: [mS, mH, mT, mT2, mP, mA, mN].concat(xm) };
   }
   function rebuildLook(w) {
     const old = w.v, set = new Set();
@@ -5203,7 +5278,7 @@ function main(){
     if (a === 'lk') { setLookField(me.look, b.dataset.f, b.dataset.v); rebuildLook(me); renderSetup(); }
     else if (a === 'lkt') { toggleLookExtra(me.look, b.dataset.f); rebuildLook(me); renderSetup(); }
     else if (a === 'rand') {
-      Object.assign(me.look, { skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.35, cap: Math.random() < 0.2, headphones: Math.random() < 0.2, beard: Math.random() < 0.25, santa: xmasOn && Math.random() < 0.6 }, randomExtras());
+      Object.assign(me.look, { eyes: rnd(EYEC), build: rnd(BUILDS)[0], skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.35, cap: Math.random() < 0.2, headphones: Math.random() < 0.2, beard: Math.random() < 0.25, santa: xmasOn && Math.random() < 0.6 }, randomExtras());
       rebuildLook(me); renderSetup(); react(me, rnd(['wave', 'party', 'flex', 'thumbs']), true);
     }
     else if (a === 'go') finishSetup();
@@ -5886,6 +5961,7 @@ function main(){
     return { skin: pick(+L.skin, SKINS, SKINS[2]), hair: pick(L.hair, ids(HAIRS), 'short'), hairColor: pick(+L.hairColor, HAIRC, HAIRC[0]), top: pick(L.top, ids(TOPS), 'hoodie'),
       topColor: pick(+L.topColor, TOPC, TOPC[0]), pants: pick(+L.pants, PANTSC, PANTSC[0]), accent: pick(+L.accent, ACC, ACC[0]),
       glasses: !!L.glasses, cap: !!L.cap, headphones: !!L.headphones, beard: !!L.beard, santa: !!L.santa, shades: !!L.shades, wheelchair: !!L.wheelchair, skate: !!L.skate,
+      eyes: pick(+L.eyes, EYEC, EYEC[0]), build: pick(L.build, ids(BUILDS), 'avg'),
       bottom: pick(L.bottom, ids(BOTTOMS), 'pants'), hat: pick(L.hat, ids(HATS), 'none'), suit: pick(L.suit, ids(SUITS), 'none') };
   }
   function setLookField(L, f, v) {
@@ -7909,6 +7985,27 @@ function main(){
   const v3 = new THREE.Vector3();
   let elapsed = 0;
   function lerpAng(a, b, t) { let d = b - a; d = ((d + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * t; }
+  // Sims-style life: facial expressions, talking lips, breathing and a little hip turn when walking
+  function simsTick(w, t) {
+    const V = w.v; if (!V || !V.brows) return;
+    const busy = !!((w.emote && w.mode !== 'walk') || w.react || w.act);
+    let bl = 0, by = 0, mx = 1, my = 1, eyeY = null;
+    const k = stInfo(w).key, n2 = Date.now();
+    if (w.hit > 0 || w.flatUntil > elapsed || (w === me && me.downUntil > n2)) { bl = 0.35; by = 0.012; mx = 0.75; my = 2.2; }
+    else if (k === 'help') { bl = 0.3; by = 0.006; mx = 0.85; my = 0.9; }
+    else if (k === 'focus' || k === 'call') { bl = -0.18; by = -0.006; }
+    else if (k === 'break' || k === 'lunch') { mx = 1.12; my = 1.22; by = 0.004; }
+    let dl = 0; try { dl = drunkLv(w); } catch (e) {}
+    if (dl >= 2) { eyeY = 0.55; mx = 1.2; my = 1.3; }
+    V.brows.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z += (s * -bl - b.rotation.z) * 0.2; b.position.y += (0.095 + by - b.position.y) * 0.2; });
+    if (V.tor) { const br = Math.sin(t * 1.6) * 0.012; V.tor.scale.x = V.bld.sx * (1 + br); V.tor.scale.z = 1 + br * 1.6; }
+    if (w.mode === 'walk' && !w.act && !w.emote && !w.carrying && !w.carriedBy && !w.flying) V.body.rotation.y = Math.sin(t * 8.4) * 0.07;
+    if (busy) return;
+    const typed = w.speech && w.speech.until - n2 > 3600;
+    if (isTalking(w) || typed) my = Math.max(my, 1 + Math.abs(Math.sin(elapsed * 13 + w.i)) * 1.6);
+    V.smile.scale.set(mx, my, 1);
+    if (eyeY != null) V.eyes.forEach(e => { e.scale.y = Math.min(e.scale.y, eyeY); });
+  }
   function animateWorker(w, dt) {
     if (w.path.length) {
       const tgt = w.path[0], dx = tgt[0] - w.x, dz = tgt[1] - w.z, dist = Math.hypot(dx, dz), step = 1.5 * dt * spd(w);
@@ -7918,12 +8015,12 @@ function main(){
     }
     w.yaw = lerpAng(w.yaw, w.tyaw, 1 - Math.exp(-10 * dt));
     const V = w.v, t = elapsed + w.i * 1.7;
-    V.root.position.set(w.x, 0, w.z); V.root.rotation.y = habbo && !walking ? Math.round(w.yaw / (Math.PI / 4)) * (Math.PI / 4) : w.yaw;
+    V.root.position.set(w.x, 0, w.z); V.root.rotation.y = w.yaw;
     sweetPos(w, dt);
     if (w.mode === 'walk') {
-      const s = Math.sin(t * 9) * 0.6;
-      V.legs[0].rotation.x = s; V.legs[1].rotation.x = -s; V.arms[0].rotation.x = -s * 0.8; V.arms[1].rotation.x = s * 0.8;
-      V.body.position.y = Math.abs(Math.sin(t * 9)) * 0.05; V.head.rotation.set(0, 0, Math.sin(t * 4.5) * 0.06);
+      const ph = t * 8.4, s = Math.sin(ph) * 0.55;
+      V.legs[0].rotation.x = s; V.legs[1].rotation.x = -s; V.arms[0].rotation.x = -s * 0.7; V.arms[1].rotation.x = s * 0.7;
+      V.body.position.y = Math.abs(Math.cos(ph)) * 0.026; V.head.rotation.set(-0.03, -Math.sin(ph) * 0.06, Math.sin(ph * 0.5) * 0.02);
     } else if (w.mode === 'sit') {
       const sitY = (w.at ? w.at.sit : 0.2) + SADJ;
       V.legs[0].rotation.x = V.legs[1].rotation.x = -1.45;
@@ -7962,6 +8059,7 @@ function main(){
     carryPose(w);
     if (!w.act && w._acted !== false) { if (w._acted) { V.body.rotation.y = 0; if (!w._lie) V.body.rotation.x = 0; V.arms[0].rotation.z = 0; V.arms[1].rotation.z = 0; } w._acted = false; } else if (w.act) w._acted = true;
     ringPose(w); if (w.flying) flightPose(w); if (w.drop) dropPose(w); flatPose(w);
+    try { simsTick(w, t); } catch (e) {}
     if (V.cape) V.cape.rotation.x = w.mode === 'walk' ? 0.38 + Math.sin(elapsed * 9 + w.i) * 0.08 : w.mode === 'sit' ? 0.15 : 0.06 + Math.sin(elapsed * 1.5 + w.i) * 0.03;
   }
   function bubbleHTML(w) {
@@ -8594,7 +8692,7 @@ function main(){
       const kind = (GYM.dls || []).indexOf(B) > -1 ? 'deadlift' : 'squat', w = B.spot.by && byId[B.spot.by], on = w && w._gym === kind && w.v.hands;
       if (on) {
         w.v.root.updateMatrixWorld(true);
-        if (kind === 'squat') { gymV1.set(0, 1.21, -0.15); w.v.body.localToWorld(gymV1); B.g.position.copy(gymV1); }
+        if (kind === 'squat') { gymV1.set(0, 1.37, -0.13); w.v.body.localToWorld(gymV1); B.g.position.copy(gymV1); }
         else { w.v.hands[0].getWorldPosition(gymV1); w.v.hands[1].getWorldPosition(gymV2); B.g.position.set((gymV1.x + gymV2.x) / 2, Math.max(0.22, (gymV1.y + gymV2.y) / 2 - 0.03), (gymV1.z + gymV2.z) / 2); }
         B.g.rotation.y = w.yaw;
       } else { const r = B.rest, f = Math.min(1, dt * 6); B.g.position.x += (r[0] - B.g.position.x) * f; B.g.position.y += (r[1] - B.g.position.y) * f; B.g.position.z += (r[2] - B.g.position.z) * f; B.g.rotation.y *= 1 - f; }
@@ -9030,7 +9128,7 @@ function main(){
         const k = tt / H.dur, e = k * k * (3 - 2 * k), a = e * Math.PI * 2, r = 0.9;
         root.position.x += Math.sin(a) * r; root.position.z += (1 - Math.cos(a)) * r * (t.isDummy ? 0 : 1) - (t.isDummy ? 0 : 0);
         root.rotation.y += a * 1.5;
-        if (worker && V && !V.wchair) { V.body.position.y = -0.08; V.legs.forEach(l => { l.rotation.set(-1.45, 0, 0); }); V.knees.forEach(kn => { kn.rotation.x = 1.45; }); V.arms[0].rotation.set(0, 0, -2.6); V.arms[1].rotation.set(0, 0, 2.6); }
+        if (worker && V && !V.wchair) { V.body.position.y = -0.08 - (HIP - 0.68); V.legs.forEach(l => { l.rotation.set(-1.45, 0, 0); }); V.knees.forEach(kn => { kn.rotation.x = 1.45; }); V.arms[0].rotation.set(0, 0, -2.6); V.arms[1].rotation.set(0, 0, 2.6); }
         if (t.isDummy) H.chair.position.y = -0.72;
         break;
       }
@@ -11543,7 +11641,7 @@ function main(){
   // ================= 👗 full-screen wardrobe with a live 3D preview =================
   const WD = { open: false, tab: 'hair', grp: 'all', q: '', start: null, pr: null, ps: null, pc: null, pv: null, yaw: 0.45, spin: true, drag: null, th: {}, thQ: [], tr: null, ts: null, tc: null, raf: 0, pose: 0 };
   const WD_TABS = [['hair', '💇 Hair', HAIR_GROUPS, 'hairColor', HAIRC, 'Hair color'], ['top', '👕 Tops', TOP_GROUPS, 'topColor', TOPC, 'Top color'], ['bottom', '👖 Bottoms', BOTTOM_GROUPS, 'pants', PANTSC, 'Bottoms color'],
-    ['hat', '🧢 Headwear', HAT_GROUPS, 'accent', ACC, 'Headwear color'], ['suit', '🦸 Costumes', [['Hero costumes', '🦸', SUITS.filter(s => !SUIT_GROUP[s[0]])], ['Mutant team (X-Men inspired)', '🧬', SUITS.filter(s => SUIT_GROUP[s[0]])]], null, null, ''], ['extra', '✨ Extras & skin', null, null, null, '']];
+    ['hat', '🧢 Headwear', HAT_GROUPS, 'accent', ACC, 'Headwear color'], ['suit', '🦸 Costumes', [['Hero costumes', '🦸', SUITS.filter(s => !SUIT_GROUP[s[0]])], ['Mutant team (X-Men inspired)', '🧬', SUITS.filter(s => SUIT_GROUP[s[0]])]], null, null, ''], ['extra', '✨ Body, face & extras', null, null, null, '']];
   const wardEl = document.createElement('div'); wardEl.id = 'ward'; wardEl.className = 'ward'; wardEl.hidden = true; document.body.appendChild(wardEl);
   function wdLights(sc) { sc.add(new THREE.HemisphereLight(0xffffff, 0xb9ab95, habbo ? 0.75 : 0.85)); const d = new THREE.DirectionalLight(0xfff1dc, habbo ? 0.75 : 1.0); d.position.set(2.5, 4, 3.5); sc.add(d); const f = new THREE.DirectionalLight(0xc9d6ff, 0.35); f.position.set(-3, 2, -2); sc.add(f); }
   function wdRenderer(cv, w, h, keep) {
@@ -11581,8 +11679,8 @@ function main(){
     for (let i = 0; i < 3 && WD.thQ.length; i++) wdThumbNext();
   }
   // thumbnails: render each item on your current look
-  const WD_FRAME = { hair: [1.62, 0.55, 2.5], hat: [1.7, 0.62, 2.9], top: [1.02, 0.85, 3.9], bottom: [0.6, 0.8, 3.8], suit: [1.0, 1.15, 6.0] };
-  function wdThKey(f, id) { const L = me.look; return f + ':' + id + ':' + [L.skin, L.hairColor, L.topColor, L.pants, L.accent, f === 'hair' ? L.hat : L.hair, habbo ? 1 : 0].join('.'); }
+  const WD_FRAME = { hair: [1.58, 0.55, 1.75], hat: [1.65, 0.62, 2.15], top: [1.1, 0.85, 3.9], bottom: [0.62, 0.8, 4.1], suit: [1.0, 1.15, 6.2] };
+  function wdThKey(f, id) { const L = me.look; return f + ':' + id + ':' + [L.skin, L.hairColor, L.topColor, L.pants, L.accent, L.eyes, L.build, f === 'hair' ? L.hat : L.hair, habbo ? 1 : 0].join('.'); }
   function wdThumbNext() {
     const job = WD.thQ.shift(); if (!job) return;
     if (WD.th[job.key]) { wdPaintThumb(job); return; }
@@ -11622,6 +11720,8 @@ function main(){
     const q = WD.q.trim().toLowerCase();
     if (T[0] === 'extra') {
       grid = '<div class="wd-gh">Skin tone</div><div style="grid-column:1/-1">' + sw('skin', SKINS) + '</div>' +
+        '<div class="wd-gh">Eye color</div><div style="grid-column:1/-1">' + sw('eyes', EYEC) + '</div>' +
+        '<div class="wd-gh">Body shape</div><div class="wd-x" style="grid-column:1/-1">' + BUILDS.map(o => '<button data-wbld="' + o[0] + '" class="' + ((L.build || 'avg') === o[0] ? 'on' : '') + '" aria-pressed="' + ((L.build || 'avg') === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
         '<div class="wd-gh">Extras</div><div class="wd-x" style="grid-column:1/-1">' + EXTRAS.map(o => '<button data-wt="' + o[0] + '" class="' + (L[o[0]] ? 'on' : '') + '" aria-pressed="' + !!L[o[0]] + '">' + o[1] + '</button>').join('') + '</div>' +
         '<div class="wd-gh">Headwear, headphones and hair tie color</div><div style="grid-column:1/-1">' + sw('accent', ACC) + '</div>' +
         '<p class="wnote" style="grid-column:1/-1">Coming next: eyewear, facial hair, masks, jewelry, back items and face details.</p>';
@@ -11674,10 +11774,11 @@ function main(){
     if (d.wf) { wdApplyTo(me.look, d.wf, d.wv); WD.thQ = []; wdChanged(); return; }
     if (d.wc) { me.look[d.wc] = +d.v; WD.thQ = []; wdChanged(); return; }
     if (d.wt) { toggleLookExtra(me.look, d.wt); WD.thQ = []; wdChanged(); return; }
+    if (d.wbld) { me.look.build = BUILDS.some(o => o[0] === d.wbld) ? d.wbld : 'avg'; WD.thQ = []; wdChanged(); return; }
     const a = d.wd;
     if (a === 'done') closeWardrobe();
     else if (a === 'undo' && WD.start) { me.look = Object.assign({}, WD.start); WD.thQ = []; wdChanged(); }
-    else if (a === 'rand') { Object.assign(me.look, { skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC.slice(0, 9)), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.25, shades: false, beard: Math.random() < 0.2, cap: false, headphones: Math.random() < 0.12, santa: false, wheelchair: false },
+    else if (a === 'rand') { Object.assign(me.look, { eyes: rnd(EYEC), build: rnd(BUILDS)[0], skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC.slice(0, 9)), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.25, shades: false, beard: Math.random() < 0.2, cap: false, headphones: Math.random() < 0.12, santa: false, wheelchair: false },
         { bottom: rnd(BOTTOMS)[0], hat: Math.random() < 0.45 ? rnd(HATS.slice(1))[0] : 'none', suit: Math.random() < 0.08 ? rnd(SUITS.slice(1))[0] : 'none' }); WD.thQ = []; wdChanged(); react(me, rnd(['wave', 'party', 'flex', 'thumbs']), true); }
     else if (a === 'l') { WD.spin = false; WD.yaw -= 0.8; wdRender(); }
     else if (a === 'r') { WD.spin = false; WD.yaw += 0.8; wdRender(); }
@@ -11726,7 +11827,7 @@ function main(){
       if (w === me && !w._lieE && w.at.area !== 'free' && !w.at.gym) { w._lieE = true; if (!me.emote) setEmote(me, 'sleep'); }
     } else if (w._lie) { w._lie = false; w._lieE = false; V.body.rotation.set(0, 0, 0); V.body.position.x = 0; V.body.position.z = 0; }
     if (!lie && w.mode === 'sit' && w.at && w.at.sit > 0 && w.at.sit < 0.02 && !w.path.length) {
-      V.body.position.y = -0.27 + Math.sin(elapsed * 1.6 + w.i) * 0.004;
+      V.body.position.y = -0.27 - (HIP - 0.68) + Math.sin(elapsed * 1.6 + w.i) * 0.004;
       V.legs[0].rotation.set(-1.5, 0, 0.32); V.legs[1].rotation.set(-1.5, 0, -0.32); V.knees.forEach(k => { k.rotation.x = 0.25; });
       if (!w.emote && !w.react && !w.act) { V.arms[0].rotation.set(-0.35, 0, 0.12); V.arms[1].rotation.set(-0.35, 0, -0.12); V.elbows[0].rotation.x = -0.5; V.elbows[1].rotation.x = -0.5; }
     }
@@ -11746,7 +11847,7 @@ function main(){
     }
     C.position.set(0, 0, 0); C.rotation.y = 0;
     if (prev) { const d = Math.hypot(w.x - prev[0], w.z - prev[1]); if (d > 0 && d < 1) V.wcWheels.forEach(g => { g.rotation.x += d / 0.33; }); }
-    V.body.position.y = -0.08;
+    V.body.position.y = -0.08 - (HIP - 0.68);
     V.legs.forEach(l => { l.rotation.x = -1.45; l.rotation.z = 0; }); V.knees.forEach(k => { k.rotation.x = 1.45; });
     const wheeling = w.mode === 'walk' && !w.emote && !w.react && !w.act && !w.held && !V.cup.visible && !IN_COURT(w.x, w.z);
     if (wheeling) {
@@ -11760,7 +11861,7 @@ function main(){
     const V = w.v, inP = WATER_IN(w.x, w.z) && !(w.mode === 'sit');
     if (inP) {
       const t = elapsed * (w.mode === 'walk' ? 3.2 : 1.6) + w.i;
-      V.body.position.y = -0.86 + Math.sin(elapsed * 2 + w.i) * 0.03;
+      V.body.position.y = -0.86 - (HEADY - 1.5) + Math.sin(elapsed * 2 + w.i) * 0.03;
       V.arms[0].rotation.x = -1.2 + Math.sin(t) * 0.7; V.arms[1].rotation.x = -1.2 + Math.sin(t) * 0.7;
       V.arms[0].rotation.z = -0.6 - Math.cos(t) * 0.4; V.arms[1].rotation.z = 0.6 + Math.cos(t) * 0.4;
       V.legs[0].rotation.x = Math.sin(t * 2) * 0.4; V.legs[1].rotation.x = -Math.sin(t * 2) * 0.4;
