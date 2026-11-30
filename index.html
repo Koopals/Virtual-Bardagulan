@@ -725,6 +725,8 @@ body.watching #bubbles,body.watching .dock,body.watching .camctl,body.watching .
 .wd-cols{border-top:1px solid var(--color-border-light);padding:10px 16px 12px;display:flex;flex-direction:column;gap:2px;max-height:34vh;overflow:auto}
 .wd-cols .sws{margin:0 0 6px}
 .wd-x{display:flex;flex-wrap:wrap;gap:6px}
+.wd-hr{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--color-text-muted)}
+.wd-hr input{flex:1;accent-color:var(--page-accent);min-width:120px}
 .wd-empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--color-text-secondary)}
 body.habbo .wd-it{border:2px solid #111;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
 body.habbo .wd-it.on{border-color:#e8342e;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 0 0 3px #ffd23f}
@@ -2762,8 +2764,175 @@ function main(){
   }
   // eye colors and body shapes
   const EYEC = [0x5a3a22, 0x2e1d12, 0x7a5a2e, 0x3f7a4a, 0x3f6fb0, 0x6f7d8a, 0xa07a2a, 0x6a4a8c];
-  const BUILDS = [['avg', 'Average'], ['slim', 'Slim'], ['broad', 'Broad'], ['curvy', 'Curvy']];
-  const BUILD_SH = { avg: { sx: 1, sh: 0.232, hx: 1, tb: 0.9, tt: 1.05 }, slim: { sx: 0.9, sh: 0.212, hx: 0.92, tb: 0.92, tt: 1.03 }, broad: { sx: 1.14, sh: 0.262, hx: 1.06, tb: 0.84, tt: 1.08 }, curvy: { sx: 0.98, sh: 0.226, hx: 1.13, tb: 0.78, tt: 1.04 } };
+  const BUILDS = [['slim', 'Slim'], ['avg', 'Average'], ['athletic', 'Athletic'], ['heavy', 'Heavy'], ['curvy', 'Curvy']];
+  const BUILD_SH = { avg: { sx: 1, sh: 0.232, hx: 1, tb: 0.9, tt: 1.05, limb: 1 }, slim: { sx: 0.9, sh: 0.214, hx: 0.93, tb: 0.92, tt: 1.03, limb: 0.86 }, athletic: { sx: 1.12, sh: 0.258, hx: 1.02, tb: 0.82, tt: 1.1, limb: 1.12, chest: 1 }, heavy: { sx: 1.26, sh: 0.268, hx: 1.2, tb: 1.08, tt: 1.03, limb: 1.26, belly: 1 }, curvy: { sx: 0.98, sh: 0.226, hx: 1.13, tb: 0.78, tt: 1.04, limb: 1.04 } };
+  BUILD_SH.broad = BUILD_SH.athletic;   // older saved looks
+
+  // ---- Sims-style bodies: smooth limbs, a shaped torso, an oval head, softer hair; gender, body type and height ----
+  const GENDERS = [['m', 'Male'], ['f', 'Female']];
+  const FEM_HAIR = new Set(['bun', 'ponytail', 'long', 'pixie', 'bob', 'lob', 'bluntbob', 'sidebob', 'hime', 'shag', 'butterfly', 'longstraight', 'wavy', 'longcurly', 'highpony', 'lowpony', 'twintails', 'spacebuns', 'frenchbraid', 'dutchbraids', 'fishtail', 'sidebraid', 'braidpony']);
+  // people who never picked: a guess from their hair and clothes (they can change it in 👕 Looks)
+  function genderOf(L) { if (L && (L.gender === 'm' || L.gender === 'f')) return L.gender; return L && (FEM_HAIR.has(L.hair) || /skirt|^long$/.test(L.bottom || '') || /dress|blouse|croptop|tubetop/.test(L.top || '')) ? 'f' : 'm'; }
+  const HEIGHT_MIN = 150, HEIGHT_MAX = 200;
+  function heightOf(L) { const h = +(L && L.height); if (isFinite(h) && h >= HEIGHT_MIN && h <= HEIGHT_MAX) return Math.round(h); return genderOf(L) === 'f' ? 163 : 175; }
+  const heightK = L => heightOf(L) / 172;
+  const ftIn = cm => { const i = Math.round(cm / 2.54); return Math.floor(i / 12) + '′' + (i % 12) + '″'; };
+  function buildOf(L) { const b = L && L.build === 'broad' ? 'athletic' : L && L.build; return BUILD_SH[b] ? b : 'avg'; }
+  function bodyShape(L) {
+    const b = Object.assign({}, BUILD_SH[buildOf(L)]);
+    b.g = genderOf(L);
+    if (b.g === 'f') { b.sx *= 0.93; b.sh *= 0.9; b.hx *= 1.07; b.tb *= 0.94; b.tt *= 0.95; b.limb *= 0.9; b.bust = 1; b.waist = 0.9; }
+    else { b.bust = 0; b.waist = b.belly ? 1 : 0.97; }
+    return b;
+  }
+  const SIMG = {};
+  // a smooth tube with round ends (arms, legs, sleeves): radius rb at the bottom, rt at the top, a little bulge in the middle
+  function segGeo(w, h, d, rt, rb, bulge, capB, capT) {
+    if (capB == null) capB = 1; if (capT == null) capT = 1;
+    const key = 'sg' + [w, h, d, rt, rb, bulge, capB, capT].map(v => (+v).toFixed(4)).join('_'); if (SIMG[key]) return SIMG[key];
+    const pts = [], hy = h / 2, R = t => (rb + (rt - rb) * t + (bulge || 0) * Math.sin(Math.PI * t)) * w / 2;
+    const cb = Math.max(0.002, Math.min(R(0), h * 0.3) * capB), ct = Math.max(0.002, Math.min(R(1), h * 0.3) * capT);
+    for (let k = 0; k <= 3; k++) { const a = k / 3 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.0005, Math.sin(a) * R(0)), -hy + cb - Math.cos(a) * cb)); }
+    for (let k = 1; k < 5; k++) { const y = -hy + cb + (h - cb - ct) * k / 5; pts.push(new THREE.Vector2(R((y + hy) / h), y)); }
+    for (let k = 0; k <= 3; k++) { const a = k / 3 * Math.PI / 2; pts.push(new THREE.Vector2(Math.max(0.0005, Math.cos(a) * R(1)), hy - ct + Math.sin(a) * ct)); }
+    const g = new THREE.LatheGeometry(pts, 14); g.scale(1, 1, d / w); g.computeVertexNormals(); g.computeBoundingBox();
+    return (SIMG[key] = g);
+  }
+  // the torso: rounded shoulders, a waist, a chest; bust for women, a belly for heavy builds
+  function torsoGeo(W, Hh, D, B, hipA, shA) {
+    const key = 'tg' + [W, Hh, D, B.tb, B.tt, B.bust, B.belly || 0, B.chest || 0, B.waist, hipA, shA].map(v => (+v).toFixed(3)).join('_'); if (SIMG[key]) return SIMG[key];
+    const RS = 18, SG = 24, pos = [], idx = [], n = 2.6;
+    const ss = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+    for (let r = 0; r <= RS; r++) {
+      const t = r / RS, y = -Hh / 2 + Hh * t + (t > 0.8 ? Math.pow((t - 0.8) / 0.2, 1.6) * 0.045 : 0);
+      const sm = (e0, e1, v) => { const k = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return k * k * (3 - 2 * k); };
+      const aw = W / 2 * B.tb * B.waist * (B.belly ? 1.08 : 1), ac = W / 2 * B.tt;
+      let a = t < 0.3 ? hipA + (aw - hipA) * sm(0.04, 0.3, t) : t < 0.62 ? aw + (ac - aw) * sm(0.3, 0.62, t) : ac + (shA - ac) * sm(0.62, 0.84, t);
+      let top = 1; if (t > 0.84) { const u = (t - 0.84) / 0.16; top = 0.3 + 0.7 * Math.sqrt(Math.max(0, 1 - u * u)); }
+      const zf = D / 2 * (1 + (B.chest || 0) * 0.12 * Math.exp(-Math.pow((t - 0.7) / 0.14, 2)) + (B.belly || 0) * 0.42 * Math.exp(-Math.pow((t - 0.28) / 0.2, 2))), zb = D / 2 * (1 + 0.06 * Math.exp(-Math.pow((t - 0.72) / 0.12, 2)) + (B.belly || 0) * 0.1);
+      const depthTop = t > 0.84 ? 0.45 + 0.55 * top : 1;
+      for (let s = 0; s < SG; s++) {
+        const th = s / SG * Math.PI * 2, c = Math.cos(th), sn = Math.sin(th);
+        let x = a * top * ss(c, 2 / n), z = (sn > 0 ? zf : zb) * depthTop * ss(sn, 2 / n);
+        if (B.bust && sn > 0) { const bx = Math.abs(x) / (a * top || 1); z += D * 0.2 * B.bust * Math.exp(-Math.pow((t - 0.66) / 0.1, 2)) * Math.exp(-Math.pow((bx - 0.42) / 0.3, 2)) * sn; }
+        pos.push(x, y, z);
+      }
+    }
+    const top0 = pos.length / 3; pos.push(0, Hh / 2 + 0.045, 0); const bot0 = top0 + 1; pos.push(0, -Hh / 2, 0);
+    for (let r = 0; r < RS; r++) for (let s = 0; s < SG; s++) { const a = r * SG + s, b = r * SG + (s + 1) % SG, c = a + SG, d = b + SG; idx.push(a, c, b, b, c, d); }
+    for (let s = 0; s < SG; s++) { idx.push(RS * SG + s, top0, RS * SG + (s + 1) % SG); idx.push(s, (s + 1) % SG, bot0); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingBox();
+    return (SIMG[key] = g);
+  }
+  // the head: an oval with cheeks and a jaw; 'cut' keeps only the part above the hairline (for the hair cap)
+  function headGeo(jaw, wide, cut) {   // cut: 1 = hair cap, 2 = beard
+    const key = 'hg' + [jaw, wide, cut || 0].map(v => (+v).toFixed(3)).join('_'); if (SIMG[key]) return SIMG[key];
+    const g = new THREE.SphereGeometry(1, 26, 20), P = g.attributes.position, ax = 0.19 * wide, ay = 0.205, az = 0.186;
+    const ss = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+    for (let i = 0; i < P.count; i++) {
+      const ux = P.getX(i), uy = P.getY(i), uz = P.getZ(i);
+      let x = ss(ux, 0.8) * ax, y = ss(uy, 0.9) * ay, z = ss(uz, 0.8) * az;
+      if (y < 0) { const q = Math.pow(-y / ay, 1.5); x *= 1 - jaw * q; if (z > 0) z *= 1 - jaw * 0.25 * q; else z *= 1 - jaw * 0.9 * q; }
+      if (z < 0) z *= 1.06;
+      P.setXYZ(i, x, y, z);
+    }
+    if (cut) {   // hair cap: a bit bigger, only above a hairline that is high at the front and low at the back; beard: the jaw and chin, leaving the mouth
+      const keep = [], ix = g.index, sc = cut === 2 ? 1.035 : 1.07;
+      for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) * sc, P.getY(i) * (cut === 2 ? 1.02 : 1.05) + (cut === 2 ? -0.004 : 0.006), P.getZ(i) * sc);
+      const above = cut === 2 ? (i => { const x = Math.abs(P.getX(i)), y = P.getY(i), zz = P.getZ(i); if (zz < -0.035) return false; const k = Math.max(0, Math.min(1, (x - 0.05) / 0.06)), lim = -0.142 + k * 0.142; return y < lim; })
+        : (i => { const y = P.getY(i), zn = P.getZ(i) / (az * 1.07); const front = Math.max(0, zn), thr = zn > 0 ? 0.1 + 0.06 * front * front : 0.1 + zn * 0.26; return y > thr; });
+      for (let k = 0; k < ix.count; k += 3) { const a = ix.getX(k), b = ix.getX(k + 1), c = ix.getX(k + 2); if (above(a) && above(b) && above(c)) keep.push(a, b, c); }
+      g.setIndex(keep);
+    }
+    g.computeVertexNormals(); g.computeBoundingBox();
+    return (SIMG[key] = g);
+  }
+  const bbOf = m => { const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; return b ? { w: b.max.x - b.min.x, h: b.max.y - b.min.y, d: b.max.z - b.min.z, cy: (b.max.y + b.min.y) / 2 } : null; };
+  // turn a finished blocky character into a Sims-style one (same joints, so every animation keeps working)
+  function simsify(P2) {
+    const { L, head, tor, legs, knees, arms, elbows, hands, body, mS, mH, B, eyesG, browsG, smileG, hairOn } = P2;
+    const isSeg = (m, minH) => { const b = bbOf(m); return b && b.h >= minH && b.h > Math.min(b.w, b.d) * 1.1 && Math.max(b.w, b.d) > 0.05 && m.geometry.type !== 'CylinderGeometry'; };
+    const swap = (m, g) => { m.geometry = g; };
+    // legs: thighs wider at the top, knees, calves, ankles
+    legs.forEach((h, i) => {
+      h.scale.x *= B.limb; h.scale.z *= B.limb;
+      h.children.forEach(c => { if (!c.isMesh || !isSeg(c, 0.2)) return; const b = bbOf(c), sk = c.material === mS; swap(c, segGeo(b.w, b.h, b.d, sk ? 1.18 : 1.12, sk ? 0.86 : 0.97, sk ? 0.05 : 0.02, sk ? 0.6 : 0.35, 0.4)); });
+      knees[i].children.forEach(c => { if (!c.isMesh || c.position.y < -0.3 || !isSeg(c, 0.18)) return; const b = bbOf(c), sk = c.material === mS; swap(c, segGeo(b.w, b.h, b.d, sk ? 0.98 : 1.02, sk ? 0.7 : 0.96, sk ? 0.14 : 0.01, 0.4, 0.35)); });
+    });
+    // arms: shoulder, upper arm, forearm and a real hand with a thumb
+    arms.forEach((sh, i) => {
+      const up = sh.children[0]; if (!up) return; up.scale.x *= B.limb; up.scale.z *= B.limb;
+      const side = i === 0 ? 1 : -1;   // towards the body
+      up.children.forEach(c => { if (!c.isMesh || !isSeg(c, 0.1)) return; const b = bbOf(c), sk = c.material === mS; swap(c, segGeo(b.w, b.h, b.d, sk ? 1.05 : 0.98, sk ? 0.9 : 1.03, sk ? 0.08 : 0.0, sk ? 0.6 : 0.18, sk ? 0.9 : 0.55)); });
+      const el = elbows[i]; let hm = null;
+      el.children.forEach(c => { if (!c.isMesh) return; const b = bbOf(c); if (!b) return; if (c.position.y < -0.22 && b.h < 0.12) { if (!hm || c.position.y < hm.position.y) hm = c; } else if (isSeg(c, 0.14)) { const sk = c.material === mS; swap(c, segGeo(b.w, b.h, b.d, sk ? 1.0 : 1.02, sk ? 0.74 : 0.96, sk ? 0.1 : 0.01, sk ? 0.5 : 0.25, 0.6)); } });
+      if (hm) {
+        const b = bbOf(hm), sy = hm.scale.y || 1;
+        swap(hm, RBX(+(b.w * 0.6).toFixed(4), +(b.h * 1.45).toFixed(4), +(b.d * 1.02).toFixed(4), 0.022)); hm.position.y -= 0.006;
+        const th = new THREE.Mesh(RBX(0.03, 0.06, 0.03, 0.013), hm.material); th.position.set(side * b.w * 0.26, 0.012 / sy, b.d * 0.36); th.rotation.set(0.25, 0, side * -0.35); th.castShadow = true; hm.add(th);
+      }
+    });
+    // torso, hips, neck
+    let tW = 0.36, tD = 0.2;
+    let pelW = 0.3; body.children.forEach(c => { if (c.isMesh && c.userData.pelvis) { const b = bbOf(c); pelW = b.w * Math.abs(c.scale.x); } });
+    const tsx = tor ? tor.scale.x : 1, hipA = +(pelW / 2 * 1.02 / tsx).toFixed(4), shA = +((B.sh - 0.014) / tsx).toFixed(4);
+    if (tor) tor.children.forEach(c => { if (!c.isMesh || !c.userData.torso) return; const b = bbOf(c); tW = b.w / ((B.tb + B.tt) / 2) * 1.0; tD = b.d; swap(c, torsoGeo(+tW.toFixed(4), +b.h.toFixed(4), +b.d.toFixed(4), B, hipA, Math.max(shA, tW / 2 * B.tt))); });
+    if (tor && (B.bust || B.belly)) tor.children.forEach(c => {   // keep buttons, pockets and logos on top of the new shape
+      if (!c.isMesh || c.userData.torso || c.position.z < tD * 0.3) return;
+      const t = (c.position.y - 0.70) / 0.46;
+      c.position.z += tD / 2 * ((B.belly || 0) * 0.42 * Math.exp(-Math.pow((t - 0.28) / 0.2, 2))) + (B.bust ? tD * 0.2 * Math.exp(-Math.pow((t - 0.66) / 0.1, 2)) * (Math.abs(c.position.x) < 0.05 ? 0.55 : 0.9) : 0);
+    });
+    body.children.forEach(c => {
+      if (!c.isMesh) return; const u = c.userData;
+      if (u.pelvis) { const b = bbOf(c); swap(c, segGeo(+b.w.toFixed(4), +(b.h * 1.25).toFixed(4), +(b.d * 1.08).toFixed(4), 0.97, 1.0, 0.02, 0.25, 0.3)); c.position.y -= b.h * 0.08; }
+      if (u.neck && c.material === mS) { swap(c, segGeo(0.1, 0.18, 0.1, B.g === 'f' ? 0.8 : 0.92, B.g === 'f' ? 0.86 : 1.0, 0, 0.3, 0.3)); c.scale.x *= B.belly ? 1.2 : B.g === 'f' ? 0.86 : 0.95; c.scale.z *= B.g === 'f' ? 0.9 : 1; }
+    });
+    // head: an oval face with a jaw (squarer for men, softer for women, rounder for heavy builds)
+    const jaw = B.g === 'f' ? 0.24 : B.belly ? 0.08 : 0.15, wide = B.belly ? 1.05 : B.g === 'f' ? 0.97 : 1;
+    let skull = null;
+    head.children.forEach(c => { if (!skull && c.isMesh && c.material === mS) { const b = bbOf(c); if (b && b.w > 0.3) skull = c; } });
+    if (skull) swap(skull, headGeo(jaw, wide));
+    // hair: soften every block and add a smooth cap so it sits on the head like real hair
+    if (mH) {
+      const skip = new Set([eyesG, browsG, smileG].flat().filter(Boolean));
+      head.traverse(c => {
+        if (!c.isMesh || c.material !== mH) return; let p = c.parent; while (p && p !== head) { if (skip.has(p)) return; p = p.parent; }
+        if (skip.has(c.parent)) return;
+        const g = c.geometry; if (!g || g.type !== 'BoxGeometry') return; const b = bbOf(c); if (!b) return;
+        const mn = Math.min(b.w, b.h, b.d); if (mn < 0.02) return;
+        const kk = 'hb' + [b.w, b.h, b.d].map(v => v.toFixed(4)).join('_');
+        if (!SIMG[kk]) { const sgs = v => Math.max(1, Math.min(7, Math.round(v / 0.05))); const g0 = new THREE.BoxGeometry(b.w, b.h, b.d, sgs(b.w), sgs(b.h), sgs(b.d)); const Pq = g0.attributes.position, r0 = Math.min(mn * 0.48, Math.max(0.05, mn * 0.42));
+          for (let i = 0; i < Pq.count; i++) { const v = [Pq.getX(i), Pq.getY(i), Pq.getZ(i)], hw = [b.w / 2, b.h / 2, b.d / 2], cc = v.map((q, j) => Math.max(-(hw[j] - r0), Math.min(hw[j] - r0, q))); const dd = v.map((q, j) => q - cc[j]), l = Math.hypot(dd[0], dd[1], dd[2]); if (l > 1e-6) Pq.setXYZ(i, cc[0] + dd[0] / l * r0, cc[1] + dd[1] / l * r0, cc[2] + dd[2] / l * r0); }
+          g0.computeVertexNormals(); SIMG[kk] = g0; }
+        const cy = (c.geometry.boundingBox.max.y + c.geometry.boundingBox.min.y) / 2; swap(c, SIMG[kk]); if (Math.abs(cy) > 1e-4) c.position.y += cy * c.scale.y;
+      });
+      const AX = 0.19 * wide, AY = 0.205, AZ = 0.186;
+      const rhoAt = (x, y, z) => { const yy = y - 0.02; let ax = AX, az = z > 0 ? AZ : AZ * 1.06; if (yy < 0) { const q = Math.pow(Math.min(1, -yy / AY), 1.5); ax *= 1 - jaw * q; az *= z > 0 ? 1 - jaw * 0.25 * q : 1 - jaw * 0.9 * q; } return Math.hypot(x / ax, yy / AY, z / az); };
+      let beard = false;
+      head.children.slice().forEach(c => {
+        if (!c.isMesh || c.material !== mH || !c.geometry || !c.geometry.attributes.position) return;
+        if (c.userData.beard) { beard = true; if (c.userData.beard === 'm') { c.geometry = RBX(0.11, 0.026, 0.02, 0.0095); c.position.y = -0.068; c.position.z = 0.19; } else c.visible = false; return; }
+        c.updateMatrix(); const g = c.geometry.clone(); g.applyMatrix4(c.matrix); const Pp = g.attributes.position;
+        g.computeBoundingBox(); const gb = g.boundingBox, ctr = [(gb.max.x + gb.min.x) / 2, (gb.max.y + gb.min.y) / 2, (gb.max.z + gb.min.z) / 2];
+        let rmax = 0; for (let i = 0; i < Pp.count; i++) rmax = Math.max(rmax, rhoAt(Pp.getX(i), Pp.getY(i), Pp.getZ(i)));
+        const layer = rhoAt(ctr[0], ctr[1], ctr[2]) < 1.05 && (rmax < 1.55 || ctr[1] < -0.02);   // hair that wraps the head (it lies flat on it); otherwise a bun, ponytail or spike that keeps its shape
+        for (let i = 0; i < Pp.count; i++) {
+          const x = Pp.getX(i), y = Pp.getY(i), zz = Pp.getZ(i), r = rhoAt(x, y, zz);
+          if (r <= 1.07) continue;
+          let k;
+          if (layer) { const up = Math.max(0, Math.min(1, (y + 0.14) / 0.1)), kk = 0.12 + (0.45 - 0.12) * (1 - up), r2 = 1.075 + (r - 1.07) * kk; k = r2 / r; }
+          else { if (r >= 1.6) continue; const fade = r < 1.35 ? 1 : 1 - (r - 1.35) / 0.25, r2 = 1.075 + (r - 1.07) * 0.5; k = 1 + (r2 / r - 1) * fade; }
+          Pp.setXYZ(i, x * k, (y - 0.02) * k + 0.02, zz * k);
+        }
+        g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
+        c.geometry = g; c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.set(1, 1, 1);
+      });
+      if (hairOn) { const cap = new THREE.Mesh(headGeo(jaw, wide, 1), mH); cap.position.y = 0.02; cap.castShadow = true; head.add(cap); }
+      if (beard) { const bd = new THREE.Mesh(headGeo(jaw, wide, 2), mH); bd.position.y = 0.02; head.add(bd); }
+    }
+    if (B.g === 'f') { [eyesG].flat().forEach(e => { if (e && e.scale) e.scale.set(1.06, 1.12, 1); }); [browsG].flat().forEach(b => { if (b && b.scale) b.scale.y = 0.75; }); }
+  }
+
   const bxC = {};
   const BX = (w, h, d) => { const k = w + '_' + h + '_' + d; return bxC[k] || (bxC[k] = new THREE.BoxGeometry(w, h, d)); };
   const pyrG = new THREE.ConeGeometry(0.27, 0.36, 4);
@@ -2831,7 +3000,8 @@ function main(){
   }
   function makePerson(L) {
     const root = new THREE.Group(); scene.add(root);
-    const body = new THREE.Group(); root.add(body);
+    const hg = new THREE.Group(), hk = heightK(L); hg.scale.setScalar(hk); root.add(hg);   // height
+    const body = new THREE.Group(); hg.add(body);
     const S = SUIT[L.suit] || null, bottom = L.bottom || 'pants', hat = S && S.mask ? 'none' : (L.hat || 'none');
     const xm = [], mc = c => { const m = M(c, { roughness: 0.8 }); xm.push(m); return m; }, mpat = (k, c) => { const m = patMat(k, c); xm.push(m); return m; };
     const skinC = S && S.skin ? S.skin : L.skin;
@@ -2857,7 +3027,7 @@ function main(){
     const fit = BR && BR.fit, thin = fit === 'skinny' || fit === 'tight', wU = thin ? 0.115 : fit === 'baggy' ? 0.15 : 0.13, wL = thin ? 0.105 : fit === 'baggy' ? 0.145 : 0.12;
     const pantsOn = BR && !skirtLen && !shorts;
     const bx = (w, hh, d, mat, x, y, z, par) => part(RBX(w, hh, d), mat, x, y, z, par);
-    const BLD = BUILD_SH[L.build] || BUILD_SH.avg;
+    const BLD = bodyShape(L);
     // legs
     const legs = [], knees = [];
     [-1, 1].forEach(s => {
@@ -3257,10 +3427,10 @@ function main(){
       if (hs === 'spiky' && !capOn) [[-0.12, 0.03], [0, 0.06], [0.12, 0.02], [-0.07, -0.1], [0.08, -0.1]].forEach(p => { const sp = part(pyrG, mH, p[0], 0.37, p[1], head); sp.scale.set(0.34, 0.5, 0.34); sp.rotation.y = Math.PI / 4; });
     }
     if (L.beard && !helm) {
-      bx(0.38, 0.09, 0.05, mH, 0, -0.14, 0.17, head);
-      bx(0.22, 0.06, 0.05, mH, 0, -0.2, 0.16, head);
-      [-1, 1].forEach(s => bx(0.04, 0.16, 0.2, mH, s * 0.19, -0.07, 0.07, head));
-      part(BX(0.13, 0.025, 0.014), mH, 0, -0.06, 0.186, head).castShadow = false;
+      bx(0.38, 0.09, 0.05, mH, 0, -0.14, 0.17, head).userData.beard = 1;
+      bx(0.22, 0.06, 0.05, mH, 0, -0.2, 0.16, head).userData.beard = 1;
+      [-1, 1].forEach(s => { bx(0.04, 0.16, 0.2, mH, s * 0.19, -0.07, 0.07, head).userData.beard = 1; });
+      const mu = part(BX(0.13, 0.025, 0.014), mH, 0, -0.06, 0.186, head); mu.castShadow = false; mu.userData.beard = 'm';
     }
     if (L.glasses && !helm) {
       [-1, 1].forEach(s => {
@@ -3420,6 +3590,7 @@ function main(){
       let first = true;
       elbows[i].children.forEach(c => { if (c === hands[i]) c.position.y *= AK; else if (c.isMesh) { c.position.y *= AK; c.scale.y *= AK; if (first) { c.scale.y *= 1.15; c.position.y += 0.016; first = false; } } }); });
     head.scale.setScalar(0.68);
+    try { simsify({ L: L, head: head, tor: tor, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, body: body, mS: mS, mH: mH, B: BLD, eyesG: eyes, browsG: brows, smileG: smile, hairOn: !hairOff && hs !== 'bald' && !(S && S.bald) && !(S && S.mask) }); } catch (e) { console.warn('simsify', e); }
     const outlines = [], mlist = [];
     root.traverse(o => { if (o.isMesh) mlist.push(o); });
     mlist.forEach(m => {
@@ -3434,7 +3605,7 @@ function main(){
       m.add(ol); outlines.push(ol);
     });
     const tall = L.santa || TALL_HAT[hat] || (hs === 'afro' && !capOn) || (HR && HR.tall && !capOn && !hairOff);
-    return { outlines: outlines, root: root, body: body, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, head: head, cup: cup, eyes: eyes, smile: smile, cape: cape, brows: brows, tor: tor, bld: BLD, wchair: wc ? wc.g : null, wcWheels: wc ? wc.wheels : [], skate: sk ? sk.g : null, skWheels: sk ? sk.wheels : [], bubY: VERY_TALL[hat] || (HR && HR.h > 0.5 && !capOn && !hairOff) ? 2.45 : tall ? 2.3 : BUB_Y, mats: [mS, mH, mT, mT2, mP, mA, mN].concat(xm) };
+    return { outlines: outlines, root: root, body: body, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, head: head, cup: cup, eyes: eyes, smile: smile, cape: cape, brows: brows, tor: tor, bld: BLD, hg: hg, hk: hk, wchair: wc ? wc.g : null, wcWheels: wc ? wc.wheels : [], skate: sk ? sk.g : null, skWheels: sk ? sk.wheels : [], bubY: (VERY_TALL[hat] || (HR && HR.h > 0.5 && !capOn && !hairOff) ? 2.45 : tall ? 2.3 : BUB_Y) * (0.25 + 0.75 * hk), mats: [mS, mH, mT, mT2, mP, mA, mN].concat(xm) };
   }
   function rebuildLook(w) {
     const old = w.v, set = new Set();
@@ -5278,7 +5449,7 @@ function main(){
     if (a === 'lk') { setLookField(me.look, b.dataset.f, b.dataset.v); rebuildLook(me); renderSetup(); }
     else if (a === 'lkt') { toggleLookExtra(me.look, b.dataset.f); rebuildLook(me); renderSetup(); }
     else if (a === 'rand') {
-      Object.assign(me.look, { eyes: rnd(EYEC), build: rnd(BUILDS)[0], skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.35, cap: Math.random() < 0.2, headphones: Math.random() < 0.2, beard: Math.random() < 0.25, santa: xmasOn && Math.random() < 0.6 }, randomExtras());
+      Object.assign(me.look, { eyes: rnd(EYEC), build: rnd(BUILDS)[0], gender: Math.random() < 0.5 ? 'f' : 'm', height: 155 + Math.round(Math.random() * 35), skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.35, cap: Math.random() < 0.2, headphones: Math.random() < 0.2, beard: Math.random() < 0.25, santa: xmasOn && Math.random() < 0.6 }, randomExtras());
       rebuildLook(me); renderSetup(); react(me, rnd(['wave', 'party', 'flex', 'thumbs']), true);
     }
     else if (a === 'go') finishSetup();
@@ -5961,7 +6132,8 @@ function main(){
     return { skin: pick(+L.skin, SKINS, SKINS[2]), hair: pick(L.hair, ids(HAIRS), 'short'), hairColor: pick(+L.hairColor, HAIRC, HAIRC[0]), top: pick(L.top, ids(TOPS), 'hoodie'),
       topColor: pick(+L.topColor, TOPC, TOPC[0]), pants: pick(+L.pants, PANTSC, PANTSC[0]), accent: pick(+L.accent, ACC, ACC[0]),
       glasses: !!L.glasses, cap: !!L.cap, headphones: !!L.headphones, beard: !!L.beard, santa: !!L.santa, shades: !!L.shades, wheelchair: !!L.wheelchair, skate: !!L.skate,
-      eyes: pick(+L.eyes, EYEC, EYEC[0]), build: pick(L.build, ids(BUILDS), 'avg'),
+      eyes: pick(+L.eyes, EYEC, EYEC[0]), build: pick(L.build === 'broad' ? 'athletic' : L.build, ids(BUILDS), 'avg'),
+      gender: L.gender === 'f' || L.gender === 'm' ? L.gender : undefined, height: isFinite(+L.height) && +L.height >= HEIGHT_MIN && +L.height <= HEIGHT_MAX ? Math.round(+L.height) : undefined,
       bottom: pick(L.bottom, ids(BOTTOMS), 'pants'), hat: pick(L.hat, ids(HATS), 'none'), suit: pick(L.suit, ids(SUITS), 'none') };
   }
   function setLookField(L, f, v) {
@@ -8060,6 +8232,7 @@ function main(){
     if (!w.act && w._acted !== false) { if (w._acted) { V.body.rotation.y = 0; if (!w._lie) V.body.rotation.x = 0; V.arms[0].rotation.z = 0; V.arms[1].rotation.z = 0; } w._acted = false; } else if (w.act) w._acted = true;
     ringPose(w); if (w.flying) flightPose(w); if (w.drop) dropPose(w); flatPose(w);
     try { simsTick(w, t); } catch (e) {}
+    if (V.hg && V.hk !== 1) V.hg.position.y = V.body.position.y < -0.04 ? (1 - V.hk) * (V.body.position.y + HIP) : 0;   // sitting/lying: keep the hips on the seat whatever the height
     if (V.cape) V.cape.rotation.x = w.mode === 'walk' ? 0.38 + Math.sin(elapsed * 9 + w.i) * 0.08 : w.mode === 'sit' ? 0.15 : 0.06 + Math.sin(elapsed * 1.5 + w.i) * 0.03;
   }
   function bubbleHTML(w) {
@@ -11721,7 +11894,9 @@ function main(){
     if (T[0] === 'extra') {
       grid = '<div class="wd-gh">Skin tone</div><div style="grid-column:1/-1">' + sw('skin', SKINS) + '</div>' +
         '<div class="wd-gh">Eye color</div><div style="grid-column:1/-1">' + sw('eyes', EYEC) + '</div>' +
-        '<div class="wd-gh">Body shape</div><div class="wd-x" style="grid-column:1/-1">' + BUILDS.map(o => '<button data-wbld="' + o[0] + '" class="' + ((L.build || 'avg') === o[0] ? 'on' : '') + '" aria-pressed="' + ((L.build || 'avg') === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
+        '<div class="wd-gh">Gender</div><div class="wd-x" style="grid-column:1/-1">' + GENDERS.map(o => '<button data-wgen="' + o[0] + '" class="' + (genderOf(L) === o[0] ? 'on' : '') + '" aria-pressed="' + (genderOf(L) === o[0]) + '">' + (o[0] === 'f' ? '♀️ ' : '♂️ ') + o[1] + '</button>').join('') + '</div>' +
+        '<div class="wd-gh">Body type</div><div class="wd-x" style="grid-column:1/-1">' + BUILDS.map(o => '<button data-wbld="' + o[0] + '" class="' + (buildOf(L) === o[0] ? 'on' : '') + '" aria-pressed="' + (buildOf(L) === o[0]) + '">' + o[1] + '</button>').join('') + '</div>' +
+        '<div class="wd-gh">Height: <b id="wdHv">' + heightOf(L) + ' cm (' + ftIn(heightOf(L)) + ')</b></div><div class="wd-hr" style="grid-column:1/-1"><span>' + HEIGHT_MIN + '</span><input type="range" id="wdH" min="' + HEIGHT_MIN + '" max="' + HEIGHT_MAX + '" step="1" value="' + heightOf(L) + '" aria-label="Height in centimetres"><span>' + HEIGHT_MAX + '</span></div>' +
         '<div class="wd-gh">Extras</div><div class="wd-x" style="grid-column:1/-1">' + EXTRAS.map(o => '<button data-wt="' + o[0] + '" class="' + (L[o[0]] ? 'on' : '') + '" aria-pressed="' + !!L[o[0]] + '">' + o[1] + '</button>').join('') + '</div>' +
         '<div class="wd-gh">Headwear, headphones and hair tie color</div><div style="grid-column:1/-1">' + sw('accent', ACC) + '</div>' +
         '<p class="wnote" style="grid-column:1/-1">Coming next: eyewear, facial hair, masks, jewelry, back items and face details.</p>';
@@ -11758,6 +11933,10 @@ function main(){
     const g2 = wardEl.querySelector('.wd-grid'); if (g2) g2.scrollTop = st;
     const w2 = $('wdWear'); if (w2) w2.innerHTML = 'Wearing: ' + wdWearing();
     const sp = wardEl.querySelector('[data-wd="spin"]'); if (sp) sp.classList.toggle('on', WD.spin);
+    const hr = $('wdH'); if (hr) {
+      const setH = fin => { const v = Math.max(HEIGHT_MIN, Math.min(HEIGHT_MAX, Math.round(+hr.value || 175))); const lb = $('wdHv'); if (lb) lb.textContent = v + ' cm (' + ftIn(v) + ')'; if (me.look.height === v && !fin) return; me.look.height = v; clearTimeout(WD.hT); if (fin) wdChanged(false); else WD.hT = setTimeout(() => wdChanged(false), 120); };
+      hr.addEventListener('input', () => setH(false)); hr.addEventListener('change', () => setH(true)); hr.addEventListener('keydown', e => e.stopPropagation());
+    }
     const qi = $('wdQ'); if (qi) { qi.addEventListener('input', () => { WD.q = qi.value; WD.thQ = []; wdRender(); const q2 = $('wdQ'); if (q2) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); } }); qi.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { if (qi.value) { WD.q = ''; wdRender(); } else closeWardrobe(); } }); }
   }
   function bindPrev() {
@@ -11775,10 +11954,11 @@ function main(){
     if (d.wc) { me.look[d.wc] = +d.v; WD.thQ = []; wdChanged(); return; }
     if (d.wt) { toggleLookExtra(me.look, d.wt); WD.thQ = []; wdChanged(); return; }
     if (d.wbld) { me.look.build = BUILDS.some(o => o[0] === d.wbld) ? d.wbld : 'avg'; WD.thQ = []; wdChanged(); return; }
+    if (d.wgen) { const was = heightOf(me.look), def = genderOf(me.look) === 'f' ? 163 : 175; me.look.gender = d.wgen === 'f' ? 'f' : 'm'; if (me.look.height == null || was === def) me.look.height = me.look.gender === 'f' ? 163 : 175; WD.thQ = []; wdChanged(); return; }
     const a = d.wd;
     if (a === 'done') closeWardrobe();
     else if (a === 'undo' && WD.start) { me.look = Object.assign({}, WD.start); WD.thQ = []; wdChanged(); }
-    else if (a === 'rand') { Object.assign(me.look, { eyes: rnd(EYEC), build: rnd(BUILDS)[0], skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC.slice(0, 9)), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.25, shades: false, beard: Math.random() < 0.2, cap: false, headphones: Math.random() < 0.12, santa: false, wheelchair: false },
+    else if (a === 'rand') { Object.assign(me.look, { eyes: rnd(EYEC), build: rnd(BUILDS)[0], gender: Math.random() < 0.5 ? 'f' : 'm', height: 155 + Math.round(Math.random() * 35), skin: rnd(SKINS), hair: rnd(HAIRS)[0], hairColor: rnd(HAIRC.slice(0, 9)), top: rnd(TOPS)[0], topColor: rnd(TOPC), pants: rnd(PANTSC), accent: rnd(ACC), glasses: Math.random() < 0.25, shades: false, beard: Math.random() < 0.2, cap: false, headphones: Math.random() < 0.12, santa: false, wheelchair: false },
         { bottom: rnd(BOTTOMS)[0], hat: Math.random() < 0.45 ? rnd(HATS.slice(1))[0] : 'none', suit: Math.random() < 0.08 ? rnd(SUITS.slice(1))[0] : 'none' }); WD.thQ = []; wdChanged(); react(me, rnd(['wave', 'party', 'flex', 'thumbs']), true); }
     else if (a === 'l') { WD.spin = false; WD.yaw -= 0.8; wdRender(); }
     else if (a === 'r') { WD.spin = false; WD.yaw += 0.8; wdRender(); }
