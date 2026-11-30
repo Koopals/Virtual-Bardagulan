@@ -7375,14 +7375,14 @@ function main(){
   const RL_SHAPE = { m: { sh: 0.03, arm: 0.84, fore: 0.9, thigh: 0.94, calf: 0.95, chest: [0.94, 0.97] }, f: { sh: 0.025, arm: 0.84, fore: 0.9, thigh: 0.97, calf: 0.95, chest: [0.97, 1] } };
   const RL_BUILD = {
     slim: { arm: 0.9, fore: 0.92, thigh: 0.9, calf: 0.93, chest: [0.94, 0.94], waist: [0.92, 0.92], waist2: [0.93, 0.93], hip: [0.95, 0.95] },
-    athletic: { arm: 1.12, fore: 1.08, thigh: 1.06, calf: 1.04, chest: [1.06, 1.08] },
-    heavy: { arm: 1.62, fore: 1.36, thigh: 1.62, calf: 1.32, chest: [1.42, 1.38], waist: [1.85, 1.55], waist2: [1.95, 1.6], hip: [1.55, 1.45], neck: 1.4, front: 1.6 },
-    curvy: { arm: 1.02, thigh: 1.12, calf: 1.04, chest: [1, 1.04], waist: [0.92, 0.95], hip: [1.14, 1.1] } };
+    athletic: { arm: 1.14, fore: 1.08, thigh: 1.08, calf: 1.05, chest: [1.08, 1.08], clav: [1.2, 1.15], shw: 0.022 },
+    heavy: { arm: 1.78, fore: 1.5, thigh: 1.78, calf: 1.45, chest: [1.5, 1.42], waist: [1.85, 1.55], waist2: [1.95, 1.6], hip: [1.6, 1.48], neck: 1.45, front: 1.6, clav: [1.7, 1.55], shw: 0.05 },
+    curvy: { arm: 1.06, thigh: 1.16, calf: 1.06, chest: [1, 1.04], waist: [0.92, 0.95], hip: [1.16, 1.1], shw: 0.006 } };
   const RL_SEGS = [['upperarm_l', 'lowerarm_l', 'arm'], ['upperarm_r', 'lowerarm_r', 'arm'], ['lowerarm_l', 'hand_l', 'fore'], ['lowerarm_r', 'hand_r', 'fore'], ['thigh_l', 'calf_l', 'thigh'], ['thigh_r', 'calf_r', 'thigh'], ['calf_l', 'foot_l', 'calf'], ['calf_r', 'foot_r', 'calf'],
-    ['spine_03', 'neck_01', 'chest'], ['spine_02', 'spine_03', 'waist'], ['spine_01', 'spine_02', 'waist2'], ['pelvis', 'spine_01', 'hip'], ['neck_01', 'Head', 'neck']];
+    ['spine_03', 'neck_01', 'chest'], ['spine_02', 'spine_03', 'waist'], ['spine_01', 'spine_02', 'waist2'], ['pelvis', 'spine_01', 'hip'], ['neck_01', 'Head', 'neck'], ['clavicle_l', 'upperarm_l', 'clav'], ['clavicle_r', 'upperarm_r', 'clav']];
   // squeeze or widen body parts around their bones (bind-pose positions, changed in place)
   function realSqueeze(P, SI, SW, names, bp, o) {
-    const segs = RL_SEGS.map(s => ({ i: names.indexOf(s[0]), a: bp[s[0]], b: bp[s[1]], k: o[s[2]], sp: /spine|pelvis|neck/.test(s[0]) })).filter(s => s.i >= 0 && s.k != null && s.a && s.b);
+    const segs = RL_SEGS.map(s => ({ i: names.indexOf(s[0]), a: bp[s[0]], b: bp[s[1]], k: o[s[2]], sp: /spine|pelvis|neck|clavicle/.test(s[0]) })).filter(s => s.i >= 0 && s.k != null && s.a && s.b);
     if (!segs.length) return;
     const n = P.length / 3, ab = new THREE.Vector3(), cp = new THREE.Vector3(), v0 = new THREE.Vector3();
     for (let i = 0; i < n; i++) {
@@ -7716,81 +7716,460 @@ function main(){
     const step = () => { for (let k = 0; k < 1 && list.length; k++) { const w = list.shift(); try { rebuildLook(w); } catch (e) {} } if (list.length) setTimeout(step, 16); else { try { if (WD.open) { wdPreview(); WD.thQ = []; wdRender(); } } catch (e) {} } };
     step();
   }
+
+  // wider shoulders for bigger builds: the arm bones and the arm/shoulder skin move out together
+  function realShoulders(sc, BS, L) {
+    const bo = RL_BUILD[buildOf(L)], shw = bo && bo.shw; if (!shw) return;
+    const T = new THREE.Matrix4();
+    sc.traverse(m => { if (!m.isSkinnedMesh) return; const sk = m.skeleton; sk.boneInverses = sk.boneInverses.map(x => x.clone());   // this person's own copy
+      ['l', 'r'].forEach(s => { const dir = Math.sign(BS.bpos['upperarm_' + s].x) || 1; T.makeTranslation(-dir * shw, 0, 0);
+        sk.bones.forEach((b, bi) => { if (new RegExp('^(upperarm|lowerarm|hand|index|middle|ring|pinky|thumb)_.*' + s + '$').test(b.name) || b.name === 'upperarm_' + s) sk.boneInverses[bi].multiply(T); }); }); });
+    ['l', 'r'].forEach(s => { const b = sc.getObjectByName('upperarm_' + s); if (!b) return; const dir = Math.sign(BS.bpos['upperarm_' + s].x) || 1;
+      const d = new THREE.Vector3(dir * shw, 0, 0).applyQuaternion(BS.Wq[b.parent.name].clone().invert()); b.position.add(d); });
+    sc.updateMatrixWorld(true);
+  }
+
+  // ================= 👕 clothing: every top, bottom and pair of shoes, with its real details =================
+  const SHOE_GROUPS = [
+    ['Everyday', '👟', [['auto', 'Match my outfit'], ['sneakers', 'Sneakers'], ['runners', 'Running Shoes'], ['hightops', 'High-Top Sneakers'], ['canvas', 'Canvas Shoes'], ['slipons', 'Slip-Ons']]],
+    ['Smart', '👞', [['oxfords', 'Dress Shoes'], ['loafers', 'Loafers'], ['heels', 'High Heels'], ['flats', 'Ballet Flats']]],
+    ['Boots', '🥾', [['chelsea', 'Chelsea Boots'], ['combat', 'Combat Boots'], ['hiking', 'Hiking Boots'], ['cowboy', 'Cowboy Boots'], ['kneeboots', 'Knee-High Boots'], ['rainboots', 'Rain Boots']]],
+    ['Open', '🩴', [['sandals', 'Sandals'], ['flipflops', 'Flip-Flops'], ['slides', 'Slides'], ['barefoot', 'Barefoot']]]];
+  const SHOES = [].concat(...SHOE_GROUPS.map(g => g[2]));
+  const SHOEC = [0x1c1c22, 0xf2f2f0, 0x5b3a24, 0x8a5a3c, 0xc8b08a, 0x2d3340, 0x3d63b8, 0xd6262f, 0xe36f9a, 0x4f9a5a, 0xd9a440, 0x9aa0a8];
+  // k: 0 closed, 1 sandal, 2 flip-flop, 3 barefoot, 4 slide, 5 low-cut · top: how far up the leg (2 = ankle; 1 = knee) · sh: sole height
+  const SHOE_R = {
+    sneakers: { k: 0, c: 0xf2f2f0, s: 0xffffff, top: 1.94, sh: 0.022, lace: 1, stripe: 1 }, runners: { k: 0, c: 0x3d63b8, s: 0xf2f2f0, top: 1.95, sh: 0.028, lace: 1, stripe: 2 },
+    hightops: { k: 0, c: 0xd6262f, s: 0xf2f2f0, top: 1.84, sh: 0.022, lace: 1, cap: 1 }, canvas: { k: 0, c: 0x2d3340, s: 0xf2f2f0, top: 1.95, sh: 0.016, lace: 1, cap: 1 },
+    slipons: { k: 5, c: 0x1c1c22, s: 0xf2f2f0, top: 1.96, sh: 0.016, low: 0.06, check: 1 },
+    oxfords: { k: 0, c: 0x1c1c22, s: 0x111114, top: 1.96, sh: 0.012, lace: 2, cap: 2 }, loafers: { k: 5, c: 0x5b3a24, s: 0x2a1d14, top: 1.97, sh: 0.012, low: 0.055, strap: 1 },
+    heels: { k: 5, c: 0x1c1c22, s: 0x111114, top: 1.98, sh: 0.008, low: 0.045, heel: 0.06 }, flats: { k: 5, c: 0xd6262f, s: 0x2a1d14, top: 1.98, sh: 0.006, low: 0.04, bow: 1 },
+    chelsea: { k: 0, c: 0x5b3a24, s: 0x2a1d14, top: 1.8, sh: 0.018, panel: 1 }, combat: { k: 0, c: 0x1c1c22, s: 0x111114, top: 1.72, sh: 0.024, lace: 3 },
+    hiking: { k: 0, c: 0x8a5a3c, s: 0x2a1d14, top: 1.8, sh: 0.026, lace: 3, cap: 1 }, cowboy: { k: 0, c: 0x8a5a3c, s: 0x3a2a1c, top: 1.6, sh: 0.016, heel: 0.03, stitch: 1 },
+    kneeboots: { k: 0, c: 0x1c1c22, s: 0x111114, top: 1.14, sh: 0.016, heel: 0.035 }, rainboots: { k: 0, c: 0xd9a440, s: 0x2b2d33, top: 1.45, sh: 0.02, band: 1 },
+    sandals: { k: 1, c: 0x7a5532, s: 0x3a2a1c, top: 2.5, sh: 0.016 }, flipflops: { k: 2, c: 0x3d63b8, s: 0xf2f2f0, top: 2.5, sh: 0.016 }, slides: { k: 4, c: 0x1c1c22, s: 0x1c1c22, top: 2.5, sh: 0.02 },
+    barefoot: { k: 3, c: 0, s: 0, top: 2.5, sh: 0 } };
+  // details for the original tops and bottoms (the newer ones carry their own recipe in the wardrobe list)
+  const RL_TOPDEF = { tee: { sl: 'short', coll: 'crew' }, tank: { sl: 'none', coll: 'tank' }, polo: { sl: 'short', coll: 'polo' }, jersey: { sl: 'short', coll: 'v', det: { number: 1, side: 1 } },
+    hoodie: { sl: 'long', coll: 'hood', det: { pouch: 1, band: 1 } }, blazer: { sl: 'long', coll: 'lapel', open: 0xf4f4f4, len: 'hip', det: { buttons2: 1, hippock: 1 } },
+    sweater: { sl: 'long', coll: 'crew', det: { band: 1, knit: 1 } }, blouse: { sl: 'long', coll: 'v', det: { buttons: 1 } }, dress: { sl: 'none', coll: 'v' },
+    cardigan: { sl: 'long', coll: 'v', open: 0xeeeeee, det: { band: 1, knit: 1, ebuttons: 1 } }, jacket: { sl: 'long', coll: 'rib', zip: 1, det: { band: 1 } },
+    overalls: { sl: 'short', coll: 'crew', det: { bib: 1 } }, hawaii: { sl: 'short', coll: 'shirt', det: { buttons: 1, floral: 1 } }, swim: { sl: 'none', coll: 'tank' } };
+  const RL_BOTDEF = { pants: { k: 'pants' }, shorts: { k: 'shorts' }, skirt: { k: 'skirt', len: 0.28 }, long: { k: 'skirt', len: 0.58 } };
+  const rlHy = (a, b) => Math.sqrt(a * a + b * b);
+  const rlC3 = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
+  const rlLum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  const rlFr = v => v - Math.floor(v), rlCl = (v, a, b) => v < a ? a : v > b ? b : v;
+  const rlHash = (a, b) => rlFr(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
+  function rlNoise(x, y) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy); const a = rlHash(ix, iy), b = rlHash(ix + 1, iy), c = rlHash(ix, iy + 1), d = rlHash(ix + 1, iy + 1); return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy; }
   // what to paint where
   function realOutfit(L, g) {
     const S = SUIT[L.suit];
+    let O;
     if (S) {   // hero costume: a full body suit in its colours, with gloves, boots and a belt in the trim colour
-      return { suit: true, top: 'suit', bot: 'suit', tc: S.t, ac: S.arm != null ? S.arm : S.t, pc: S.leg != null ? S.leg : S.t, uc: S.t2 != null ? S.t2 : S.t, gc: S.glove != null ? S.glove : -1,
+      O = { suit: true, top: 'suit', bot: 'suit', tc: S.t, ac: S.arm != null ? S.arm : S.t, pc: S.leg != null ? S.leg : S.t, uc: S.t2 != null ? S.t2 : S.t, gc: S.glove != null ? S.glove : -1,
         sleeve: S.sleeve === 'none' ? 0 : 2, rolled: false, open: false, vneck: false, turtle: !!S.mask, crop: false, dress: false, bare: false, skirt: 0, shorts: S.shorts ? 0.6 : 0, tight: true, loose: 0, belt: S.t2 != null && S.t2 !== S.t,
-        tpat: S.stripes ? 3 : 0, bpat: 0, shoe: 'boot', sc: [S.shoe != null ? S.shoe : S.leg != null ? S.leg : S.t, S.shoe != null ? S.shoe : 0x1c1c22], beltc: S.t2 != null ? S.t2 : 0x3a2618 };
+        tpat: S.stripes ? 3 : 0, bpat: 0, coll: S.mask ? 'turtle' : 'crew', d: {}, shoeR: { k: 0, top: 1.74, sh: 0.02 }, sc: [S.shoe != null ? S.shoe : S.leg != null ? S.leg : S.t, S.shoe != null ? S.shoe : 0x1c1c22], beltc: S.t2 != null ? S.t2 : 0x3a2618 };
+      if (S.skirt) O.hem = { top: 0.01, len: 0.58, flare: 0.14, col: S.skirt, pat: 0 };
+      O.g = g; return O;
     }
-    const top = L.top || 'hoodie', bot = L.bottom || 'pants', TR = TOP_R[top] || null, BR = BOT_R[bot] || null;
-    const O = { top: top, bot: bot, tc: TR && TR.col != null ? TR.col : (L.topColor != null ? L.topColor : 0x3d63b8), pc: BR && BR.col != null ? BR.col : (L.pants != null ? L.pants : 0x2d3340), uc: 0xf0efea };
+    const top = L.top || 'hoodie', bot = L.bottom || 'pants', TR = TOP_R[top] || RL_TOPDEF[top] || null, BR = BOT_R[bot] || RL_BOTDEF[bot] || null, D = (TR && TR.det) || {};
+    O = { top: top, bot: bot, g: g, tc: TR && TR.col != null ? TR.col : (L.topColor != null ? L.topColor : 0x3d63b8), pc: BR && BR.col != null ? BR.col : (L.pants != null ? L.pants : 0x2d3340), uc: 0xf0efea };
     O.sleeve = /^(tank|sleeveless|tubetop|swim|dress)$/.test(top) ? 0 : /tee|polo|vneck|graphic|henley|jersey|hawaii|croptop/.test(top) ? 1 : 2;
     O.rolled = /rolled/.test(top);
     O.open = /flannel|denimjacket|cardigan|blazer|suitjacket|tuxedo|leatherjacket|bikerjacket|bomber|varsity|trench|overcoat|militaryjacket|fieldjacket|huntingjacket|utilvest|waistcoat|piratecoat|royalcoat|assassincoat/.test(top);
     if (/blazer|suitjacket|tuxedo|waistcoat|royalcoat/.test(top)) O.uc = 0xf4f4f2; else if (/leather|biker|bomber/.test(top)) O.uc = 0x2b2b30;
     O.vneck = /vneck|blouse/.test(top); O.turtle = /turtleneck/.test(top); O.crop = /croptop|tubetop/.test(top);
+    if (TR && TR.sl) { O.sleeve = TR.sl === 'none' ? 0 : TR.sl === 'short' ? 1 : 2; O.rolled = TR.sl === 'roll'; }
+    O.coll = (TR && TR.coll) || 'crew';
+    if (O.coll === 'v') O.vneck = true; if (O.coll === 'turtle') O.turtle = true; if (TR && TR.len === 'crop') O.crop = true;
+    if (TR && TR.open != null) { O.open = true; O.uc = TR.open; }
+    if ((/bomber|varsity|trackjacket|windbreaker|puffer|jacket/.test(top) && TR && TR.zip) || top === 'varsity') O.open = false;
+    O.lapel = O.coll === 'lapel' ? 1 : O.coll === 'tux' ? 2 : 0; if (O.lapel) O.open = true;
     O.dress = top === 'dress'; O.bare = top === 'swim' && g === 'm';
-    O.skirt = /skirt|^long$|kilt|hakama/.test(bot) ? (/mini/.test(bot) ? 0.45 : /pencil/.test(bot) ? 0.95 : /^long$|hakama/.test(bot) ? 1.85 : 0.7) : 0;
-    O.shorts = /shorts/.test(bot) ? (/board|bball/.test(bot) ? 0.72 : 0.55) : 0;
-    O.tight = /skinny|legging|tights/.test(bot); O.loose = /cargo|baggy|combat|tac|sweat|jogger|track|bell|camo/.test(bot) ? 2 : O.tight ? 0 : 1;
-    O.belt = !O.dress && !O.skirt && /jeans|chinos|dresspants|^pants$|cargo|tacpants|combat|camo/.test(bot);
+    const bk = (BR && BR.k) || 'pants';
+    O.skirt = 0; O.shorts = bk === 'shorts' ? (BR && BR.longshort ? 0.72 : BR && BR.mini ? 0.42 : 0.55) : 0;
+    O.tight = /skinny|tight/.test((BR && BR.fit) || '') || /legging|tights/.test(bot); O.loose = BR && (BR.fit === 'baggy' || BR.cargo) || /sweat|jogger|track/.test(bot) ? 2 : O.tight ? 0 : 1;
+    O.belt = !O.dress && bk === 'pants' && /jeans|chinos|dresspants|^pants$|cargo|tacpants|combat|camo|denim/.test(bot);
     const tp = (TR && TR.pat) || '', bpn = (BR && BR.pat) || '';
-    O.tpat = /plaid/.test(tp) || /flannel/.test(top) ? 1 : /denim/.test(tp) || /denim/.test(top) ? 2 : /stripe|jersey/.test(top) ? 3 : 0;
-    O.bpat = /denim/.test(bpn) || /jeans|denim/.test(bot) ? 2 : /plaid/.test(bpn) || /kilt/.test(bot) ? 1 : 0;
-    const both = bot + ' ' + top;
-    O.shoe = O.dress || /dresspants|suit|tux|pencil/.test(both) ? 'dress' : /cargo|tac|combat|camo|military/.test(both) ? 'boot' : (O.shorts || top === 'swim' || top === 'hawaii') ? 'sandal' : 'sneaker';
-    O.sc = { dress: [0x1a1a1d, 0x0e0e10], boot: [0x5b3e26, 0x231912], sandal: [0x7a5532, 0x3a2a1c], sneaker: [0x2c2d33, 0xefefea] }[O.shoe];
-    O.ac = O.tc; O.gc = -1; O.beltc = 0x3a2618;
+    O.tpat = /plaid/.test(tp) ? 1 : /denim/.test(tp) ? 2 : /stripe/.test(tp) ? 3 : /camo/.test(tp) ? 4 : /chain/.test(tp) ? 5 : /stars/.test(tp) ? 6 : D.floral ? 7 : 0;
+    O.bpat = /denim/.test(bpn) ? 2 : /plaid/.test(bpn) ? 1 : /camo/.test(bpn) ? 4 : /board/.test(bpn) ? 8 : /pleat/.test(bpn) ? 9 : 0;
+    const shd = (c, k) => { const a = rlC3(c); return (Math.round(a[0] * k * 255) << 16) | (Math.round(a[1] * k * 255) << 8) | Math.round(a[2] * k * 255); };
+    const colv = v => v === 'user' ? (L.topColor != null ? L.topColor : 0x3d63b8) : v === 'gold' ? 0xd9b048 : v === 'red' ? 0xc81e2a : v === 'blue' ? 0x3d63b8 : v === 'shade' ? shd(O.tc, 0.62) : v;
+    const d = O.d = {};
+    d.zip = TR && TR.zip ? 1 : 0; d.buttons = D.buttons ? 1 : D.buttons2 ? 2 : D.ebuttons ? 3 : 0; d.placket = O.coll === 'polo' ? 1 : O.coll === 'henley' ? 2 : 0;
+    d.pouch = D.pouch || top === 'hoodie' ? 1 : 0; d.band = D.band ? 1 : 0; d.strings = O.coll === 'hood' && /hoodie/.test(top) ? 1 : 0;
+    d.pockets = D.pockets || D.pouches ? 3 : D.pocket2 ? 2 : D.pocket ? 1 : 0; d.hippock = D.hippock || (TR && TR.len === 'hip' && O.lapel) ? 1 : 0;
+    d.emblem = D.emblem ? 1 : 0; d.letter = D.letter ? 1 : 0; d.patch = D.patch ? 1 : 0; d.astripe = D.stripes ? 1 : 0; d.side = D.side ? 1 : 0;
+    d.panel = D.panel ? 1 : 0; d.puff = TR && TR.puff ? 1 : 0; d.knit = D.knit ? 1 : 0; d.number = D.number ? 1 : 0; d.beltTop = D.belt ? 1 : 0;
+    d.tie = D.tie ? 1 : D.bowtie ? 2 : 0; d.studs = D.studs ? 1 : 0; d.velcro = D.velcro ? 1 : 0; d.hood = O.coll === 'hood' || D.hood ? 1 : 0;
+    d.vest = D.vest != null ? colv(D.vest) : -1; if (d.vest >= 0 && D.vopen) { O.open = true; O.uc = O.tc; }
+    d.plate = D.plate != null ? colv(D.plate) : -1; d.tabard = D.tabard != null ? colv(D.tabard) : -1;
+    d.sash = D.sash != null ? colv(D.sash) : -1; d.obi = D.obi != null ? colv(D.obi) : -1; d.trim = D.trim ? 0xd9b048 : -1;
+    d.pauldron = D.pauldron != null ? colv(D.pauldron) : -1; d.epaulet = D.epaulet ? 0xd9b048 : -1; d.lames = D.lames ? 1 : 0;
+    d.over = TR && TR.over ? 1 : 0; d.armpat = TR && TR.armpat === 'camo' ? 4 : 0;
+    d.cargo = BR && BR.cargo ? 1 : 0; d.knee = BR && BR.knee ? 1 : 0; d.cuff = BR && BR.cuff ? 1 : 0; d.lstripe = BR && BR.stripe ? 1 : 0; d.crease = BR && BR.crease ? 1 : 0;
+    d.rip = BR && BR.rip ? 1 : 0; d.bib = BR && BR.bib || D.bib ? 1 : 0; d.fit = (BR && BR.fit) || ''; d.jeans = O.bpat === 2 && bk !== 'skirt' ? 1 : 0;
+    O.ac = TR && TR.arm != null ? TR.arm : O.tc; O.gc = -1; O.beltc = 0x3a2618;
+    // skirts, dresses and long coats are real pieces of cloth that hang and swing
+    const lenOf = { tunic: 0.22, coat: 0.4, long: 0.52, robe: 0.68 }[TR && TR.len];
+    if (lenOf) O.coat = { top: 0.035, len: lenOf, flare: TR.len === 'robe' ? 0.3 : TR.len === 'tunic' ? 0.18 : 0.07, col: O.tc, pat: O.tpat, open: O.open && (TR.len === 'long' || TR.len === 'coat'), cls: 1 };
+    else if (TR && TR.len === 'hip') O.coat = { top: 0.035, len: 0.12, flare: 0.03, col: O.tc, pat: O.tpat, open: O.open, cls: 1 };
+    if (O.dress) O.hem = { top: 0.012, len: bot === 'long' ? 0.58 : 0.34, flare: 0.1, col: O.tc, pat: O.tpat, cls: 1 };
+    else if (bk === 'skirt') O.hem = { top: 0.012, len: (BR && BR.len) || 0.28, flare: BR && BR.wide ? 0.2 : BR && BR.narrow ? 0.0 : 0.075, col: O.pc, pat: O.bpat, pleat: O.bpat === 9 || O.bpat === 1 && /kilt/.test(bot) || (BR && BR.wide) ? 1 : 0, cls: 3, belt: 1 };
+    // shoes: picked in 👟 Footwear, or matched to the outfit
+    const both = bot + ' ' + top, auto = O.dress || /dresspants|suit|tux|pencil/.test(both) ? 'oxfords' : /cargo|tac|combat|camo|military/.test(both) ? 'combat' : (O.shorts || top === 'swim' || top === 'hawaii') ? 'sandals' : 'sneakers';
+    const pickS = L.shoes && L.shoes !== 'auto' && SHOE_R[L.shoes] ? L.shoes : null;
+    O.shoeK = pickS || auto; O.shoeR = SHOE_R[O.shoeK];
+    O.sc = pickS ? [L.shoeColor != null ? L.shoeColor : O.shoeR.c, O.shoeR.s] : { oxfords: [0x1a1a1d, 0x0e0e10], combat: [0x5b3e26, 0x231912], sandals: [0x7a5532, 0x3a2a1c], sneakers: [0x2c2d33, 0xefefea] }[auto];
     return O;
   }
-  // 0 skin, 1 top, 2 shirt under an open top, 3 bottoms, 4 belt, 5 shoe, 6 sole
-  function realClass(BS, O, P) {
-    const n = P.length / 3, C = new Uint8Array(n), G = BS.gid, U = BS.u, bp = BS.bpos;
-    const neckY = bp.neck_01.y, neckZ = bp.neck_01.z, chestY = bp.spine_03.y, waistY = bp.pelvis.y + 0.075, sl = O.sleeve;
-    for (let i = 0; i < n; i++) {
-      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], ax = Math.abs(x), g = G[i], u = U[i]; let c = 0;
-      if (g === 0 || g === 2) {
-        const zr = z - neckZ, rn = Math.hypot(x / 0.072, zr / 0.068), fr = Math.max(0, Math.min(1, zr / 0.07));
-        const dep = (sl === 0 ? 0.085 : O.vneck ? 0.075 : 0.045) * Math.max(0, 1 - (ax / 0.085) * (ax / 0.085)) * fr;
-        const collar = neckY - 0.01 - dep;
-        let bare = O.turtle ? y > neckY + 0.06 : (rn < 1 || (zr > 0 && ax < 0.085)) && y > collar;
-        if (sl === 0 && ax > 0.105 && y > chestY - 0.045) bare = true;
-        if (O.bare || (O.crop && y < waistY + 0.09)) bare = true;
-        c = bare ? 0 : 1;
-        if (c === 1 && O.open && z > 0.02 && ax < 0.05 + 0.03 * Math.max(0, Math.min(1, (y - chestY) / 0.15))) c = 2;
-        if (y < waistY) c = O.dress ? 1 : (O.belt && y > waistY - 0.035) ? 4 : 3;
-      } else if (g === 6) c = !O.bare && ((sl === 2 && u < (O.rolled ? 1.5 : 1.93)) || (sl === 1 && u < 0.5)) ? 1 : 0;
-      else if (g === 4) { if (y >= waistY - 0.035) c = y < waistY ? (O.dress ? 1 : O.belt ? 4 : 3) : 1;
-        else if (u >= (O.shoe === 'boot' ? 1.8 : 1.93)) c = 5; else { const cov = O.dress ? 0.75 : O.skirt ? O.skirt : O.shorts ? O.shorts : 1.93; c = u < cov ? (O.dress ? 1 : 3) : 0; } }
-      else if (g === 8) c = 5;
-      if (c === 5) { if (O.shoe === 'sandal') { const back = BS.toeZ - z; c = y < BS.footMin + 0.018 ? 6 : (y < BS.footMin + 0.04 && back > 0.045 && back < 0.07) ? 5 : 0; } else if (y < BS.footMin + 0.016) c = 6; }
-      C[i] = c;
+  // measurements every clothing rule uses (body in its rest pose)
+  function realG(BS) {
+    if (BS.G) return BS.G; const bp = BS.bpos;
+    return (BS.G = { neckY: bp.neck_01.y, neckZ: bp.neck_01.z, chestY: bp.spine_03.y, waistY: bp.pelvis.y + 0.075, pelY: bp.pelvis.y, pelZ: bp.pelvis.z, footMin: BS.footMin, toeZ: BS.toeZ,
+      legX: Math.abs(bp.thigh_l.x), legZ: bp.thigh_l.z, armY: bp.upperarm_l.y, armZ: bp.upperarm_l.z, shX: Math.abs(bp.upperarm_l.x) });
+  }
+  function rlOpenW(y, O, G) {
+    if (O.lapel) { const yL = G.chestY - 0.2; return y < yL ? 0 : 0.014 + 0.085 * Math.min(1, (y - yL) / (G.neckY - 0.03 - yL)); }
+    return 0.05 + 0.03 * rlCl((y - G.chestY) / 0.15, 0, 1);
+  }
+  function rlCollar(x, z, O, G) { const ax = Math.abs(x), fr = rlCl((z - G.neckZ) / 0.07, 0, 1), sl = O.sleeve; return G.neckY - 0.01 - (sl === 0 ? 0.085 : O.vneck ? 0.075 : 0.045) * Math.max(0, 1 - (ax / 0.085) * (ax / 0.085)) * fr; }
+  // which kind of cloth is at a point: 0 skin, 1 top, 2 shirt under an open top, 3 bottoms, 4 belt, 5 shoe, 6 sole, 7 glove, 8 plain skin (covers the base model's underwear)
+  function rlCls(x, y, z, wa, wl, wf, wh, u, O, G) {
+    if (wh > 0.5) return 0;
+    const ax = Math.abs(x), sl = O.sleeve, d = O.d;
+    if (wa > 0.5) { if (wf > 0.5) return O.gc >= 0 ? 7 : 0; return !O.bare && ((sl === 2 && u < (O.rolled ? 1.5 : 1.93)) || (sl === 1 && u < 0.5)) ? 1 : 0; }
+    let c;
+    if (wl > 0.5) {
+      const SR = O.shoeR;
+      if (wf > 0.5 || u >= SR.top) c = 5;
+      else if (y >= G.waistY - 0.035) c = y < G.waistY ? (O.dress ? 1 : O.belt ? 4 : 3) : (O.bare || O.crop ? 8 : 1);
+      else { const cov = O.dress || O.hem ? 0 : O.shorts ? O.shorts : 9; c = u < cov ? 3 : 0; if (!c && u < 0.3) c = 8; }
+      if (c === 5) {
+        const k = SR.k, fy = y - G.footMin, bk = G.toeZ - z, lx = Math.abs(ax - G.legX);
+        if (wf < 0.5 && u < 2) return k === 3 || k === 1 || k === 2 || k === 4 || k === 5 ? 0 : 5;
+        if (k === 3) return 0;
+        if (fy < SR.sh) return 6;
+        if (k === 0) return 5;
+        if (k === 5) return fy < SR.low + 0.035 * rlCl((bk - 0.06) / 0.14, 0, 1) ? 5 : 0;
+        if (k === 1) return ((Math.abs(bk - 0.055) < 0.009 || Math.abs(bk - 0.105) < 0.009) && fy < 0.06) || (fy > 0.062 && fy < 0.078) || (bk > 0.19 && fy < 0.07) ? 5 : 0;
+        if (k === 2) return (bk < 0.055 && bk > 0.02 && lx < 0.008 && fy < 0.04) || (bk > 0.04 && bk < 0.11 && fy < 0.045 && Math.abs(lx - (bk - 0.04) * 0.5) < 0.006) ? 5 : 0;
+        if (k === 4) return bk > 0.035 && bk < 0.11 && fy < 0.065 ? 5 : 0;
+      }
+      return c;
     }
+    // torso and neck
+    const zr = z - G.neckZ, rn = rlHy(x / 0.072, zr / 0.068), collar = rlCollar(x, z, O, G);
+    let bare = O.turtle ? y > G.neckY + 0.06 : (rn < 1 || (zr > 0 && ax < 0.085)) && y > collar;
+    if (sl === 0 && ax > (O.coll === 'tank' ? 0.085 : 0.105) + (O.armX || 0) && y > G.chestY - (O.coll === 'tank' ? 0.07 : 0.045)) bare = true;
+    if ((O.coll === 'rib' || O.coll === 'mandarin') && !O.open) bare = y > G.neckY + 0.012;   // stand-up collars close at the neck
+    if (O.coll === 'tube' && y > G.chestY + 0.02) bare = true;
+    if (O.bare || (O.crop && y < G.waistY + 0.09)) bare = true;
+    c = bare ? (y < G.waistY + 0.03 || (O.g === 'f' && y < G.chestY + 0.06) ? 8 : 0) : 1;
+    if (c === 1 && O.open && z > 0.02 && ax < rlOpenW(y, O, G)) c = 2;
+    if (y < G.waistY) c = O.dress ? 1 : (O.belt && y > G.waistY - 0.035) ? 4 : 3;
+    if (d.bib && !bare) { if (y >= G.waistY && y < G.chestY + 0.03 && ax < 0.1 && z > G.neckZ - 0.02) c = 3; else if (y >= G.chestY + 0.03 && Math.abs(ax - 0.075) < 0.016) c = 3; }
+    return c;
+  }
+  // the colour at a point (with every pocket, zip, button, stitch and pattern)
+  const RL_C3 = new Map(), rlC3c = h => { let a = RL_C3.get(h); if (!a) { a = rlC3(h); RL_C3.set(h, a); } return a; };
+  function rlSet(o, h) { const a = rlC3c(h); o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; }
+  function rlMul(o, k) { o[0] *= k; o[1] *= k; o[2] *= k; }
+  function rlMix(o, h, k) { const a = rlC3c(h); o[0] += (a[0] - o[0]) * k; o[1] += (a[1] - o[1]) * k; o[2] += (a[2] - o[2]) * k; }
+  function rlCon(o) { return rlLum(o) > 0.55 ? 0x1c1c22 : 0xf4f4f2; }
+  function rlPocket(o, x, y, cx, cy, hw, hh) { const qx = Math.abs(x - cx), qy = y - cy; if (qx < hw && Math.abs(qy) < hh) { rlMul(o, 0.96); if (hw - qx < 0.004 || hh - Math.abs(qy) < 0.004) rlMul(o, 0.74); if (qy > hh - 0.02 && qy < hh - 0.016) rlMul(o, 0.8); } }
+  function rlColor(c, x, y, z, wa, wl, wf, u, O, G, out) {
+    const d = O.d, ax = Math.abs(x), front = z > G.neckZ + 0.02;
+    let col;
+    if (c === 8) { rlSet(out, O.skin != null ? O.skin : 0xf5cdaa); return; }
+    if (c === 7) { rlSet(out, O.gc); return; }
+    if (c === 4) { rlSet(out, O.beltc); if (front && ax < 0.022) { rlSet(out, 0xc9b27a); if (ax < 0.012 && Math.abs(y - (G.waistY - 0.0175)) < 0.008) rlSet(out, 0x6b5a30); } return; }
+    if (c === 6) { rlSet(out, O.sc[1]); if (O.shoeR.sh > 0.02 && rlFr((G.toeZ - z) / 0.02) < 0.18) rlMul(out, 0.85); return; }
+    if (c === 5) { rlSet(out, O.sc[0]); rlShoeDet(x, y, z, wl, wf, u, O, G, out); return; }
+    if (c === 2) {
+      rlSet(out, O.uc);
+      if (d.tie === 1) { const tw = 0.011 + 0.017 * rlCl((G.neckY - 0.06 - y) / 0.26, 0, 1); if (y > G.neckY - 0.34 && ax < tw && y < G.neckY - 0.01) { rlSet(out, 0x8c1d2c); if (rlFr((x + y) / 0.02) < 0.25) rlMul(out, 0.8); } }
+      if (d.tie === 2 && Math.abs(y - (G.neckY - 0.047)) < 0.005 + ax * 0.24 && ax < 0.045) rlSet(out, 0x1c1c22);
+      if (!d.tie && !O.lapel && O.uc !== O.tc && ax < 0.006 && front) rlMul(out, 0.9);
+      return;
+    }
+    // patterns
+    const pat = c === 1 ? (wa > 0.5 && d.armpat ? d.armpat : O.tpat) : c === 3 ? O.bpat : 0;
+    rlSet(out, c === 1 ? (wa > 0.5 ? O.ac : d.vest >= 0 && wa < 0.3 ? d.vest : O.tc) : O.pc);
+    rlPattern(pat, x, y, z, wa > 0.5, out);
+    if (c === 1) {
+      if (wa > 0.5) {   // sleeves
+        if (d.band && u > 1.82 && u < 1.93) rlMul(out, 0.84 + 0.1 * (rlFr((y + z) / 0.006) < 0.5));
+        if (d.astripe && y > G.armY + 0.022) { const dz = Math.abs(z - G.armZ); if ((dz > 0.003 && dz < 0.008) || (dz > 0.011 && dz < 0.016)) rlSet(out, 0xf4f4f2); }
+        if (d.panel && u < 0.45 && y > G.armY) rlMul(out, 0.72);
+        if (d.puff && rlFr(Math.abs(x) / 0.07) < 0.07) rlMul(out, 0.68);
+        if (d.knit) rlMul(out, 0.93 + 0.07 * (rlFr((y + z) / 0.0065) < 0.5));
+        if (d.velcro && u > 0.22 && u < 0.42 && y > G.armY + 0.015 && Math.abs(z - G.armZ) < 0.025) rlMul(out, 0.6);
+        if (d.trim >= 0 && u > 1.84) rlSet(out, d.trim);
+        if (d.studs && u < 0.25 && y > G.armY + 0.02 && rlFr(x / 0.025) < 0.25 && rlFr(z / 0.025) < 0.25) rlSet(out, 0xd8dce4);
+        if (O.rolled && u > 1.4 && u < 1.5) rlMul(out, 0.82);
+        return;
+      }
+      const collar = rlCollar(x, z, O, G);
+      if (!O.turtle && O.coll !== 'hood' && !O.lapel && y > collar - 0.012 && y < collar + 0.002 && O.coll !== 'shirt' && O.coll !== 'polo') rlMul(out, 0.84);   // ribbed neckline
+      if (O.coll === 'tank' && ax > 0.075 && y > G.chestY - 0.07) rlMul(out, 0.86);
+      if (d.band && y >= G.waistY && y < G.waistY + 0.04) rlMul(out, 0.84 + 0.1 * (rlFr(x / 0.006) < 0.5));
+      if (d.knit) rlMul(out, 0.93 + 0.07 * (rlFr(x / 0.0065) < 0.5));
+      if (d.puff && rlFr((y - G.waistY) / 0.065) < 0.07) rlMul(out, 0.68);
+      if (d.panel && y > G.chestY + 0.03) rlMul(out, 0.72);
+      if (d.plate >= 0 && ax < 0.12 && y > G.waistY + 0.04 && y < G.chestY + 0.09) { rlSet(out, d.plate); if (ax > 0.112 || y < G.waistY + 0.048 || y > G.chestY + 0.082) rlMul(out, 0.7); if (d.lames && rlFr((y - G.waistY) / 0.04) < 0.12) rlMul(out, 0.6); }
+      if (d.tabard >= 0 && ax < 0.07 && y > G.waistY && y < G.chestY + 0.05) { rlSet(out, d.tabard); if (ax > 0.064) rlSet(out, 0xd9b048); }
+      if (d.sash >= 0 && Math.abs(x * 0.85 + (y - (G.chestY - 0.06))) < 0.03) rlSet(out, d.sash);
+      if (d.obi >= 0 && y > G.waistY + 0.01 && y < G.waistY + 0.1) { rlSet(out, d.obi); if (y < G.waistY + 0.016 || y > G.waistY + 0.094) rlMul(out, 0.7); }
+      if (d.beltTop && y > G.waistY + 0.065 && y < G.waistY + 0.1) { rlSet(out, 0x3a2618); if (front && ax < 0.02) rlSet(out, 0xc9b27a); }
+      if (d.trim >= 0 && (y < G.waistY + 0.018 || (O.open && front && ax < rlOpenW(y, O, G) + 0.014))) rlSet(out, d.trim);
+      if (front) {
+        const w = O.open ? rlOpenW(y, O, G) : 0;
+        if (O.lapel && y > G.chestY - 0.2 && ax > w && ax < w + 0.035) { rlMul(out, O.lapel === 2 ? 0.55 : 0.84); if (ax > w + 0.032) rlMul(out, 0.75); }
+        if (d.zip) { const zx = O.open ? Math.abs(ax - w - 0.004) : ax; if (zx < 0.0055) { rlSet(out, rlFr(y / 0.006) < 0.5 ? 0xc0c4cc : 0x2b2d33); } else if (zx < 0.009) rlMul(out, 0.82); }
+        if (d.buttons === 1 && !O.open && y > G.waistY + 0.02 && y < G.neckY - 0.04) { if (ax < 0.013) rlMul(out, 0.93); const by = rlFr((y - G.waistY - 0.04) / 0.075) * 0.075 - 0.0375; if (rlHy(x, by) < 0.0065) rlSet(out, rlLum(out) > 0.5 ? 0x5a5a60 : 0xe8e8ea); }
+        if (d.buttons === 2 && y > G.waistY + 0.04 && y < G.chestY - 0.08) { const by = rlFr((y - G.waistY - 0.04) / 0.06) * 0.06 - 0.03; if (rlHy(ax - 0.045, by) < 0.007) rlSet(out, 0x2b2d33); }
+        if (d.buttons === 3 && O.open && x > 0 && Math.abs(ax - w - 0.012) < 0.006) { const by = rlFr((y - G.waistY) / 0.07) * 0.07 - 0.035; if (Math.abs(by) < 0.006) rlSet(out, 0xe8e2d0); }
+        if (d.placket && y > G.neckY - (d.placket === 1 ? 0.11 : 0.15) && ax < 0.012) { rlMul(out, 0.9); for (let kk = 0; kk < (d.placket === 1 ? 2 : 3); kk++) if (rlHy(x, y - (G.neckY - 0.05 - kk * 0.035)) < 0.0055) rlSet(out, 0xf4f4f2); }
+        if (d.pouch) { const y0 = G.waistY + 0.04, y1 = G.waistY + 0.17, wp = 0.105 - (y - y0) * 0.35; if (y > y0 && y < y1 && ax < wp) { rlMul(out, 0.95); if (wp - ax < 0.0055 || y1 - y < 0.005 || y - y0 < 0.004) rlMul(out, 0.78); } }
+        if (d.pockets >= 1) rlPocket(out, x, y, 0.075, G.chestY - 0.01, 0.034, 0.04);
+        if (d.pockets >= 2) rlPocket(out, x, y, -0.075, G.chestY - 0.01, 0.034, 0.04);
+        if (d.pockets >= 3) { rlPocket(out, x, y, 0.08, G.waistY + 0.08, 0.045, 0.05); rlPocket(out, x, y, -0.08, G.waistY + 0.08, 0.045, 0.05); }
+        if (d.hippock && ax > 0.05 && ax < 0.15 && Math.abs(y - (G.waistY + 0.065)) < 0.003) rlMul(out, 0.65);
+        if (d.emblem) { const r = rlHy(x, y - (G.chestY - 0.035)); if (r < 0.05) { if (r < 0.04) rlSet(out, rlCon(out)); else rlMul(out, 0.7); if (r < 0.02) rlMix(out, 0xd6262f, 0.8); } }
+        if (d.letter && Math.abs(x + 0.075) < 0.03 && Math.abs(y - (G.chestY - 0.01)) < 0.036) { rlSet(out, 0xf4f4f2); if (Math.abs(x + 0.075) < 0.022 && Math.abs(y - (G.chestY - 0.01)) < 0.028) rlSet(out, 0xa3243f); }
+        if (d.patch && Math.abs(x - 0.08) < 0.026 && Math.abs(y - (G.chestY + 0.025)) < 0.015) rlSet(out, rlCon(out));
+        if (d.number) rlDigits(x, y - (G.chestY - 0.05), 1, out, rlCon(out));
+      } else if (d.number && z < G.neckZ - 0.03) rlDigits(-x, y - (G.chestY - 0.02), 1.3, out, rlCon(out));
+      if (d.side && Math.abs(z - G.neckZ) < 0.035 && ax > 0.11 && y < G.chestY + 0.02) rlSet(out, rlCon(out));
+      if (d.studs && y > G.chestY + 0.04 && ax > 0.09 && rlFr(x / 0.025) < 0.25 && rlFr(z / 0.025) < 0.25) rlSet(out, 0xd8dce4);
+      return;
+    }
+    if (c === 3) {   // trousers, shorts, skirts
+      const leg = wl > 0.5, lat = ax - G.legX, fz = z - G.legZ;
+      if (d.jeans) {
+        if (leg && fz > 0.02) rlMul(out, 1 + 0.12 * Math.exp(-((u - 0.6) * (u - 0.6)) / 0.06));
+        if (z > 0 && y < G.waistY && y > G.waistY - 0.12) { const r = rlHy(ax - 0.16, y - (G.waistY - 0.035)); if (Math.abs(r - 0.085) < 0.0026 && ax < 0.16) rlSet(out, 0xc8933a); }
+        if (z > 0 && ax > 0.0095 && ax < 0.0125 && y < G.waistY - 0.035 && y > G.waistY - 0.13) rlSet(out, 0xc8933a);
+        if (fz < -0.035 && y < G.waistY - 0.06 && y > G.waistY - 0.2 && ax > 0.03 && ax < 0.125) { const e = Math.min(ax - 0.03, 0.125 - ax, y - (G.waistY - 0.2), (G.waistY - 0.06) - y); if (e < 0.003) rlSet(out, 0xc8933a); else rlMul(out, 0.97); }
+        if (leg && lat > 0.03 && Math.abs(fz) < 0.0025) rlSet(out, 0xc8933a);
+      }
+      if (leg && d.cargo && lat > 0.045 && Math.abs(fz) < 0.05 && u > 0.42 && u < 0.72) { rlMul(out, 0.94); if (Math.abs(fz) > 0.046 || u > 0.715 || u < 0.425) rlMul(out, 0.72); if (u > 0.42 && u < 0.475) rlMul(out, 0.86); }
+      if (leg && d.knee && fz > 0.02 && u > 0.92 && u < 1.12 && Math.abs(lat) < 0.055) { rlMul(out, 0.74); if (rlFr(u / 0.05) < 0.15) rlMul(out, 0.85); }
+      if (leg && d.cuff && u > 1.8 && u < 1.94) rlMul(out, 0.84 + 0.1 * (rlFr((x + z) / 0.006) < 0.5));
+      if (d.lstripe && ((leg && lat > 0.035) || (!leg && ax > 0.13)) ) { const dz = Math.abs(fz); if ((dz > 0.002 && dz < 0.009) || (dz > 0.013 && dz < 0.02)) rlSet(out, 0xf4f4f2); }
+      if (leg && d.crease && fz > 0.02 && Math.abs(lat) < 0.002) rlMul(out, 1.15);
+      if (leg && d.rip && fz > 0.02 && ((u > 0.86 && u < 1.08) || (x > 0 && u > 0.33 && u < 0.45))) { const n = rlNoise(x * 70, y * 70 + z * 30); if (n > 0.6) rlSet(out, O.skin != null ? O.skin : 0xf5cdaa); else if (n > 0.52) rlSet(out, 0xf2f0ea); }
+      if (d.bib && !leg && y >= G.waistY) { const e = Math.min(0.1 - ax, (G.chestY + 0.03) - y); if (e > 0 && e < 0.004) rlSet(out, 0xc8933a); if (Math.abs(ax - 0.075) < 0.01 && Math.abs(y - (G.chestY + 0.02)) < 0.008) rlSet(out, 0xc9b27a); }
+    }
+  }
+  function rlPattern(pat, x, y, z, arm, out) {
+    if (!pat) return;
+    const xx = x + z * 0.8, yy = arm ? y + z * 0.6 : y;
+    if (pat === 1) { const gx = rlFr((xx + 3) / 0.055), gy = rlFr((yy + 3) / 0.055), bx = gx < 0.36, by = gy < 0.36; let k = bx && by ? 0.5 : bx || by ? 0.74 : 1; if (Math.abs(gx - 0.7) < 0.035 || Math.abs(gy - 0.7) < 0.035) k = 1.45; rlMul(out, k); }
+    else if (pat === 2) rlMul(out, 0.95 + 0.07 * Math.sin(xx * 900 + yy * 700));
+    else if (pat === 3) rlMul(out, 0.82 + 0.3 * (rlFr(yy / 0.03) > 0.5));
+    else if (pat === 4) { const n1 = rlNoise(xx * 14 + 3, yy * 14), n2 = rlNoise(xx * 24 + 7, yy * 24 + 3); if (n1 > 0.62) rlMul(out, 0.58); else if (n2 > 0.6) { out[0] = out[0] * 0.6 + 0.24; out[1] = out[1] * 0.6 + 0.2; out[2] = out[2] * 0.6 + 0.12; } else rlMul(out, 1.08); }
+    else if (pat === 5) { const q = rlFr(xx / 0.012) - 0.5, r = rlFr(yy / 0.012) - 0.5; rlMul(out, Math.abs(rlHy(q, r) - 0.32) < 0.12 ? 1.18 : 0.7); }
+    else if (pat === 6) { const cx = Math.floor(xx / 0.09), cy = Math.floor(yy / 0.09), h = rlHash(cx, cy), px = (cx + 0.2 + 0.6 * h) * 0.09, py = (cy + 0.2 + 0.6 * rlHash(cy, cx)) * 0.09; if (rlHy(xx - px, yy - py) < 0.009) { out[0] = 0.95; out[1] = 0.76; out[2] = 0.19; } }
+    else if (pat === 7) { const cx = Math.floor(xx / 0.075), cy = Math.floor(yy / 0.075), h = rlHash(cx, cy), px = (cx + 0.25 + 0.5 * h) * 0.075, py = (cy + 0.25 + 0.5 * rlHash(cy + 3, cx)) * 0.075, r = rlHy(xx - px, yy - py), a = Math.atan2(yy - py, xx - px);
+      if (r < 0.025 * (0.75 + 0.25 * Math.cos(a * 5))) { const pal = [[0.98, 0.98, 0.96], [0.97, 0.55, 0.65], [0.99, 0.82, 0.3]][Math.floor(h * 3)]; out[0] = pal[0]; out[1] = pal[1]; out[2] = pal[2]; if (r < 0.006) { out[0] = 0.99; out[1] = 0.8; out[2] = 0.2; } }
+      else if (Math.abs(r - 0.034) < 0.006 && Math.cos(a * 2) > 0.6) { out[0] = 0.25; out[1] = 0.55; out[2] = 0.3; } }
+    else if (pat === 8) { if (rlFr(yy / 0.045) < 0.3) { out[0] = out[0] * 0.4 + 0.58; out[1] = out[1] * 0.4 + 0.58; out[2] = out[2] * 0.4 + 0.58; } }
+    else if (pat === 9) rlMul(out, rlFr((xx * 3 + 30) / 0.08) < 0.12 ? 0.72 : 1);
+  }
+  // seven-segment number on sports jerseys
+  function rlDigits(x, y, s, out, col) {
+    const W = 0.022 * s, H = 0.036 * s, T = 0.0075 * s, segs = { 2: 'abged', 3: 'abgcd' }, digit = (dx, mask) => {
+      const qx = x - dx, qy = y; if (Math.abs(qx) > W + T || Math.abs(qy) > H + T) return false;
+      const hz = (yc) => Math.abs(qy - yc) < T && Math.abs(qx) < W, vt = (xc, yc) => Math.abs(qx - xc) < T && Math.abs(qy - yc) < H / 2 + T * 0.5;
+      return (mask.indexOf('a') > -1 && hz(H)) || (mask.indexOf('g') > -1 && hz(0)) || (mask.indexOf('d') > -1 && hz(-H)) || (mask.indexOf('b') > -1 && vt(W, H / 2)) || (mask.indexOf('c') > -1 && vt(W, -H / 2)) || (mask.indexOf('e') > -1 && vt(-W, -H / 2)) || (mask.indexOf('f') > -1 && vt(-W, H / 2)); };
+    if (digit(-0.03 * s, segs[2]) || digit(0.03 * s, segs[3])) { const a = rlC3(col); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; }
+  }
+  function rlShoeDet(x, y, z, wl, wf, u, O, G, out) {
+    const SR = O.shoeR, fy = y - G.footMin, bk = G.toeZ - z, ax = Math.abs(x), lx = Math.abs(ax - G.legX), foot = wf > 0.5;
+    const light = rlLum(out) > 0.55;
+    if (SR.lace && ((foot && lx < 0.022 && fy > 0.045 && bk > 0.07 && bk < 0.17) || (!foot && SR.lace === 3 && z > G.legZ + 0.03 && Math.abs(ax - G.legX) < 0.02))) {
+      rlMul(out, 0.9); if (lx < 0.017 && rlFr(bk / 0.014 + (lx * 40)) < 0.3) rlSet(out, SR.lace === 1 ? (light ? 0xe8e8ea : 0xf4f4f2) : 0x16161a); if (Math.abs(lx - 0.019) < 0.0025 && rlFr(bk / 0.014) < 0.4) rlSet(out, 0xb8bcc4); }
+    if (foot && SR.stripe === 1 && lx > 0.025 && bk > 0.06 && bk < 0.2 && Math.abs(fy - (0.025 + (bk - 0.06) * 0.2)) < 0.0065) rlSet(out, light ? 0x24305e : 0xf4f4f2);
+    if (foot && SR.stripe === 2 && lx > 0.025 && bk > 0.05 && bk < 0.21) { const t = fy - (0.03 + (bk - 0.05) * 0.12); if (Math.abs(t) < 0.004 || Math.abs(t - 0.012) < 0.004) rlSet(out, 0xf4f4f2); if (bk > 0.19) rlSet(out, 0xf2c230); }
+    if (foot && SR.cap === 1 && bk < 0.045) rlSet(out, O.sc[1]);
+    if (foot && SR.cap === 2 && Math.abs(bk - 0.05) < 0.0022) rlMul(out, 0.6);
+    if (foot && SR.check && rlFr(bk / 0.02) < 0.5 !== rlFr(lx / 0.02) < 0.5) rlMul(out, 0.75);
+    if (foot && SR.strap && bk > 0.1 && bk < 0.122) rlMul(out, 0.7);
+    if (foot && SR.bow && bk > 0.03 && bk < 0.055 && lx < 0.02 && fy > 0.02) rlSet(out, 0x1c1c22);
+    if (SR.panel && lx > 0.028 && (fy > 0.06 || !foot)) rlSet(out, 0x1c1c22);
+    if (SR.stitch && !foot && Math.abs(Math.sin(y * 70) * 0.012 - (lx - 0.03)) < 0.0022) rlSet(out, 0xe8d8b0);
+    if (SR.band && !foot && u < SR.top + 0.05) rlMul(out, 0.75);
+    if (!foot && u < SR.top + 0.025) rlMul(out, 0.82);   // boot top edge
+  }
+  // per-vertex cloth kind (thickness), the same rules the clothing texture uses
+  function realClass(BS, O, P) {
+    const n = P.length / 3, C = new Uint8Array(n), G = realG(BS), Wp = BS.wPart, U = BS.u;
+    for (let i = 0; i < n; i++) C[i] = rlCls(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], Wp[i * 4], Wp[i * 4 + 1], Wp[i * 4 + 2], Wp[i * 4 + 3], U[i], O, G);
     return C;
   }
+  // the clothing texture for this body and outfit (kept and reused for everyone wearing the same thing)
+  const RL_BAKE = new Map(), RL_TS = 512;
+  function realBakeCloth(BS, O, key) {
+    if (key && RL_BAKE.has(key)) return RL_BAKE.get(key);
+    const S = RL_TS, data = new Uint8Array(S * S * 4), cov = new Uint8Array(S * S), SM = new Float64Array(36), VC = realClass(BS, O, BS.P), G = realG(BS), UV = BS.bodyGeo.attributes.uv.array, P = BS.P, Wp = BS.wPart, U = BS.u, idx = BS.idx, out = [0, 0, 0];
+    for (let k = 0; k < idx.length; k += 3) {
+      const a = idx[k], b = idx[k + 1], c = idx[k + 2];
+      if (Wp[a * 4 + 3] > 0.6 && Wp[b * 4 + 3] > 0.6 && Wp[c * 4 + 3] > 0.6) continue;   // the head keeps its own skin
+      const ca = VC[a], uni = ca === VC[b] && ca === VC[c] && !(Wp[a * 4 + 1] > 0.3 && Wp[a * 4 + 2] > 0.3); if (uni && !ca) continue;   // all skin
+      const ux = UV[a * 2] * S, uy = UV[a * 2 + 1] * S, vx = UV[b * 2] * S, vy = UV[b * 2 + 1] * S, wx = UV[c * 2] * S, wy = UV[c * 2 + 1] * S;
+      const den = (vy - wy) * (ux - wx) + (wx - vx) * (uy - wy); if (Math.abs(den) < 1e-9) continue;
+      const x0 = Math.max(0, Math.floor(Math.min(ux, vx, wx))), x1 = Math.min(S - 1, Math.ceil(Math.max(ux, vx, wx))), y0 = Math.max(0, Math.floor(Math.min(uy, vy, wy))), y1 = Math.min(S - 1, Math.ceil(Math.max(uy, vy, wy)));
+      for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+        const px = tx + 0.5, py = ty + 0.5, l0 = ((vy - wy) * (px - wx) + (wx - vx) * (py - wy)) / den, l1 = ((wy - uy) * (px - wx) + (ux - wx) * (py - wy)) / den, l2 = 1 - l0 - l1;
+        if (l0 < -0.02 || l1 < -0.02 || l2 < -0.02) continue;
+        const o = ty * S + tx; if (cov[o]) continue; cov[o] = 1;
+        if (uni) {   // the whole triangle is one kind of cloth: one colour sample per pixel
+          const x = P[a * 3] * l0 + P[b * 3] * l1 + P[c * 3] * l2, y = P[a * 3 + 1] * l0 + P[b * 3 + 1] * l1 + P[c * 3 + 1] * l2, z = P[a * 3 + 2] * l0 + P[b * 3 + 2] * l1 + P[c * 3 + 2] * l2;
+          rlColor(ca, x, y, z, Wp[a * 4] * l0 + Wp[b * 4] * l1 + Wp[c * 4] * l2, Wp[a * 4 + 1] * l0 + Wp[b * 4 + 1] * l1 + Wp[c * 4 + 1] * l2, Wp[a * 4 + 2] * l0 + Wp[b * 4 + 2] * l1 + Wp[c * 4 + 2] * l2, U[a] * l0 + U[b] * l1 + U[c] * l2, O, G, out);
+          data[o * 4] = rlCl(out[0], 0, 1) * 255; data[o * 4 + 1] = rlCl(out[1], 0, 1) * 255; data[o * 4 + 2] = rlCl(out[2], 0, 1) * 255; data[o * 4 + 3] = 255; continue;
+        }
+        // clothing edge inside this triangle: 4 samples per pixel so it comes out smooth
+        let r = 0, gg = 0, bb = 0, al = 0, c0 = -1, same = true;
+        for (let sI = 0; sI < 4; sI++) {
+          const qx = px + (sI & 1 ? 0.25 : -0.25), qy = py + (sI & 2 ? 0.25 : -0.25), m0 = ((vy - wy) * (qx - wx) + (wx - vx) * (qy - wy)) / den, m1 = ((wy - uy) * (qx - wx) + (ux - wx) * (qy - wy)) / den, m2 = 1 - m0 - m1;
+          SM[sI * 9] = P[a * 3] * m0 + P[b * 3] * m1 + P[c * 3] * m2; SM[sI * 9 + 1] = P[a * 3 + 1] * m0 + P[b * 3 + 1] * m1 + P[c * 3 + 1] * m2; SM[sI * 9 + 2] = P[a * 3 + 2] * m0 + P[b * 3 + 2] * m1 + P[c * 3 + 2] * m2;
+          for (let q = 0; q < 4; q++) SM[sI * 9 + 3 + q] = Wp[a * 4 + q] * m0 + Wp[b * 4 + q] * m1 + Wp[c * 4 + q] * m2;
+          SM[sI * 9 + 7] = U[a] * m0 + U[b] * m1 + U[c] * m2;
+          const cl = rlCls(SM[sI * 9], SM[sI * 9 + 1], SM[sI * 9 + 2], SM[sI * 9 + 3], SM[sI * 9 + 4], SM[sI * 9 + 5], SM[sI * 9 + 6], SM[sI * 9 + 7], O, G); SM[sI * 9 + 8] = cl;
+          if (c0 < 0) c0 = cl; else if (cl !== c0) same = false;
+        }
+        if (same && !c0) continue;
+        const nS = same ? 1 : 4;
+        for (let sI = 0; sI < nS; sI++) { const cl = SM[sI * 9 + 8]; if (!cl) continue;
+          rlColor(cl, SM[sI * 9], SM[sI * 9 + 1], SM[sI * 9 + 2], SM[sI * 9 + 3], SM[sI * 9 + 4], SM[sI * 9 + 5], SM[sI * 9 + 7], O, G, out); r += rlCl(out[0], 0, 1); gg += rlCl(out[1], 0, 1); bb += rlCl(out[2], 0, 1); al++; }
+        if (!al) continue;
+        data[o * 4] = r / al * 255; data[o * 4 + 1] = gg / al * 255; data[o * 4 + 2] = bb / al * 255; data[o * 4 + 3] = (nS === 1 ? 4 : al) / 4 * 255;
+      }
+    }
+    for (let p = 0; p < 3; p++) {   // spill colours a few pixels past the edges so no seams show
+      const add = [];
+      for (let ty = 1; ty < S - 1; ty++) for (let tx = 1; tx < S - 1; tx++) { const o = ty * S + tx; if (cov[o]) continue;
+        for (const n of [o - 1, o + 1, o - S, o + S]) if (cov[n]) { add.push(o, n); break; } }
+      for (let q = 0; q < add.length; q += 2) { const o = add[q], n = add[q + 1]; for (let k = 0; k < 4; k++) data[o * 4 + k] = data[n * 4 + k]; cov[o] = 1; }
+    }
+    const tex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat); tex.flipY = false; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+    if (key) { if (RL_BAKE.size > 40) { const k0 = RL_BAKE.keys().next().value; const t0 = RL_BAKE.get(k0); RL_BAKE.delete(k0); try { t0.dispose(); } catch (e) {} } RL_BAKE.set(key, tex); }
+    return tex;
+  }
+  // small repeating cloth texture for skirts and coat tails
+  const RL_PAT = new Map();
+  function realPatTex(col, pat) {
+    const key = col + '_' + pat; if (RL_PAT.has(key)) return RL_PAT.get(key);
+    const S = 64, data = new Uint8Array(S * S * 4), out = [0, 0, 0];
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const a = rlC3(col); out[0] = a[0]; out[1] = a[1]; out[2] = a[2]; rlPattern(pat, i / S * 0.22, j / S * 0.22, 0, false, out); const o = (j * S + i) * 4; data[o] = rlCl(out[0], 0, 1) * 255; data[o + 1] = rlCl(out[1], 0, 1) * 255; data[o + 2] = rlCl(out[2], 0, 1) * 255; data[o + 3] = 255; }
+    const tex = new THREE.DataTexture(data, S, S, THREE.RGBAFormat); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.encoding = THREE.sRGBEncoding; tex.needsUpdate = true;
+    RL_PAT.set(key, tex); return tex;
+  }
+  // a skirt, dress or coat tail: hangs from the waist, follows the hips and partly the legs, flares out
+  function realHemGeo(BS, P, spec) {
+    const G = realG(BS), names = BS.names, iP = names.indexOf('pelvis'), iL = names.indexOf('thigh_l'), iR = names.indexOf('thigh_r'), sL = Math.sign(BS.bpos.thigh_l.x) || 1;
+    const k = BS.hipY / 0.78 * 1.24, yTop = G.waistY + spec.top, len = spec.len * k, NS = 44, NR = 14, cz = G.pelZ, env = new Float32Array(NS), Wp = BS.wPart, n = P.length / 3;
+    const rings = [];
+    for (let r = 0; r <= NR; r++) {
+      const y = yTop - len * r / NR, e = new Float32Array(NS);
+      for (let i = 0; i < n; i++) { if (Wp[i * 4] > 0.3 || Wp[i * 4 + 3] > 0.3) continue; const py = P[i * 3 + 1]; if (Math.abs(py - y) > 0.025) continue;
+        const px = P[i * 3], pz = P[i * 3 + 2] - cz, a = Math.atan2(px, pz), rr = Math.hypot(px, pz); let s = Math.round((a / (2 * Math.PI) + 1) * NS) % NS; if (rr > e[s]) e[s] = rr; }
+      for (let p = 0; p < 3; p++) for (let s = 0; s < NS; s++) if (!e[s]) e[s] = Math.max(e[(s + 1) % NS], e[(s + NS - 1) % NS]) * 0.98;
+      { const e2 = Float32Array.from(e); for (let s = 0; s < NS; s++) e[s] = Math.max(e2[s], (e2[(s + 1) % NS] + e2[(s + NS - 1) % NS] + e2[s] * 2) / 4); }
+      for (let s = 0; s < NS; s++) { env[s] = Math.max(env[s], e[s]); }
+      rings.push({ y: y, e: Float32Array.from(env) });
+    }
+    const pos = [], uv = [], si = [], sw = [], idx = [], circ = 2 * Math.PI * 0.2;
+    rings.forEach((R, r) => {
+      const dd = r / NR, dist = len * dd;
+      for (let s = 0; s <= NS; s++) {
+        const a = s / NS * 2 * Math.PI, ss = s % NS; let rad = R.e[ss] + 0.016 + (spec.coatGap || 0) + spec.flare * dist * (0.6 + 0.4 * dd);
+        if (spec.pleat) rad *= 1 + 0.025 * Math.abs(Math.sin(a * 14));
+        const x = Math.sin(a) * rad, z = cz + Math.cos(a) * rad;
+        pos.push(x, R.y, z); uv.push(a / (2 * Math.PI) * circ / 0.22 * 4, dist / 0.22);
+        const side = Math.sin(a) * sL, ft = rlCl(dd / 0.45, 0, 1), fs = ft * ft * (3 - 2 * ft) * Math.min(1, 0.6 / (dist / k + 0.25)), wl = fs * rlCl(0.5 + side * 2.2, 0, 1), wr = fs * rlCl(0.5 - side * 2.2, 0, 1);   // the lower part follows each leg (so legs never poke through when walking or sitting)
+        si.push(iP, iL, iR, iP); sw.push(1 - wl - wr, wl, wr, 0);
+      }
+    });
+    const gap = spec.open ? 0.2 : 0;
+    for (let r = 0; r < NR; r++) for (let s = 0; s < NS; s++) {
+      const a0 = s / NS * 2 * Math.PI, a1 = (s + 1) / NS * 2 * Math.PI; if (gap && (Math.min(a0, 2 * Math.PI - a0) < gap || Math.min(a1, 2 * Math.PI - a1) < gap)) continue;
+      const A = r * (NS + 1) + s, B = A + 1, C2 = A + NS + 1, D2 = C2 + 1; idx.push(A, C2, B, B, C2, D2);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+    return g;
+  }
+  // raised cloth parts made from the body surface itself, so they bend with it: hoods, collars, lapels, pockets, pads, armour plates
+  function realShells(BS, O, pos, nor) {
+    const G = realG(BS), P = BS.P, Wp = BS.wPart, U = BS.u, n = P.length / 3, d = O.d, out = [], idx = BS.idx, BG = BS.bodyGeo;
+    const sm = (e0, e1, v) => { const k = rlCl((v - e0) / (e1 - e0), 0, 1); return k * k * (3 - 2 * k); };
+    const make = (fn, h, mat) => {
+      const T = new Float32Array(n); let any = false;
+      for (let i = 0; i < n; i++) { if (Wp[i * 4 + 3] > 0.5 || Wp[i * 4 + 2] > 0.45) continue; const f = fn(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], Wp[i * 4], Wp[i * 4 + 1], U[i]); if (f > 0) { T[i] = f; any = true; } }
+      if (!any) return;
+      const keep = []; for (let k = 0; k < idx.length; k += 3) { const a = idx[k], b = idx[k + 1], c = idx[k + 2]; if (T[a] > 0 || T[b] > 0 || T[c] > 0) keep.push(a, b, c); }
+      const map = new Map(), ord = []; keep.forEach(i => { if (!map.has(i)) { map.set(i, ord.length); ord.push(i); } });
+      const p2 = new Float32Array(ord.length * 3), uv2 = new Float32Array(ord.length * 2), si2 = new Uint16Array(ord.length * 4), sw2 = new Float32Array(ord.length * 4), UVs = BG.attributes.uv.array, SI = BG.attributes.skinIndex.array, SW = BG.attributes.skinWeight.array;
+      ord.forEach((i, j) => { const t = 0.0015 + h * T[i]; for (let q = 0; q < 3; q++) p2[j * 3 + q] = pos[i * 3 + q] + nor[i * 3 + q] * t; uv2[j * 2] = UVs[i * 2]; uv2[j * 2 + 1] = UVs[i * 2 + 1]; for (let q = 0; q < 4; q++) { si2[j * 4 + q] = SI[i * 4 + q]; sw2[j * 4 + q] = SW[i * 4 + q]; } });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p2, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv2, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si2, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw2, 4));
+      g.setIndex(keep.map(i => map.get(i))); g.computeVertexNormals(); g.computeBoundingSphere();
+      out.push({ geo: g, mat: mat });
+    };
+    const torso = (wa, wl) => wa < 0.4 && wl < 0.4;
+    if (d.hood) make((x, y, z, wa, wl) => { if (!torso(wa, wl)) return 0; const zr = z - G.neckZ;
+        if (zr < 0.02) { const e = (x / 0.15) * (x / 0.15) + ((y - (G.neckY - 0.045)) / 0.105) * ((y - (G.neckY - 0.045)) / 0.105); return Math.pow(rlCl(1 - e, 0, 1), 0.8); }
+        const rr = Math.hypot(x / 0.085, zr / 0.075); return y > G.neckY - 0.075 && y < G.neckY + 0.01 ? 0.45 * rlCl(1 - Math.abs(rr - 1.25) / 0.35, 0, 1) * sm(G.neckY - 0.075, G.neckY - 0.05, y) : 0; }, 0.034, O.tc);
+    if (O.coll === 'shirt' || O.coll === 'polo') make((x, y, z, wa, wl) => { if (!torso(wa, wl)) return 0; const ax = Math.abs(x), zr = z - G.neckZ;
+        if (y > G.neckY - 0.035 && y < G.neckY + 0.032 && !(zr > 0.03 && ax < 0.016)) return sm(G.neckY - 0.035, G.neckY - 0.025, y) * (1 - sm(G.neckY + 0.022, G.neckY + 0.032, y));
+        if (zr > 0.03 && ax > 0.016 && ax < 0.06 && y > G.neckY - 0.075 + (ax - 0.016) * 0.7 && y < G.neckY - 0.03) return 0.85; return 0; }, 0.008, O.tc);
+    if (O.turtle) make((x, y, z, wa, wl) => torso(wa, wl) && y > G.neckY - 0.02 && y < G.neckY + 0.075 ? 0.6 + 0.4 * (1 - sm(G.neckY - 0.02, G.neckY + 0.01, y)) : 0, 0.014, O.tc);
+    if (O.coll === 'rib' || O.coll === 'mandarin') make((x, y, z, wa, wl) => torso(wa, wl) && y > G.neckY - 0.025 && y < G.neckY + 0.022 && !(O.open && z > G.neckZ + 0.03 && Math.abs(x) < 0.012) ? sm(G.neckY - 0.025, G.neckY - 0.015, y) : 0, 0.007, O.tc);
+    if (O.lapel) make((x, y, z, wa, wl) => { if (!torso(wa, wl) || z < G.neckZ + 0.02 || y < G.chestY - 0.2 || y > G.neckY - 0.01) return 0; const w = rlOpenW(y, O, G), ax = Math.abs(x); return ax > w && ax < w + 0.04 ? sm(w, w + 0.006, ax) * (1 - sm(w + 0.032, w + 0.04, ax)) : 0; }, 0.005, 'body');
+    if (d.pouch) make((x, y, z, wa, wl) => { if (!torso(wa, wl) || z < G.neckZ + 0.02) return 0; const y0 = G.waistY + 0.04, y1 = G.waistY + 0.17, wp = 0.105 - (y - y0) * 0.35, ax = Math.abs(x); return y > y0 && y < y1 && ax < wp ? sm(0, 0.01, wp - ax) * sm(y0, y0 + 0.01, y) * (1 - sm(y1 - 0.01, y1, y)) : 0; }, 0.006, 'body');
+    if (d.cargo) make((x, y, z, wa, wl, u) => { if (wl < 0.5) return 0; const lat = Math.abs(x) - G.legX, fz = Math.abs(z - G.legZ); return lat > 0.045 && fz < 0.05 && u > 0.42 && u < 0.72 ? sm(0, 0.01, 0.05 - fz) * sm(0.42, 0.45, u) * (1 - sm(0.69, 0.72, u)) : 0; }, 0.012, 'body');
+    if (d.knee) make((x, y, z, wa, wl, u) => wl > 0.5 && z > G.legZ + 0.02 && u > 0.92 && u < 1.12 && Math.abs(Math.abs(x) - G.legX) < 0.055 ? sm(0.92, 0.95, u) * (1 - sm(1.09, 1.12, u)) : 0, 0.012, 'body');
+    if (d.plate >= 0 || d.vest >= 0) make((x, y, z, wa, wl) => { if (!torso(wa, wl)) return 0; const ax = Math.abs(x); if (d.plate >= 0) return ax < 0.12 && y > G.waistY + 0.04 && y < G.chestY + 0.09 ? sm(0, 0.012, 0.12 - ax) * sm(G.waistY + 0.04, G.waistY + 0.055, y) * (1 - sm(G.chestY + 0.075, G.chestY + 0.09, y)) : 0;
+        return y > G.waistY && y < G.chestY + 0.08 && !(O.open && z > 0.02 && ax < rlOpenW(y, O, G)) ? 0.35 : 0; }, d.plate >= 0 ? 0.018 : 0.006, 'body');
+    if (d.pauldron >= 0 || d.epaulet >= 0) make((x, y, z, wa, wl, u) => { const ax = Math.abs(x); if (wa > 0.5) return u < 0.35 && y > G.armY - 0.01 ? (1 - sm(0.25, 0.35, u)) : 0; return ax > 0.11 && y > G.chestY + 0.03 && Math.abs(z - G.neckZ) < 0.07 ? sm(0.11, 0.14, ax) : 0; }, d.pauldron >= 0 ? 0.028 : 0.01, d.pauldron >= 0 ? d.pauldron : d.epaulet);
+    if (d.beltTop) make((x, y, z, wa, wl) => torso(wa, wl) && y > G.waistY + 0.065 && y < G.waistY + 0.1 ? 1 : 0, 0.006, 'body');
+    if (d.puff) make((x, y, z, wa, wl, u) => { if (wl > 0.4 || (wa > 0.5 && u > 1.9)) return 0; const q = wa > 0.5 ? rlFr(Math.abs(x) / 0.07) : rlFr((y - G.waistY) / 0.065); if (wa < 0.5 && (y < G.waistY || y > G.neckY - 0.03)) return 0; return Math.sin(q * Math.PI); }, 0.016, 'body');
+    return out;
+  }
+
   // this person's body: build, clothes (thickened and smoothed so muscles don't show through) and colours
   function realBodyGeo(BS, L, O) {
     const W = BS.W, n = BS.P.length / 3, P = BS.P.slice(), BG = BS.bodyGeo;   // (hero costumes are skin-tight)
     const bo = RL_BUILD[buildOf(L)]; if (bo) realSqueeze(P, BG.attributes.skinIndex.array, BG.attributes.skinWeight.array, BS.names, BS.bpos, bo);
-    const C = realClass(BS, O, P), THK = [0, 0.008, 0.006, 0.009, 0.011, 0.012, 0.015];
+    O.shw = (bo && bo.shw) || 0;
+    if (O.shw) { const SI = BG.attributes.skinIndex.array, SW = BG.attributes.skinWeight.array, nm = BS.names, dirL = Math.sign(BS.bpos.upperarm_l.x) || 1;
+      const arm = s => new RegExp('^(upperarm|lowerarm|hand|index|middle|ring|pinky|thumb)_.*' + s + '$');
+      const AL = arm('l'), AR = arm('r');
+      for (let i = 0; i < n; i++) { let d = 0; for (let q = 0; q < 4; q++) { const b = nm[SI[i * 4 + q]], ww = SW[i * 4 + q]; if (!ww || !b) continue;
+          if (AL.test(b)) d += ww; else if (AR.test(b)) d -= ww; else if (b === 'clavicle_l') d += ww * 0.55; else if (b === 'clavicle_r') d -= ww * 0.55; else if (b === 'spine_03') d += ww * 0.3 * Math.sign(P[i * 3] * dirL); }
+        P[i * 3] += d * dirL * O.shw; } }
+    const C = realClass(BS, O, BS.P), THK = [0, 0.008, 0.008, 0.009, 0.009, 0.012, 0.015, 0.004, 0], Dd = O.d || {}, UU = BS.u;   // clothing edges are worked out on the unchanged body, so they stay smooth on every build
     const nU = W.nU, Pu = new Float64Array(nU * 3), cnt = new Float32Array(nU), tu = new Float32Array(nU), wu = new Float32Array(nU), off = W.off, nb = W.nb;
     for (let i = 0; i < n; i++) { const u = W.inv[i]; Pu[u * 3] += P[i * 3]; Pu[u * 3 + 1] += P[i * 3 + 1]; Pu[u * 3 + 2] += P[i * 3 + 2]; cnt[u]++;
-      let t = O.suit ? Math.min(THK[C[i]], 0.005) : THK[C[i]]; const g = BS.gid[i]; if (C[i] === 3 && g === 4 && !O.suit) t += [-0.003, 0.004, 0.008][O.loose]; if (C[i] === 1 && O.dress && g === 4) t += 0.01;
-      tu[u] = Math.max(tu[u], t); if (C[i]) wu[u] = 1; }
+      let t = O.suit ? Math.min(THK[C[i]], 0.005) : THK[C[i]]; const g = BS.gid[i]; if (C[i] === 3 && g === 4 && !O.suit) t += [-0.003, 0.004, 0.008][O.loose]; if (!O.suit) { if (C[i] === 1 && Dd.over) t += 0.012; if (C[i] === 1 && Dd.puff) t += 0.014; if (C[i] === 3 && g === 4 && Dd.fit === 'baggy') t += 0.008; if (C[i] === 3 && g === 4 && Dd.fit === 'bell' && UU[i] > 1.3) t += (UU[i] - 1.3) * 0.04;
+        if (C[i] === 5 && g === 4) t = 0.011; if (C[i] === 5 && O.shoeR && O.shoeR.k === 0 && g === 8) t = 0.013; }
+      tu[u] = Math.max(tu[u], t); if (C[i] && C[i] !== 8) wu[u] = 1; }
     for (let u = 0; u < nU; u++) { Pu[u * 3] /= cnt[u]; Pu[u * 3 + 1] /= cnt[u]; Pu[u * 3 + 2] /= cnt[u]; }
     const t0 = tu.slice(), w0 = wu.slice();
     for (let p = 0; p < 3; p++) { const t2 = new Float32Array(nU), w2 = new Float32Array(nU);
       for (let u = 0; u < nU; u++) { let st = 0, sw = 0; const d = off[u + 1] - off[u]; for (let j = off[u]; j < off[u + 1]; j++) { st += tu[nb[j]]; sw += wu[nb[j]]; } t2[u] = d ? 0.5 * tu[u] + 0.5 * st / d : tu[u]; w2[u] = d ? 0.5 * wu[u] + 0.5 * sw / d : wu[u]; }
       tu.set(t2); wu.set(w2); }
     for (let u = 0; u < nU; u++) { tu[u] = Math.max(t0[u], tu[u] * 0.9); wu[u] = Math.max(w0[u], wu[u]); }
-    const Q = new Float64Array(nU * 3);
-    for (let it = 0; it < 28; it++) {
+    const Q = new Float64Array(nU * 3), N0 = realNormU(Pu, W);
+    for (let it = 0; it < 28; it++) {   // smooth the muscles away under clothes, moving only in and out (not sideways), so clothing edges stay where they belong
       for (let u = 0; u < nU; u++) { const wv = wu[u]; if (!wv) { Q[u * 3] = Pu[u * 3]; Q[u * 3 + 1] = Pu[u * 3 + 1]; Q[u * 3 + 2] = Pu[u * 3 + 2]; continue; }
         let sx = 0, sy = 0, sz = 0; const d = off[u + 1] - off[u]; for (let j = off[u]; j < off[u + 1]; j++) { const k = nb[j] * 3; sx += Pu[k]; sy += Pu[k + 1]; sz += Pu[k + 2]; }
         if (!d) { Q[u * 3] = Pu[u * 3]; Q[u * 3 + 1] = Pu[u * 3 + 1]; Q[u * 3 + 2] = Pu[u * 3 + 2]; continue; }
-        const f = 0.5 * wv; Q[u * 3] = Pu[u * 3] + f * (sx / d - Pu[u * 3]); Q[u * 3 + 1] = Pu[u * 3 + 1] + f * (sy / d - Pu[u * 3 + 1]); Q[u * 3 + 2] = Pu[u * 3 + 2] + f * (sz / d - Pu[u * 3 + 2]); }
+        const dx = sx / d - Pu[u * 3], dy = sy / d - Pu[u * 3 + 1], dz = sz / d - Pu[u * 3 + 2], nx = N0[u * 3], ny = N0[u * 3 + 1], nz = N0[u * 3 + 2], dn = dx * nx + dy * ny + dz * nz;
+        const f = 0.5 * wv, tg = 0.06; Q[u * 3] = Pu[u * 3] + f * (dn * nx + tg * (dx - dn * nx)); Q[u * 3 + 1] = Pu[u * 3 + 1] + f * (dn * ny + tg * (dy - dn * ny)); Q[u * 3 + 2] = Pu[u * 3 + 2] + f * (dn * nz + tg * (dz - dn * nz)); }
       Pu.set(Q);
     }
     const Nu = realNormU(Pu, W);
@@ -7802,33 +8181,21 @@ function main(){
     g2.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g2.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     ['uv', 'skinIndex', 'skinWeight'].forEach(k => { if (BG.attributes[k]) g2.setAttribute(k, BG.attributes[k]); });
     if (BG.index) g2.setIndex(BG.index);
-    g2.setAttribute('aBp', new THREE.BufferAttribute(P, 3)); g2.setAttribute('aG', new THREE.BufferAttribute(gA, 1)); g2.setAttribute('aW', new THREE.BufferAttribute(BS.wPart, 4)); g2.setAttribute('aU', new THREE.BufferAttribute(BS.u, 1));
+    g2.setAttribute('aBp', new THREE.BufferAttribute(BS.P, 3)); g2.setAttribute('aG', new THREE.BufferAttribute(gA, 1)); g2.setAttribute('aW', new THREE.BufferAttribute(BS.wPart, 4)); g2.setAttribute('aU', new THREE.BufferAttribute(BS.u, 1));
     g2.computeBoundingSphere();
     return g2;
   }
-  function realSkinMat(tex, tint, BS, O) {
-    const m = new THREE.MeshStandardMaterial({ map: tex || null, color: tint, roughness: 0.78, metalness: 0 });
-    const v3 = c => new THREE.Vector3(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255), bp = BS.bpos, f = b => b ? 1 : 0;
-    const U = { uL1: { value: new THREE.Vector4(bp.neck_01.y, bp.neck_01.z, bp.spine_03.y, bp.pelvis.y + 0.075) }, uL2: { value: new THREE.Vector4(BS.footMin, BS.toeZ, O.sleeve, 0) },
-      uO1: { value: new THREE.Vector4(f(O.vneck), f(O.turtle), f(O.crop), f(O.dress)) }, uO2: { value: new THREE.Vector4(f(O.bare), O.skirt || 0, O.shorts || 0, f(O.belt)) },
-      uO3: { value: new THREE.Vector4(f(O.open), f(O.rolled), f(O.shoe === 'sandal'), O.tpat) }, uO4: { value: new THREE.Vector4(O.bpat, f(O.shoe === 'boot'), 0, 0) },
-      uCt: { value: v3(O.tc) }, uCa: { value: v3(O.ac != null ? O.ac : O.tc) }, uCg: { value: v3(O.gc >= 0 ? O.gc : 0) }, uGl: { value: O.gc >= 0 ? 1 : 0 }, uCu: { value: v3(O.uc) }, uCb: { value: v3(O.pc) }, uCl: { value: v3(O.beltc != null ? O.beltc : 0x3a2618) }, uCs: { value: v3(O.sc[0]) }, uCo: { value: v3(O.sc[1]) } };
-    const FL = (typeof renderer !== 'undefined' && renderer.capabilities && renderer.capabilities.isWebGL2) ? 'flat ' : '';
-    m.userData.voU = U;
+  let RL_WHITE = null;
+  function realSkinMat(tex, tint, BS, O, cloth) {
+    if (!tex) { if (!RL_WHITE) { RL_WHITE = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); RL_WHITE.needsUpdate = true; } tex = RL_WHITE; }
+    const m = new THREE.MeshStandardMaterial({ map: tex, color: tint, roughness: 0.78, metalness: 0 });
+    const U = { uCloth: { value: cloth } };
+    m.userData.voU = U; m.userData.voCloth = cloth;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
-      sh.vertexShader = 'attribute vec3 aBp;\nattribute float aG;\nattribute vec4 aW;\nattribute float aU;\nvarying vec3 vBp;\nvarying vec4 vW;\n' + FL + 'varying float vG;\nvarying float vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vBp = aBp; vG = aG; vW = aW; vU = aU;');
-      sh.fragmentShader = 'uniform vec4 uL1, uL2, uO1, uO2, uO3, uO4;\nuniform vec3 uCt, uCa, uCg, uCu, uCb, uCl, uCs, uCo;\nuniform float uGl;\nvarying vec3 vBp;\nvarying vec4 vW;\n' + FL + 'varying float vG;\nvarying float vU;\n' + "\nfloat voCls(vec3 p, vec4 wgt, float u) {\n  float g = wgt.w > 0.5 ? 1.0 : wgt.x > 0.5 ? (wgt.z > 0.5 ? 5.0 : 6.0) : wgt.y > 0.5 ? (wgt.z > 0.5 ? 8.0 : 4.0) : 0.0;\n  float x = p.x, y = p.y, z = p.z, ax = abs(x), c = 0.0;\n  float neckY = uL1.x, neckZ = uL1.y, chestY = uL1.z, waistY = uL1.w, sl = uL2.z;\n  if (g < 0.5 || (g > 1.5 && g < 2.5)) {\n    float zr = z - neckZ; float rn = length(vec2(x / 0.072, zr / 0.068)); float fr = clamp(zr / 0.07, 0.0, 1.0);\n    float dep = (sl < 0.5 ? 0.085 : (uO1.x > 0.5 ? 0.075 : 0.045)) * max(0.0, 1.0 - (ax / 0.085) * (ax / 0.085)) * fr;\n    float collar = neckY - 0.01 - dep;\n    bool bare = uO1.y > 0.5 ? (y > neckY + 0.06) : ((rn < 1.0 || (zr > 0.0 && ax < 0.085)) && y > collar);\n    if (sl < 0.5 && ax > 0.105 && y > chestY - 0.045) bare = true;\n    if (uO2.x > 0.5 || (uO1.z > 0.5 && y < waistY + 0.09)) bare = true;\n    c = bare ? 0.0 : 1.0;\n    if (c > 0.5 && uO3.x > 0.5 && z > 0.02 && ax < 0.05 + 0.03 * clamp((y - chestY) / 0.15, 0.0, 1.0)) c = 2.0;\n    if (y < waistY) c = uO1.w > 0.5 ? 1.0 : ((uO2.w > 0.5 && y > waistY - 0.035) ? 4.0 : 3.0);\n  } else if (g > 5.5 && g < 6.5) { c = (uO2.x < 0.5 && ((sl > 1.5 && u < (uO3.y > 0.5 ? 1.5 : 1.93)) || (sl > 0.5 && sl < 1.5 && u < 0.5))) ? 1.0 : 0.0; }\n  else if (g > 3.5 && g < 4.5) {\n    if (y >= waistY - 0.035) c = y < waistY ? (uO1.w > 0.5 ? 1.0 : (uO2.w > 0.5 ? 4.0 : 3.0)) : 1.0;\n    else if (u >= (uO4.y > 0.5 ? 1.8 : 1.93)) c = 5.0;\n    else { float cov = uO1.w > 0.5 ? 0.75 : (uO2.y > 0.0 ? uO2.y : (uO2.z > 0.0 ? uO2.z : 1.93)); c = u < cov ? (uO1.w > 0.5 ? 1.0 : 3.0) : 0.0; }\n  }\n  else if (g > 7.5) c = 5.0;\n  if (c > 4.5) { if (uO3.z > 0.5) { float bk = uL2.y - z; c = y < uL2.x + 0.018 ? 6.0 : ((y < uL2.x + 0.04 && bk > 0.045 && bk < 0.07) ? 5.0 : 0.0); } else if (y < uL2.x + 0.016) c = 6.0; }\n  return c;\n}\n" +
-        sh.fragmentShader.replace('#include <color_fragment>', [
-        '#include <color_fragment>',
-        '  { float cl = voCls(vBp, vW, vU); if (uGl > 0.5 && vW.x > 0.5 && vW.z > 0.5) cl = 7.0;',
-        '    if (cl > 0.5) { vec3 cc = cl > 6.5 ? uCg : cl < 1.5 ? (vW.x > 0.5 ? uCa : uCt) : cl < 2.5 ? uCu : cl < 3.5 ? uCb : cl < 4.5 ? uCl : cl < 5.5 ? uCs : uCo; float pt = cl < 1.5 ? uO3.w : cl > 2.5 && cl < 3.5 ? uO4.x : 0.0;',
-        '      if (pt > 0.5 && pt < 1.5) { vec2 gq = fract((vBp.xy + 3.0) / 0.055); float bx = step(gq.x, 0.36), by = step(gq.y, 0.36); float k = mix(1.0, mix(0.74, 0.5, bx * by), max(bx, by)); if (abs(gq.x - 0.7) < 0.035 || abs(gq.y - 0.7) < 0.035) k = 1.45; cc *= k; }',
-        '      else if (pt > 1.5 && pt < 2.5) { cc *= 0.95 + 0.07 * sin(vBp.x * 900.0 + vBp.y * 700.0); }',
-        '      else if (pt > 2.5) { cc *= 0.82 + 0.3 * step(0.5, fract(vBp.y / 0.03)); }',
-        '      diffuseColor.rgb = cc; } }'].join('\n'));
+      sh.fragmentShader = 'uniform sampler2D uCloth;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  { vec4 ct = texture2D(uCloth, vUv); diffuseColor.rgb = mix(diffuseColor.rgb, ct.rgb, ct.a); }');   // clothes come from the baked clothing picture
     };
-    m.customProgramCacheKey = () => 'vo-real-skin-4' + FL;
+    m.customProgramCacheKey = () => 'vo-real-skin-6';
     return m;
   }
   function realHairOf(L, ctx, g) {
@@ -7858,13 +8225,35 @@ function main(){
     if (kind === 'hand') out.multiply(V.hands[i].quaternion);
     return out;
   }
+  function realClothParts(BS, O, body, bones, geo, mk, list) {
+    const gp = geo.attributes.position.array, gn = geo.attributes.normal.array, par = body.parent, d = O.d || {}, G = realG(BS);
+    const addSk = (g2, mat) => { const m2 = new THREE.SkinnedMesh(g2, mat); m2.bind(body.skeleton, body.bindMatrix); m2.frustumCulled = false; m2.userData.cloth = true; par.add(m2); list.push(g2); return m2; };
+    const colMat = c => mk(new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide }));
+    realShells(BS, O, gp, gn).forEach(s => addSk(s.geo, s.mat === 'body' ? body.material : colMat(s.mat)));
+    [O.hem, O.coat].forEach((h, k) => { if (!h) return; if (k === 1 && O.hem) h.coatGap = 0.016;
+      const hm = mk(new THREE.MeshStandardMaterial({ map: h.pat ? realPatTex(h.col, h.pat) : null, color: h.pat ? 0xffffff : h.col, roughness: 0.85, side: THREE.DoubleSide }));
+      addSk(realHemGeo(BS, gp, h), hm); });
+    // rigid little things, fixed to a bone in its resting place
+    const onBone = (bn, mesh, p, q) => { const b = bones[bn]; if (!b || !BS.Wm[bn]) return; const m = new THREE.Matrix4().copy(BS.Wm[bn]).invert().multiply(new THREE.Matrix4().compose(p, q || new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
+      m.decompose(mesh.position, mesh.quaternion, mesh.scale); mesh.castShadow = true; b.add(mesh); list.push(mesh.geometry); };
+    const frontZ = (x0, y0) => { let z = -9; for (let i = 0; i < gp.length / 3; i++) { if (Math.abs(gp[i * 3] - x0) < 0.012 && Math.abs(gp[i * 3 + 1] - y0) < 0.012 && BS.wPart[i * 4] < 0.3 && BS.wPart[i * 4 + 3] < 0.3) z = Math.max(z, gp[i * 3 + 2]); } return z; };
+    if (d.strings) { const sm = mk(new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.8 }));
+      [-0.03, 0.03].forEach(x => { const y = G.neckY - 0.1, z = frontZ(x, y + 0.02); if (z < -1) return; onBone('spine_03', new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.11, 6), sm), new THREE.Vector3(x, y, z + 0.024));
+        onBone('spine_03', new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.014, 6), mk(new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.4, metalness: 0.5 }))), new THREE.Vector3(x, y - 0.06, z + 0.024)); }); }
+    if (O.shoeR && O.shoeR.heel) {   // heels: a real heel under each shoe (the foot tips forward onto it)
+      const hm = mk(new THREE.MeshStandardMaterial({ color: O.sc[1], roughness: 0.5 })), H = O.shoeR.heel, thin = O.shoeK === 'heels';
+      ['l', 'r'].forEach(sd => { let hx = 0, hz = 9, n = 0; const P = BS.P; for (let i = 0; i < P.length / 3; i++) { const fw = BS.wPart[i * 4 + 2], lw = BS.wPart[i * 4 + 1]; if (fw > 0.5 && lw > 0.5 && Math.sign(P[i * 3]) === Math.sign(BS.bpos['foot_' + sd].x)) { hz = Math.min(hz, P[i * 3 + 2]); hx += P[i * 3]; n++; } }
+        if (!n) return; hx /= n;
+        onBone('foot_' + sd, new THREE.Mesh(thin ? new THREE.CylinderGeometry(0.007, 0.004, H + 0.02, 8) : new THREE.BoxGeometry(0.045, H + 0.02, 0.045), hm), new THREE.Vector3(hx, G.footMin - H / 2 + 0.008, hz + (thin ? 0.016 : 0.026))); });
+    }
+  }
   function realAttach(V, L, ctx) {
     const g = genderOf(L) === 'f' ? 'f' : 'm', BS = REAL.base[g]; if (!BS) return;
     const sc = THREE.SkeletonUtils.clone(BS.sc);
     let body = null, eyesM = null, browM = null; const bones = {};
     sc.traverse(o => { if (o.isBone) bones[o.name] = o; if (!o.isSkinnedMesh) return; const nm = (o.material && o.material.name) || ''; if (/Eye/.test(nm)) eyesM = o; else if (/Hair/.test(nm)) browM = o; else body = o; });
     if (!body || !bones.Head) return;
-    const O = realOutfit(L, g), geo = realBodyGeo(BS, L, O); body.geometry = geo;
+    const O = realOutfit(L, g); O.armX = g === 'f' ? 0.028 : 0; { const S0 = SUIT[L.suit]; O.skin = S0 && S0.skin ? S0.skin : L.skin; } const geo = realBodyGeo(BS, L, O); body.geometry = geo; realShoulders(sc, BS, L);
     const rgb = c => [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255];
     const S0 = SUIT[L.suit], sref = REAL.ref['skin' + g.toUpperCase()] || [0.66, 0.46, 0.32], sk = rgb(S0 && S0.skin ? S0.skin : L.skin != null ? L.skin : 0xf5cdaa);
     const skinT = new THREE.Color(Math.min(3.2, sk[0] / sref[0]), Math.min(3.2, sk[1] / sref[1]), Math.min(3.2, sk[2] / sref[2]));
@@ -7874,7 +8263,11 @@ function main(){
     if (S1 && S1.hairOverride === 'white') hairT.setRGB(0.93 / href, 0.94 / href, 0.96 / href);
     const mats = [];
     const mk = m => { mats.push(m); return m; };
-    body.material = mk(realSkinMat(REAL.tex['skin' + g.toUpperCase()], skinT, BS, O)); body.material.userData.tk = 'skin' + g.toUpperCase();
+    { const sl = rgb(O.skin != null ? O.skin : 0xf5cdaa).map(v => Math.pow(v, 2.2)); O.skin = (Math.round(sl[0] * 255) << 16) | (Math.round(sl[1] * 255) << 8) | Math.round(sl[2] * 255); }   // plain skin patches match the (linear) skin picture
+    const cloth = realBakeCloth(BS, O, g + JSON.stringify(O));
+    body.material = mk(realSkinMat(REAL.tex['skin' + g.toUpperCase()], skinT, BS, O, cloth)); body.material.userData.tk = 'skin' + g.toUpperCase();
+    const clothGeo = [];
+    try { realClothParts(BS, O, body, bones, geo, mk, clothGeo); } catch (e) { console.warn('clothes', e); }
     if (eyesM) { eyesM.material = mk(new THREE.MeshStandardMaterial({ map: REAL.tex.eye || null, roughness: 0.25 })); eyesM.material.userData.tk = 'eye'; }
     if (browM) { browM.material = mk(new THREE.MeshStandardMaterial({ map: REAL.tex.hair1 || null, color: hairT.clone().multiplyScalar(0.8), roughness: 0.8 })); browM.material.userData.tk = 'hair1'; }
     const HS = realHairOf(L, ctx, g), extra = [];
@@ -7922,7 +8315,8 @@ function main(){
       handRest: [0, 1].map(i => { const s = i ? R1 : R0, hp = new THREE.Vector3().setFromMatrixPosition(BS.Wm['hand' + s]), mp = BS.Wm['middle_01' + s] ? new THREE.Vector3().setFromMatrixPosition(BS.Wm['middle_01' + s]) : hp.clone().add(new THREE.Vector3(0, -0.1, 0));
         const f = mp.sub(hp).normalize(), nIn = new THREE.Vector3(-Math.sign(hp.x) || 1, 0, 0); nIn.addScaledVector(f, -nIn.dot(f)).normalize(); return { q: BS.Wq['hand' + s].clone(), f: f, n: nIn }; }), strumX: Math.sign(BS.bpos['hand' + R1].x) || 1, rightX: Math.sign(BS.bpos['hand' + R0].x) < 0 ? Math.sign(BS.bpos['hand' + R0].x) : Math.sign(BS.bpos['hand' + R1].x), rightI: BS.bpos['hand' + R0].x < 0 ? 0 : 1, BS: BS, hide: hide, mats: mats, geo: geo, headOff: headOff, handOff: handOff, sitDy: HIP - BS.hipY * REAL.SC, dirty: false,
       inH: [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()], inP: [0, 1].map(() => [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()]),
-      dispose: () => { try { geo.dispose(); } catch (e) {} } };
+      heelH: O.shoeR && O.shoeR.heel ? O.shoeR.heel * REAL.SC : 0, relaxOut: 0.06 + (O.shw || 0) * 1.6 + (O.hem || (O.coat && O.coat.len > 0.3) ? 0.07 : 0), heelA: O.shoeR && O.shoeR.heel ? Math.min(0.55, O.shoeR.heel * 7.5) : 0, hq1: new THREE.Quaternion(), hq2: new THREE.Quaternion(), hq3: new THREE.Quaternion(), hv: new THREE.Vector3(),
+      dispose: () => { try { geo.dispose(); clothGeo.forEach(g2 => g2.dispose()); } catch (e) {} } };
     V.mats = (V.mats || []).concat(mats);
     // calibrate: where the realistic ankle sits relative to the classic ankle in the standing pose
     { V.root.updateMatrixWorld(true); R_cal(V); }
@@ -8013,12 +8407,14 @@ function main(){
           rlPos(V.knees[i], P.b2); rlPos(V.legs[i], P.b1); rlPos(bA, P.b4);
           P.b2.sub(P.b1).add(P.b4);   // classic knee, moved onto the realistic hip
           if (R.ankleH && Math.abs(V.body.rotation.x) < 0.6 && Math.abs(V.body.rotation.z) < 0.6) { const fl = V.root.position.y + R.ankleH * (V.hk || 1) * 0.98; if (P.b3.y < fl) P.b3.y = fl; }   // never through the floor
+          if (R.heelH) P.b3.y += R.heelH * (V.hk || 1);
           realIKn(R, bA, bB, bC, P.b3, P.b2);
           const toe = R.bones['ball' + s];
-          if (toe && R.ankleH && Math.abs(V.body.rotation.x) < 0.6 && Math.abs(V.body.rotation.z) < 0.6) {   // toes never go through the floor either
+          if (toe && R.ankleH && !R.heelH && Math.abs(V.body.rotation.x) < 0.6 && Math.abs(V.body.rotation.z) < 0.6) {   // toes never go through the floor either
             const tf = V.root.position.y + R.toeH * (V.hk || 1) * 0.9, ty = rlPos(toe, P.b5).y;
             if (ty < tf) { P.b3.y += tf - ty; bC.quaternion.copy(R.footQ0[i]); bC.updateMatrixWorld(true); realIKn(R, bA, bB, bC, P.b3, P.b2); }
           }
+          if (R.heelH) { const qw = rlQuat(bC, R.hq1); rlQuat(V.body, R.hq2); R.hv.set(1, 0, 0).applyQuaternion(R.hq2); R.hq3.setFromAxisAngle(R.hv, R.heelA); qw.premultiply(R.hq3); rlQuat(bC.parent, R.hq2); bC.quaternion.copy(R.hq2.invert().multiply(qw)); bC.updateMatrixWorld(true); }
         } }
     }
   }
@@ -8111,6 +8507,36 @@ function main(){
   }
 
   // each frame: copy the classic pose onto the realistic body, then put headwear and props on the new head and hands
+  // standing still with the arms down: a natural, relaxed look instead of stiff straight arms
+  const RL_RM = [new THREE.Matrix4(), new THREE.Matrix4()];
+  function realRelax(V, R, w) {
+    if (w && (w._reachHands || w.carriedBy || w.carrying)) return;
+    let k = 1; for (let i = 0; i < 2; i++) { const a = V.arms[i].rotation, e = V.elbows[i].rotation; k = Math.min(k, rlCl(1 - (Math.max(Math.abs(a.x) - 0.12, Math.abs(a.z) - 0.16, Math.abs(e.x) - 0.12, 0)) / 0.35, 0, 1)); }
+    if (V.body.rotation.x * V.body.rotation.x + V.body.rotation.z * V.body.rotation.z > 0.04) k = 0;
+    if (k <= 0) return;
+    const T = RL_TMP, bw = R.BS && R.BS.bpos ? 1 : 1, out = R.relaxOut != null ? R.relaxOut : 0.06;
+    rlQuat(V.body, T.q3); const X = T.a3.set(1, 0, 0).applyQuaternion(T.q3), Z = T.a4.set(0, 0, 1).applyQuaternion(T.q3);
+    for (let i = 0; i < 2; i++) {
+      const s = R.side[i], bA = R.bones['upperarm' + s], bB = R.bones['lowerarm' + s], bC = R.bones['hand' + s]; if (!bA || !bB || !bC) continue;
+      const sx = Math.sign(rlPos(bA, T.a5).clone().sub(rlPos(V.body, T.b6)).dot(X)) || (i ? 1 : -1);
+      const turn = (b, axis, ang) => { const qw = rlQuat(b, T.q4); T.q5.setFromAxisAngle(axis, ang); qw.premultiply(T.q5); rlQuat(b.parent, T.q6); b.quaternion.copy(T.q6.invert().multiply(qw)); b.updateMatrixWorld(true); };
+      if (V.hands[i].children.some(c => c.visible && !c.isBone)) continue;   // holding something: leave that arm alone
+      turn(bA, Z, sx * out * k);            // arms hang a little away from the hips
+      const fwd = (b0, b1) => { const d = T.b1.copy(rlPos(b1, T.b2)).sub(rlPos(b0, T.b4)); return Math.atan2(d.dot(Z), -d.dot(T.b5.set(0, 1, 0))); };
+      turn(bA, X, -(0.07 - fwd(bA, bB)) * k);   // upper arm hangs a touch forward
+      turn(bB, X, -(0.3 - fwd(bB, bC)) * k);    // soft bend at the elbow
+      const rq = R.handRest && R.handRest[i];
+      if (rq) {   // the hand carries on from the forearm, palm toward the leg
+        const scq = rlQuat(R.sc, T.q4).clone(), f0 = T.p1.copy(rq.f).applyQuaternion(scq), n0 = T.p2.copy(rq.n).applyQuaternion(scq);
+        const fT = T.p3.copy(rlPos(bC, T.b1)).sub(rlPos(bB, T.b2)).normalize(); fT.addScaledVector(Z, 0.12).normalize();
+        const nT = T.b3.copy(X).multiplyScalar(-sx).addScaledVector(Z, -0.3); nT.addScaledVector(fT, -nT.dot(fT));
+        if (nT.lengthSq() > 1e-6) { nT.normalize();
+          const m1 = RL_RM[0].makeBasis(f0, n0, T.b4.crossVectors(f0, n0)), m2 = RL_RM[1].makeBasis(fT, nT, T.b5.crossVectors(fT, nT));
+          m2.multiply(m1.transpose()); const want = T.q5.setFromRotationMatrix(m2).multiply(scq.multiply(rq.q));
+          const cur = rlQuat(bC, T.q6).clone().slerp(want, k); rlQuat(bC.parent, T.q7); bC.quaternion.copy(T.q7.invert().multiply(cur)); bC.updateMatrixWorld(true); }
+      }
+    }
+  }
   function realPost(V, sitting, w) {
     const R = V && V.real; if (!R) return;
     if (w && w !== me && typeof otherZone === 'function' && otherZone(w)) return;   // not in the room you're looking at: nothing to draw
@@ -8130,6 +8556,7 @@ function main(){
     if (w) { const et = w.emote && w.mode !== 'walk' ? w.emote.type : null; w._reachHands = et === 'keys' || et === 'drums' || et === 'dj' || (w.mode === 'sit' && w.at && w.at === w.desk && !et && !w.held && stInfo(w).key !== 'meeting'); }
     try { realMatchLimbs(V, R); } catch (e) {}
     try { realReach(V, R, w); } catch (e) {}
+    try { realRelax(V, R, w); } catch (e) {}
     const m = RL_TMP.m, m2 = RL_TMP.m2;
     m.multiplyMatrices(R.bones.Head.matrixWorld, R.headOff); m2.copy(V.head.parent.matrixWorld).invert().multiply(m); m2.decompose(V.head.position, V.head.quaternion, V.head.scale);
     V.hands.forEach((h, i) => { const e = R.map.find(x => x.kind === 'hand' && x.i === i); if (!e || !h.parent) return; m.multiplyMatrices(e.b.matrixWorld, R.handOff[i]); m2.copy(h.parent.matrixWorld).invert().multiply(m); m2.decompose(h.position, h.quaternion, h.scale); });
@@ -8146,7 +8573,7 @@ function main(){
     const K = V.skate, carry = !!(K && K.visible && K.position.y > 0.5);
     for (let i = 0; i < 2; i++) {
       let hold = (i === 1 && carry) || !!(V.gtr && V.gtr.visible) || !!(V.egtr && V.egtr.visible) || realFist(w); if (!hold) V.hands[i].children.forEach(c => { if (c.visible && !c.isBone) hold = true; });
-      const tgt = hold ? 1 : 0; R.grip[i] += (tgt - R.grip[i]) * 0.35;
+      const tgt = hold ? 1 : 0.12; R.grip[i] += (tgt - R.grip[i]) * 0.35;
       const gk = R.grip[i];
       R.fing[i].forEach(f => { f.b.quaternion.copy(f.q0); if (f.th) { if (gk > 0.01) f.b.rotateY((i ? -1 : 1) * 0.35 * gk); } else f.b.rotateZ(-(f.k === 1 ? 0.75 : 0.95) * gk); });
     }
@@ -8178,7 +8605,7 @@ function main(){
     const mP = S ? M(S.leg, { roughness: 0.85 }) : TR && TR.legs != null ? (TR.legs === 'top' ? M(tCol, { roughness: 0.9 }) : M(TR.legs, { roughness: 0.4, metalness: 0.3 })) : BR && BR.pat ? patMat(BR.pat, pCol) : M(pCol, BR && BR.shine ? { roughness: 0.32, metalness: 0.15 } : { roughness: 0.85 });
     const mA = M(L.accent, { roughness: 0.45 }), mN = M(shade(skinC, 0.88), { roughness: 0.75 });
     const sleeve = S ? (S.sleeve || 'long') : TR ? TR.sl : ({ tee: 'short', blouse: 'puff', dress: 'short', polo: 'short', overalls: 'short', tank: 'none', jersey: 'none', hawaii: 'short', swim: 'none' }[top] || 'long');
-    const mArm = S && S.arm ? mc(S.arm) : TR && TR.arm != null ? mc(TR.arm) : TR && TR.armpat ? mpat(TR.armpat, tCol) : mT, mHand = S && S.glove ? mc(S.glove) : mS, mFoot = S && S.shoe ? mc(S.shoe) : L.flip ? mS : mShoe;
+    const mArm = S && S.arm ? mc(S.arm) : TR && TR.arm != null ? mc(TR.arm) : TR && TR.armpat ? mpat(TR.armpat, tCol) : mT, mHand = S && S.glove ? mc(S.glove) : mS, mFoot = S && S.shoe ? mc(S.shoe) : L.flip ? mS : (L.shoes && L.shoes !== 'auto' && SHOE_R[L.shoes]) ? (SHOE_R[L.shoes].k === 3 ? mS : mc(L.shoeColor != null ? L.shoeColor : SHOE_R[L.shoes].c)) : mShoe;
     const bk = BR ? BR.k : bottom;
     const skirtLen = S ? (S.skirt ? 0.58 : 0) : top === 'dress' ? (bottom === 'long' ? 0.58 : 0.32) : bk === 'skirt' ? (BR ? BR.len : 0.28) : bottom === 'long' ? 0.58 : 0;
     const mSkirt = S && S.skirt ? mc(S.skirt) : top === 'dress' ? mT : mP;
@@ -11299,10 +11726,13 @@ function main(){
       glasses: !!L.glasses, cap: !!L.cap, headphones: !!L.headphones, beard: !!L.beard, santa: !!L.santa, shades: !!L.shades, wheelchair: !!L.wheelchair, skate: !!L.skate,
       eyes: pick(+L.eyes, EYEC, EYEC[0]), build: pick(L.build === 'broad' ? 'athletic' : L.build, ids(BUILDS), 'avg'),
       gender: L.gender === 'f' || L.gender === 'm' ? L.gender : undefined, height: isFinite(+L.height) && +L.height >= HEIGHT_MIN && +L.height <= HEIGHT_MAX ? Math.round(+L.height) : undefined,
-      bottom: pick(L.bottom, ids(BOTTOMS), 'pants'), hat: pick(L.hat, ids(HATS), 'none'), suit: pick(L.suit, ids(SUITS), 'none') };
+      bottom: pick(L.bottom, ids(BOTTOMS), 'pants'), hat: pick(L.hat, ids(HATS), 'none'), suit: pick(L.suit, ids(SUITS), 'none'),
+      shoes: L.shoes && L.shoes !== 'auto' && SHOE_R[L.shoes] ? L.shoes : undefined, shoeColor: L.shoes && SHOEC.indexOf(+L.shoeColor) > -1 ? +L.shoeColor : undefined };
   }
   function setLookField(L, f, v) {
-    if (['hair', 'top', 'bottom', 'hat', 'suit'].indexOf(f) > -1) L[f] = v; else L[f] = +v;
+    if (['hair', 'top', 'bottom', 'hat', 'suit', 'shoes'].indexOf(f) > -1) L[f] = v; else L[f] = +v;
+    if (f === 'shoes' && v === 'auto') { delete L.shoes; delete L.shoeColor; }
+    if (f === 'shoeColor' && !L.shoes) L.shoes = 'sneakers';
     if (f === 'hat' && v !== 'none') { L.cap = false; L.santa = false; }
     if (f === 'top' && v === 'dress' && L.bottom === 'pants') L.bottom = 'skirt';
   }
@@ -16989,7 +17419,7 @@ function main(){
   // ================= 👗 full-screen wardrobe with a live 3D preview =================
   const WD = { open: false, tab: 'hair', grp: 'all', q: '', start: null, pr: null, ps: null, pc: null, pv: null, yaw: 0.45, spin: true, drag: null, th: {}, thQ: [], tr: null, ts: null, tc: null, raf: 0, pose: 0 };
   const WD_TABS = [['hair', '💇 Hair', HAIR_GROUPS, 'hairColor', HAIRC, 'Hair color'], ['top', '👕 Tops', TOP_GROUPS, 'topColor', TOPC, 'Top color'], ['bottom', '👖 Bottoms', BOTTOM_GROUPS, 'pants', PANTSC, 'Bottoms color'],
-    ['hat', '🧢 Headwear', HAT_GROUPS, 'accent', ACC, 'Headwear color'], ['suit', '🦸 Costumes', [['Hero costumes', '🦸', SUITS.filter(s => !SUIT_GROUP[s[0]])], ['Mutant team (X-Men inspired)', '🧬', SUITS.filter(s => SUIT_GROUP[s[0]])]], null, null, ''], ['extra', '✨ Body, face & extras', null, null, null, '']];
+    ['shoes', '👟 Footwear', SHOE_GROUPS, 'shoeColor', SHOEC, 'Footwear color'], ['hat', '🧢 Headwear', HAT_GROUPS, 'accent', ACC, 'Headwear color'], ['suit', '🦸 Costumes', [['Hero costumes', '🦸', SUITS.filter(s => !SUIT_GROUP[s[0]])], ['Mutant team (X-Men inspired)', '🧬', SUITS.filter(s => SUIT_GROUP[s[0]])]], null, null, ''], ['extra', '✨ Body, face & extras', null, null, null, '']];
   const wardEl = document.createElement('div'); wardEl.id = 'ward'; wardEl.className = 'ward'; wardEl.hidden = true; document.body.appendChild(wardEl);
   function wdLights(sc) { sc.add(new THREE.HemisphereLight(0xffffff, 0xb9ab95, habbo ? 0.75 : 0.85)); const d = new THREE.DirectionalLight(0xfff1dc, habbo ? 0.75 : 1.0); d.position.set(2.5, 4, 3.5); sc.add(d); const f = new THREE.DirectionalLight(0xc9d6ff, 0.35); f.position.set(-3, 2, -2); sc.add(f); }
   function wdRenderer(cv, w, h, keep) {
@@ -17029,8 +17459,8 @@ function main(){
     for (let i = 0; i < 3 && WD.thQ.length; i++) wdThumbNext();
   }
   // thumbnails: render each item on your current look
-  const WD_FRAME = { hair: [1.58, 0.55, 1.75], hat: [1.65, 0.62, 2.15], top: [1.1, 0.85, 3.9], bottom: [0.62, 0.8, 4.1], suit: [1.0, 1.15, 6.2] };
-  function wdThKey(f, id) { const L = me.look; return f + ':' + id + ':' + [L.skin, L.hairColor, L.topColor, L.pants, L.accent, L.eyes, L.build, f === 'hair' ? L.hat : L.hair, habbo ? 1 : 0].join('.'); }
+  const WD_FRAME = { hair: [1.58, 0.55, 1.75], hat: [1.65, 0.62, 2.15], top: [1.1, 0.85, 3.9], bottom: [0.62, 0.8, 4.1], shoes: [0.1, 0.5, 2.0], suit: [1.0, 1.15, 6.2] };
+  function wdThKey(f, id) { const L = me.look; return f + ':' + id + ':' + [L.skin, L.hairColor, L.topColor, L.pants, L.accent, L.eyes, L.build, f === 'hair' ? L.hat : L.hair, habbo ? 1 : 0, L.shoes || '', L.shoeColor || ''].join('.'); }
   function wdThumbNext() {
     const job = WD.thQ.shift(); if (!job) return;
     if (WD.th[job.key]) { wdPaintThumb(job); return; }
