@@ -7542,6 +7542,125 @@ function main(){
     const lens = new THREE.Mesh(new THREE.BoxGeometry(BS.eyeDx + 0.05, 0.012, 0.006), mk(new THREE.MeshBasicMaterial({ color: S.visor }))); lens.position.copy(new THREE.Vector3(0, E.y + 0.002, BS.faceZ + 0.012).applyMatrix4(BS.headInv)); bones.Head.add(lens);
     return [band, lens];
   }
+
+  // ---- two-bone arm reach for the realistic body: puts the hand on a point, the elbow bends toward 'pole' ----
+  const RL_K = {}; ['Sr', 'Er', 'Hr', 'D', 'n', 'E', 'Tt', 'u1', 'u2', 'a', 'b', 'c'].forEach(k => { RL_K[k] = new THREE.Vector3(); }); ['qs', 'qw', 'qp', 'qh'].forEach(k => { RL_K[k] = new THREE.Quaternion(); });
+  function realSwing(bone, from, to) {
+    const K = RL_K; K.u1.copy(from).normalize(); K.u2.copy(to).normalize(); if (K.u1.lengthSq() < 1e-8 || K.u2.lengthSq() < 1e-8) return;
+    K.qs.setFromUnitVectors(K.u1, K.u2); bone.getWorldQuaternion(K.qw); K.qw.premultiply(K.qs); bone.parent.getWorldQuaternion(K.qp); bone.quaternion.copy(K.qp.invert().multiply(K.qw)); bone.updateMatrixWorld(true);
+  }
+  function realIK(R, i, T, pole, handQ) {
+    const s = R.side[i], bu = R.bones['upperarm' + s], bl = R.bones['lowerarm' + s], bh = R.bones['hand' + s]; if (!bu || !bl || !bh) return;
+    const K = RL_K; if (!handQ) bh.getWorldQuaternion(K.qh);
+    bu.getWorldPosition(K.Sr); bl.getWorldPosition(K.Er); bh.getWorldPosition(K.Hr);
+    const a = K.Sr.distanceTo(K.Er), b = K.Er.distanceTo(K.Hr); if (a < 1e-4 || b < 1e-4) return;
+    K.D.copy(T).sub(K.Sr); const dl = K.D.length() || 1e-6, d = Math.max(Math.abs(a - b) + 1e-4, Math.min((a + b) * 0.995, dl)); K.D.multiplyScalar(1 / dl);
+    const ca = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))), sa = Math.sqrt(1 - ca * ca);
+    K.n.copy(pole).sub(K.Sr); K.n.addScaledVector(K.D, -K.n.dot(K.D)); if (K.n.lengthSq() < 1e-8) K.n.set(0, -1, 0); K.n.normalize();
+    K.E.copy(K.Sr).addScaledVector(K.D, a * ca).addScaledVector(K.n, a * sa); K.Tt.copy(K.Sr).addScaledVector(K.D, d);
+    realSwing(bu, K.a.copy(K.Er).sub(K.Sr), K.b.copy(K.E).sub(K.Sr));
+    bl.getWorldPosition(K.Er); bh.getWorldPosition(K.Hr);
+    realSwing(bl, K.a.copy(K.Hr).sub(K.Er), K.b.copy(K.Tt).sub(K.Er));
+    K.qw.copy(handQ || K.qh); bh.parent.getWorldQuaternion(K.qp); bh.quaternion.copy(K.qp.invert().multiply(K.qw)); bh.updateMatrixWorld(true);
+  }
+  // a point given in the realistic body's own units (before scaling), turned into a world point
+  const realW = (R, x, y, z, out) => out.set(x, y, z).applyMatrix4(R.sc.matrixWorld);
+  // ---- headwear: classic hats, glasses and headphones are re-shaped to wrap the realistic head ----
+  const RL_NE = 15, RL_NA = 29, RL_CT = new Map(), RL_WRAP = new Map();   // measured head shapes and re-shaped headwear, kept for reuse
+  function realRadTable(mesh, C) {   // distance from C to the farthest surface of 'mesh' (one mesh or a list) in 37 x 19 directions
+    const rc = new THREE.Raycaster(), tab = new Float32Array(RL_NA * RL_NE), dir = new THREE.Vector3(), list = Array.isArray(mesh) ? mesh : [mesh];
+    list.forEach(m => m.updateMatrixWorld(true));
+    for (let ei = 0; ei < RL_NE; ei++) for (let ai = 0; ai < RL_NA; ai++) {
+      const el = -Math.PI / 2 + Math.PI * ei / (RL_NE - 1), az = 2 * Math.PI * ai / (RL_NA - 1);
+      dir.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)); rc.set(C, dir);
+      const h = rc.intersectObjects(list, false); tab[ei * RL_NA + ai] = h.length ? h[h.length - 1].distance : 0;
+    }
+    // fill holes (no hit) from neighbours
+    for (let p = 0; p < 3; p++) for (let k = 0; k < tab.length; k++) if (!tab[k]) { const ei = Math.floor(k / RL_NA), ai = k % RL_NA; let s = 0, n = 0; [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([de, da]) => { const e2 = ei + de, a2 = (ai + da + RL_NA) % RL_NA; if (e2 >= 0 && e2 < RL_NE && tab[e2 * RL_NA + a2]) { s += tab[e2 * RL_NA + a2]; n++; } }); if (n) tab[k] = s / n; }
+    return tab;
+  }
+  function realRad(tab, d) {
+    const el = Math.asin(Math.max(-1, Math.min(1, d.y))), az = (Math.atan2(d.x, d.z) + 2 * Math.PI) % (2 * Math.PI);
+    const fe = (el + Math.PI / 2) / Math.PI * (RL_NE - 1), fa = az / (2 * Math.PI) * (RL_NA - 1), e0 = Math.min(RL_NE - 2, Math.floor(fe)), a0 = Math.min(RL_NA - 2, Math.floor(fa)), te = fe - e0, ta = fa - a0;
+    const g = (e, a) => tab[e * RL_NA + a];
+    return (g(e0, a0) * (1 - ta) + g(e0, a0 + 1) * ta) * (1 - te) + (g(e0 + 1, a0) * (1 - ta) + g(e0 + 1, a0 + 1) * ta) * te;
+  }
+  function realHeadTab(BS) {
+    if (BS.headTab) return BS.headTab;
+    const W = BS.W, pos = [], idx = BS.idx;
+    for (let k = 0; k < idx.length; k += 3) { const a = idx[k], b = idx[k + 1], c = idx[k + 2]; if (BS.gid[a] !== 1 && BS.gid[b] !== 1 && BS.gid[c] !== 1) continue; [a, b, c].forEach(i => pos.push(BS.P[i * 3], BS.P[i * 3 + 1], BS.P[i * 3 + 2])); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeBoundingBox();
+    const bb = g.boundingBox, C = new THREE.Vector3(0, BS.eye.y, (bb.min.z + bb.max.z) / 2);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    BS.headTab = { C: C, tab: realRadTable(m, C) }; g.dispose(); return BS.headTab;
+  }
+  function realSubdiv(g, maxE, maxT) {   // split long edges so boxy shapes can bend around the head
+    let P = g.index ? g.toNonIndexed().attributes.position.array : g.attributes.position.array;
+    for (let lvl = 0; lvl < 3; lvl++) {
+      let long = false; for (let k = 0; k < P.length && !long; k += 9) { const d = (i, j) => Math.hypot(P[k + i * 3] - P[k + j * 3], P[k + i * 3 + 1] - P[k + j * 3 + 1], P[k + i * 3 + 2] - P[k + j * 3 + 2]); if (d(0, 1) > maxE || d(1, 2) > maxE || d(2, 0) > maxE) long = true; }
+      if (!long || P.length / 9 * 4 > maxT) break;
+      const O = new Float32Array(P.length * 4); let o = 0;
+      for (let k = 0; k < P.length; k += 9) {
+        const v = j => [P[k + j * 3], P[k + j * 3 + 1], P[k + j * 3 + 2]], m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+        const A = v(0), B = v(1), C2 = v(2), ab = m(A, B), bc = m(B, C2), ca = m(C2, A);
+        [[A, ab, ca], [ab, B, bc], [ca, bc, C2], [ab, bc, ca]].forEach(t3 => t3.forEach(p => { O[o++] = p[0]; O[o++] = p[1]; O[o++] = p[2]; }));
+      }
+      P = O;
+    }
+    const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); return out;
+  }
+  function realSmoothNormals(g) {
+    const P = g.attributes.position.array, n = P.length / 3, map = new Map(), N = new Float32Array(P.length), acc = [];
+    g.computeVertexNormals(); const F = g.attributes.normal.array;
+    for (let i = 0; i < n; i++) { const k = Math.round(P[i * 3] * 4000) + ',' + Math.round(P[i * 3 + 1] * 4000) + ',' + Math.round(P[i * 3 + 2] * 4000); let a = map.get(k); if (!a) { a = [0, 0, 0, []]; map.set(k, a); } a[0] += F[i * 3]; a[1] += F[i * 3 + 1]; a[2] += F[i * 3 + 2]; a[3].push(i); }
+    map.forEach(a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; a[3].forEach(i => {
+      const fx = F[i * 3], fy = F[i * 3 + 1], fz = F[i * 3 + 2], dot = (a[0] * fx + a[1] * fy + a[2] * fz) / l;
+      if (dot > 0.5) { N[i * 3] = a[0] / l; N[i * 3 + 1] = a[1] / l; N[i * 3 + 2] = a[2] / l; } else { N[i * 3] = fx; N[i * 3 + 1] = fy; N[i * 3 + 2] = fz; } }); });   // sharp brims keep their edge
+    g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  }
+  function realWrapHead(V, ctx, BS, bones, keepList, hideList) {
+    const skull = ctx.head.children.find(c => c.isMesh && c.material === ctx.mS && c.geometry && c.geometry.type === 'SphereGeometry') || ctx.head.children.find(c => c.isMesh && c.material === ctx.mS);
+    if (!skull) return [];
+    V.root.updateMatrixWorld(true);
+    const hInv = new THREE.Matrix4().copy(ctx.head.matrixWorld).invert(), Cc = new THREE.Vector3(0, 0.04, 0.0);
+    const sk = skull.geometry; let ct = sk.userData.voTab;
+    if (!ct) { const m = new THREE.Mesh(sk, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.position.copy(skull.position); m.quaternion.copy(skull.quaternion); m.scale.copy(skull.scale); ct = sk.userData.voTab = realRadTable(m, Cc); }
+    const HT = realHeadTab(BS), out = [], v = new THREE.Vector3(), d = new THREE.Vector3(), M = new THREE.Matrix4();
+    if (!keepList.some(o => o.isMesh && !o.userData.outline)) return out;
+    const visList = keepList.filter(o => { if (!o.isMesh || o.userData.outline || !o.geometry || !o.geometry.attributes.position) return false; for (let p = o; p && p !== ctx.head; p = p.parent) if (p.visible === false) return false; return true; });
+    const wk = ctx.wrapKey ? ctx.wrapKey + '|' + visList.length : null, cached = wk && RL_WRAP.get(wk);
+    if (cached) { visList.forEach((o, j) => { const m = new THREE.Mesh(cached[j], o.userData.std || o.material); m.castShadow = o.castShadow; m.userData.real = true; m.raycast = () => {}; bones.Head.add(m); out.push(m); hideList.push(o); }); return out; }
+    const made = [];
+    const dbl = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    // the classic hair (hats were made to sit on it) and the realistic hair (hats now sit on this)
+    const cH = []; ctx.head.traverse(o => { if (o.isMesh && o.material === ctx.mH && !o.userData.beard && !o.userData.outline) { const m = new THREE.Mesh(o.geometry, dbl); m.matrixAutoUpdate = false; m.matrix.multiplyMatrices(hInv, o.matrixWorld); cH.push(m); } });
+    const skM = new THREE.Mesh(sk, dbl); skM.position.copy(skull.position); skM.quaternion.copy(skull.quaternion); skM.scale.copy(skull.scale);
+    const ck = (ctx.hairKey || '') + '|' + sk.uuid; let cht = RL_CT.get(ck);
+    if (!cht) { cht = cH.length ? realRadTable(cH.concat([skM]), Cc) : ct; if (RL_CT.size > 120) RL_CT.clear(); RL_CT.set(ck, cht); }
+    let rht = HT.tab; const hp = ctx.realHair;
+    if (hp && REAL.hair[hp]) { const key = 'hairTab_' + hp; if (!BS[key]) { const m = new THREE.Mesh(REAL.hair[hp].geo, dbl); m.matrixAutoUpdate = false; m.matrix.copy(BS.headInv).invert(); BS[key] = realRadTable([m], HT.C); for (let q = 0; q < BS[key].length; q++) BS[key][q] = Math.max(BS[key][q], HT.tab[q]); } rht = BS[key]; }
+    visList.forEach(o => {
+      M.multiplyMatrices(hInv, o.matrixWorld);
+      const g0 = o.geometry.clone(); g0.applyMatrix4(M); const g = realSubdiv(g0, 0.045, 2500); g0.dispose();
+      const P = g.attributes.position;
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i); d.copy(v).sub(Cc); const L = d.length() || 1e-6; d.multiplyScalar(1 / L);
+        const rc = realRad(ct, d) || 0.19, hc = Math.max(rc, realRad(cht, d) || rc), rr = realRad(HT.tab, d) || 0.1, hr = Math.max(rr, realRad(rht, d) || rr), sz = rr / rc;
+        let R2;
+        if (ctx.wrapRound) { const q = L / rc; R2 = rr * (q < 1 ? q : Math.max(1.035, 1 + (q - 1) * 0.28)); }   // helmets, hoods and the hijab: squeezed round around the head
+        else if (L <= rc) R2 = rr * L / rc;
+        else if (L <= hc) R2 = rr + (L - rc) / Math.max(1e-4, hc - rc) * (hr - rr);   // inside the hair layer
+        else R2 = hr + (L - hc) * sz;   // outside the hair: sits on the new hair, brims keep their size
+        v.copy(HT.C).addScaledVector(d, R2 + 0.003);
+        P.setXYZ(i, v.x, v.y, v.z);
+      }
+      g.applyMatrix4(BS.headInv); realSmoothNormals(g); g.computeBoundingSphere(); made.push(g);
+      const mat = o.userData.std || o.material, m = new THREE.Mesh(g, mat); m.castShadow = o.castShadow; m.userData.real = true; m.raycast = () => {};
+      bones.Head.add(m); out.push(m); hideList.push(o);
+    });
+    if (wk && made.length === visList.length) { if (RL_WRAP.size > 80) RL_WRAP.clear(); RL_WRAP.set(wk, made); }
+    return out;
+  }
   function realHairGeo(gl) {
     let m = null; gl.scene.traverse(o => { if (o.isSkinnedMesh && !m) m = o; }); if (!m) return null;
     m.skeleton.pose(); gl.scene.updateMatrixWorld(true);
@@ -7571,7 +7690,7 @@ function main(){
   }
   function realRebuildAll() {
     const list = workers.slice(); WD.th = {};
-    const step = () => { for (let k = 0; k < 4 && list.length; k++) { const w = list.shift(); try { rebuildLook(w); } catch (e) {} } if (list.length) setTimeout(step, 30); else { try { if (WD.open) { wdPreview(); WD.thQ = []; wdRender(); } } catch (e) {} } };
+    const step = () => { for (let k = 0; k < 1 && list.length; k++) { const w = list.shift(); try { rebuildLook(w); } catch (e) {} } if (list.length) setTimeout(step, 16); else { try { if (WD.open) { wdPreview(); WD.thQ = []; wdRender(); } } catch (e) {} } };
     step();
   }
   // what to paint where
@@ -7703,6 +7822,7 @@ function main(){
    // a style the free pack doesn't have: the classic hair, fitted to the new head
   }
   const RL_TMP = { q: new THREE.Quaternion(), q2: new THREE.Quaternion(), m: new THREE.Matrix4(), m2: new THREE.Matrix4(), v1: new THREE.Vector3(), v2: new THREE.Vector3(), v3: new THREE.Vector3(), v4: new THREE.Vector3(), v5: new THREE.Vector3(), v6: new THREE.Vector3() };
+  ['p1', 'p2', 'p3', 'a1', 'a2', 'a3', 'a4', 'a5', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6'].forEach(k => { RL_TMP[k] = new THREE.Vector3(); }); ['q3', 'q4', 'q5', 'q6', 'q7'].forEach(k => { RL_TMP[k] = new THREE.Quaternion(); });
   // the middle of the realistic palm, in world space
   function realPalm(R, i, out) { const s = R.side[i], h = R.bones['hand' + s], m = R.bones['middle_01' + s]; out.setFromMatrixPosition(h.matrixWorld); if (m) { RL_TMP.q.identity(); const mp = new THREE.Vector3().setFromMatrixPosition(m.matrixWorld); out.lerp(mp, 0.55); } return out; }
   function realChain(V, kind, i, out) {
@@ -7741,13 +7861,19 @@ function main(){
     if (S1 && (S1.mask === 'helm' || S1.mask === 'cowl')) { mask = realCostumeHead(BS, S1, bones, mk); mask.parts.forEach(p => maskParts.add(p)); if (mask.full) { if (eyesM) eyesM.visible = false; if (browM) browM.visible = false; } }
     if (S1 && S1.visor) realVisor(BS, S1, bones, mk).forEach(p => maskParts.add(p));
     sc.traverse(o => { if (o.isMesh) { o.userData.real = true; o.castShadow = true; o.receiveShadow = true; o.raycast = () => {}; if (o.isSkinnedMesh) o.frustumCulled = false; } });   // clicks use the hidden classic shape (much faster)
+    V.root.updateMatrixWorld(true);
     // hide the classic character's body, face and (usually) hair; keep its headwear, glasses, props, wheelchair and skateboard
     const keep = new Set(), face = new Set(), hide = [];
     [V.wchair, V.skate, V.cup, V.cape].forEach(o => { if (o) o.traverse(c => keep.add(c)); });
     [].concat(ctx.eyes || [], ctx.brows || [], ctx.smile ? [ctx.smile] : []).forEach(gp => gp.traverse(c => face.add(c)));
     const costumeHead = !!(S1 && (S1.mask || S1.visor || S1.hairOverride));   // the realistic mask/visor/hair replaces the classic boxy ones
     ctx.head.children.forEach(c => { if (face.has(c)) return; c.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m === ctx.mS || m === ctx.mN || o.userData.beard || face.has(o)) return; if (m === ctx.mH && !HS.keepOld) return; if (costumeHead && !(S1.tiara && o.position.y > 0.18 && o.position.z > 0.15)) return; keep.add(o); }); });
-    V.root.traverse(o => { if (o.isMesh && !keep.has(o)) { hide.push(o); o.visible = false; } });
+    // headwear, glasses and headphones: re-shaped to wrap the new head (they're re-made, the classic ones hide)
+    const headKeep = []; ctx.head.traverse(o => { if (o !== ctx.head && o.isMesh && keep.has(o) && !o.userData.outline) headKeep.push(o); });
+    let wrapped = []; try { ctx.realHair = HS.pack; ctx.hairKey = [L.hair, ctx.capOn ? 1 : 0, ctx.hairOff ? 1 : 0, L.hat || '', L.santa ? 1 : 0, L.cap ? 1 : 0].join('/'); ctx.wrapKey = [g, ctx.hairKey, HS.pack || '', L.glasses ? 1 : 0, L.shades ? 1 : 0, L.headphones ? 1 : 0, L.suit || '', L.beard ? 1 : 0].join('/'); ctx.wrapRound = /helmet|helm|kabuto|ninjahood|hijab|viking|durag/.test(L.hat || '') || !!(S1 && S1.mask); wrapped = realWrapHead(V, ctx, BS, bones, headKeep, hide);  } catch (e) { console.warn('headwear', e); }
+    headKeep.forEach(o => keep.delete(o));
+    V.root.traverse(o => { if (o.isMesh && !keep.has(o) && hide.indexOf(o) < 0) hide.push(o); });
+    hide.forEach(o => { o.visible = false; });
     sc.scale.setScalar(REAL.SC); V.body.add(sc);
     // pose links: classic joint -> realistic bone
     const side = BS.side, R0 = side > 0 ? '_r' : '_l', R1 = side > 0 ? '_l' : '_r';   // classic index 0 is on the -x side
@@ -7767,7 +7893,9 @@ function main(){
       return new THREE.Matrix4().copy(BS.Wm[hn]).invert().multiply(rest); });
     const fing = [[], []];   // finger joints per hand (classic index), with their resting turn
     Object.keys(bones).forEach(nm => { const m = /^(index|middle|ring|pinky|thumb)_0([123])_([lr])$/.exec(nm); if (!m) return; const i = ('_' + m[3]) === R0 ? 0 : 1; fing[i].push({ b: bones[nm], q0: bones[nm].quaternion.clone(), th: m[1] === 'thumb', k: +m[2] }); });
-    V.real = { sc: sc, bones: bones, map: map, fing: fing, grip: [0, 0], side: [R0, R1], hide: hide, mats: mats, geo: geo, headOff: headOff, handOff: handOff, sitDy: HIP - BS.hipY * REAL.SC, dirty: false,
+    V.real = { sc: sc, bones: bones, map: map, fing: fing, grip: [0, 0], side: [R0, R1], neckY: BS.bpos.neck_01.y, neckZ: BS.bpos.neck_01.z, chestY: BS.bpos.spine_03.y, pelY: BS.bpos.pelvis.y, mouthY: BS.eye.y - 0.075, faceZ: BS.faceZ,
+      handRest: [0, 1].map(i => { const s = i ? R1 : R0, hp = new THREE.Vector3().setFromMatrixPosition(BS.Wm['hand' + s]), mp = BS.Wm['middle_01' + s] ? new THREE.Vector3().setFromMatrixPosition(BS.Wm['middle_01' + s]) : hp.clone().add(new THREE.Vector3(0, -0.1, 0));
+        const f = mp.sub(hp).normalize(), nIn = new THREE.Vector3(-Math.sign(hp.x) || 1, 0, 0); nIn.addScaledVector(f, -nIn.dot(f)).normalize(); return { q: BS.Wq['hand' + s].clone(), f: f, n: nIn }; }), strumX: Math.sign(BS.bpos['hand' + R1].x) || 1, rightX: Math.sign(BS.bpos['hand' + R0].x) < 0 ? Math.sign(BS.bpos['hand' + R0].x) : Math.sign(BS.bpos['hand' + R1].x), rightI: BS.bpos['hand' + R0].x < 0 ? 0 : 1, BS: BS, hide: hide, mats: mats, geo: geo, headOff: headOff, handOff: handOff, sitDy: HIP - BS.hipY * REAL.SC, dirty: false,
       inH: [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()], inP: [0, 1].map(() => [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()]),
       dispose: () => { try { geo.dispose(); } catch (e) {} } };
     V.mats = (V.mats || []).concat(mats);
@@ -7779,9 +7907,108 @@ function main(){
     V.head.position.copy(R.inH[0]); V.head.quaternion.copy(R.inH[1]); V.head.scale.copy(R.inH[2]);
     V.hands.forEach((h, i) => { const s = R.inP[i]; h.position.copy(s[0]); h.quaternion.copy(s[1]); h.scale.copy(s[2]); });
   }
+
+
+  // turn a realistic hand so its fingers point along 'f' and its palm faces 'n' (world directions)
+  function realHandAim(R, i, f, n) {
+    const H = R.handRest && R.handRest[i]; if (!H) return; const hb = R.bones['hand' + R.side[i]]; if (!hb) return;
+    const F = RL_TMP.b1.copy(f).normalize(), Nn = RL_TMP.b2.copy(n); Nn.addScaledVector(F, -Nn.dot(F)); if (Nn.lengthSq() < 1e-8) return; Nn.normalize();
+    const S = RL_TMP.b3.crossVectors(F, Nn);
+    RL_TMP.m.makeBasis(F, Nn, S); const q1 = RL_TMP.q3.setFromRotationMatrix(RL_TMP.m);
+    // rest frame of this hand in world space (body turned as it is now)
+    const scq = R.sc.getWorldQuaternion(RL_TMP.q4);
+    const F0 = RL_TMP.b4.copy(H.f).applyQuaternion(scq), N0 = RL_TMP.b5.copy(H.n).applyQuaternion(scq), S0 = RL_TMP.b6.crossVectors(F0, N0);
+    RL_TMP.m2.makeBasis(F0, N0, S0); const q0 = RL_TMP.q5.setFromRotationMatrix(RL_TMP.m2);
+    const want = RL_TMP.q6.copy(q1).multiply(q0.invert()).multiply(RL_TMP.q7.copy(scq).multiply(H.q));
+    hb.parent.getWorldQuaternion(RL_TMP.q4); hb.quaternion.copy(RL_TMP.q4.invert().multiply(want)); hb.updateMatrixWorld(true);
+  }
+
+  // grenade/bomb hits: the realistic body breaks into its real parts (head, chest, arms, legs...) instead of one stiff figure
+  function realScatterMeshes(V) {
+    const R = V.real, out = []; if (!R) return out;
+    V.root.updateMatrixWorld(true);
+    R.sc.traverse(o => {
+      if (!o.isMesh) return; for (let p = o; p && p !== V.root; p = p.parent) if (!p.visible) return;
+      if (!o.isSkinnedMesh) { out.push({ src: o }); return; }
+      const g = o.geometry, P = g.attributes.position, n = P.count, v = new THREE.Vector3(), pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i); o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z; }
+      const G = g.attributes.aG ? g.attributes.aG.array : null, U = g.attributes.aU ? g.attributes.aU.array : null, B = g.attributes.aBp ? g.attributes.aBp.array : null;
+      const idx = g.index ? g.index.array : Uint32Array.from({ length: n }, (_, k) => k), groups = new Map();
+      for (let k = 0; k < idx.length; k += 3) {
+        const a = idx[k]; let key = 0;
+        if (G) { const gi = G[a], sd = B && B[a * 3] > 0 ? 1 : 0, seg = U && U[a] >= 1 ? 1 : 0; key = gi === 0 || gi === 2 ? (B && B[a * 3 + 1] > R.chestY - 0.12 ? 'chest' : 'belly') : gi + '_' + sd + '_' + ((gi === 4 || gi === 6) ? seg : 0); }
+        let L = groups.get(key); if (!L) { L = []; groups.set(key, L); } L.push(a, idx[k + 1], idx[k + 2]);
+      }
+      groups.forEach(list => {
+        const map = new Map(), ord = []; list.forEach(i => { if (!map.has(i)) { map.set(i, ord.length); ord.push(i); } });
+        const c = new THREE.Vector3(); ord.forEach(i => { c.x += pos[i * 3]; c.y += pos[i * 3 + 1]; c.z += pos[i * 3 + 2]; }); c.multiplyScalar(1 / ord.length);
+        const ng = new THREE.BufferGeometry(), np = new Float32Array(ord.length * 3);
+        ord.forEach((i, j) => { np[j * 3] = pos[i * 3] - c.x; np[j * 3 + 1] = pos[i * 3 + 1] - c.y; np[j * 3 + 2] = pos[i * 3 + 2] - c.z; });
+        ng.setAttribute('position', new THREE.BufferAttribute(np, 3));
+        ['uv', 'aBp', 'aG', 'aU'].forEach(nm => { const at = g.attributes[nm]; if (!at) return; const s = at.itemSize, arr = new Float32Array(ord.length * s); ord.forEach((i, j) => { for (let q = 0; q < s; q++) arr[j * s + q] = at.array[i * s + q]; }); ng.setAttribute(nm, new THREE.BufferAttribute(arr, s)); });
+        ng.setIndex(list.map(i => map.get(i))); ng.computeVertexNormals();
+        const m = new THREE.Mesh(ng, o.material); m.position.copy(c); out.push({ mesh: m });
+      });
+    });
+    return out;
+  }
+  // fists for punches, the heavy bag and gym lifts
+  function realFist(w) { if (!w) return false; const a = w.act; return !!((a && /punch|throw|aim|beam|orb/.test(a.kind)) || (w._gym && /curl|bench|squat|deadlift|row|punch|bike|run/.test(w._gym)) || w.carrying); }
+  // hands that have to be on something exact: guitars, the squat bar, the person on your shoulders
+  function realReach(V, R, w) {
+    const v1 = RL_TMP.v1, v2 = RL_TMP.v2, v3 = RL_TMP.v3, v4 = RL_TMP.v4, v5 = RL_TMP.v5, v6 = RL_TMP.v6, t = elapsed + (w ? w.i : 0) * 1.3, sR = R.strumX;
+    // 🎸 guitars (right-handed): resting on the right hip, neck out to the left; right forearm over the body, hand strumming above the sound hole; left hand behind the neck, fingers over the frets
+    const G = (V.gtr && V.gtr.visible) ? V.gtr : (V.egtr && V.egtr.visible) ? V.egtr : null;
+    if (G && G.parent) {
+      const el = G === V.egtr, sc = R.sc, k = sc.scale.x, rx = R.rightX;   // rx: which side (+/- x) the right hand is on
+      const body = v1.set(rx * 0.07, R.pelY + (el ? 0.12 : 0.14), 0.14), up = 0.32;
+      const Y = v2.set(-rx * Math.cos(up), Math.sin(up), 0.3).normalize(), Z = v3.set(0, 0.05, 1); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); const X = v4.crossVectors(Y, Z).normalize();
+      RL_TMP.m.makeBasis(X, Y, Z); G.quaternion.setFromRotationMatrix(RL_TMP.m); G.position.copy(body).multiplyScalar(k).add(sc.position);
+      G.updateMatrixWorld(true);
+      const strum = Math.sin(t * 12), chord = Math.floor(t * 0.8) % 4, fy = (el ? [0.44, 0.5, 0.4, 0.54] : [0.31, 0.36, 0.28, 0.4])[chord];
+      const sp = G.localToWorld(v5.set(strum * 0.035, el ? -0.01 : 0.0, el ? 0.085 : 0.1));
+      const fp = G.localToWorld(v6.set(0, fy, -0.045));
+      const pR = realW(R, rx * 0.35, R.chestY + 0.05, -0.2, RL_TMP.p1), pL = realW(R, -rx * 0.25, R.chestY - 0.55, -0.02, RL_TMP.p2);
+      realIK(R, R.rightI, sp, pR); realIK(R, 1 - R.rightI, fp, pL);
+      const gq = G.getWorldQuaternion(RL_TMP.q), gY = RL_TMP.a1.set(0, 1, 0).applyQuaternion(gq), gZ = RL_TMP.a2.set(0, 0, 1).applyQuaternion(gq), wUp = RL_TMP.a3.set(0, 1, 0);
+      realHandAim(R, R.rightI, RL_TMP.a4.copy(wUp).multiplyScalar(-0.85).addScaledVector(gZ, -0.25), RL_TMP.a5.copy(gZ).negate());   // palm to the strings, fingers down
+      realHandAim(R, 1 - R.rightI, RL_TMP.a4.copy(wUp).multiplyScalar(0.8).addScaledVector(gZ, 0.35), RL_TMP.a5.copy(gZ));            // palm against the back of the neck, fingers up over the frets
+      return;
+    }
+    if (!w) return;
+    // 🏋️ squat: both hands on the bar resting across the upper back
+    if (w._gym === 'squat' && w.at && w.at.gym === 'squat') {
+      const y = R.neckY - 0.05, z = R.neckZ - 0.075;
+      [0, 1].forEach(i => { const sx = i ? sR : -sR; realIK(R, i, realW(R, sx * 0.3, y, z, v1), realW(R, sx * 0.4, y - 0.35, z - 0.25, v2)); });
+      return;
+    }
+
+    // 🥤 holding a drink or snack: hand in front at the waist, raised to the mouth for each sip or bite
+    const Hd = w.held;
+    if (Hd && Hd.prop && Hd.prop.visible && !w.emote && !(w.hit > 0) && !w.react && !w.act && !w.fetch && !w._gym && !w.carrying) {
+      const kk = Hd.sip > 0 ? Math.sin(Math.min(1, (0.9 - Hd.sip) / 0.9) * Math.PI) : 0, sit = w.mode === 'sit';
+      const hold = realW(R, sR * 0.17, R.pelY + (sit ? 0.32 : 0.26), 0.24, RL_TMP.p1), mouth = realW(R, sR * 0.04, R.mouthY - 0.02, R.faceZ + 0.07, RL_TMP.p2);
+      R.sipK = kk; hold.lerp(mouth, kk);
+      realIK(R, 1, hold, realW(R, sR * 0.38, R.chestY - 0.32, -0.12, RL_TMP.p3));
+      const hb = R.bones['hand' + R.side[1]]; if (hb) { hb.rotateX(-0.25 - 0.6 * kk); hb.updateMatrixWorld(true); }
+    } else R.sipK = -1;
+    // 🧍 carrying someone on your shoulders: hold their shins
+    const C = w.carrying;
+    if (C && C.v && C.carriedBy === w) {
+      const CR = C.v.real;
+      [0, 1].forEach(i => {
+        let tgt = null;
+        if (CR) { const cb = CR.bones['calf' + CR.side[i]], fb = CR.bones['foot' + CR.side[i]]; if (cb && fb) { cb.getWorldPosition(v1); fb.getWorldPosition(v2); tgt = v1.lerp(v2, 0.35); } }
+        if (!tgt) { C.v.knees[i].getWorldPosition(v1); tgt = v1; }
+        const sx = i ? sR : -sR; realIK(R, i, tgt, realW(R, sx * 0.55, R.chestY - 0.15, 0.1, v3));
+      });
+    }
+  }
+
   // each frame: copy the classic pose onto the realistic body, then put headwear and props on the new head and hands
-  function realPost(V, sitting) {
+  function realPost(V, sitting, w) {
     const R = V && V.real; if (!R) return;
+    if (w && w.carriedBy) sitting = true;
     const q = RL_TMP.q;
     for (const e of R.map) {
       realChain(V, e.kind, e.i, q); q.multiply(e.gInv);   // how far this joint has turned from rest
@@ -7793,14 +8020,23 @@ function main(){
     R.inH[0].copy(V.head.position); R.inH[1].copy(V.head.quaternion); R.inH[2].copy(V.head.scale);
     V.hands.forEach((h, i) => { const s = R.inP[i]; s[0].copy(h.position); s[1].copy(h.quaternion); s[2].copy(h.scale); });
     V.root.updateMatrixWorld(true);
+    try { realReach(V, R, w); } catch (e) {}
     const m = RL_TMP.m, m2 = RL_TMP.m2;
     m.multiplyMatrices(R.bones.Head.matrixWorld, R.headOff); m2.copy(V.head.parent.matrixWorld).invert().multiply(m); m2.decompose(V.head.position, V.head.quaternion, V.head.scale);
     V.hands.forEach((h, i) => { const e = R.map.find(x => x.kind === 'hand' && x.i === i); if (!e || !h.parent) return; m.multiplyMatrices(e.b.matrixWorld, R.handOff[i]); m2.copy(h.parent.matrixWorld).invert().multiply(m); m2.decompose(h.position, h.quaternion, h.scale); });
+    if (w && w.held && w.held.prop && R.sipK >= 0) {   // the drink stays upright in the hand and tips toward the mouth for each sip
+      const pr = w.held.prop, h = V.hands[1], it = ITEMS[w.held.id] || {}, tilt = (it.kind === 'drink' ? 1.25 : 0.2) * R.sipK;
+      h.updateMatrixWorld(true);
+      const want = RL_TMP.q3.copy(R.sc.getWorldQuaternion(RL_TMP.q4)).multiply(RL_TMP.q5.setFromAxisAngle(RL_TMP.a1.set(1, 0, 0), -tilt));
+      pr.quaternion.copy(h.getWorldQuaternion(RL_TMP.q6).invert().multiply(want));
+      const palm = realPalm(R, 1, RL_TMP.p1), down = RL_TMP.a2.set(0, -0.045, 0.015).applyQuaternion(want);
+      palm.add(down); h.worldToLocal(palm); pr.position.copy(palm);
+    }
     for (let k = 0; k < R.hide.length; k++) R.hide[k].visible = false;
     // fingers close around anything in the hand (cups, food, instruments, phones, the skateboard)
     const K = V.skate, carry = !!(K && K.visible && K.position.y > 0.5);
     for (let i = 0; i < 2; i++) {
-      let hold = (i === 1 && carry) || !!(V.gtr && V.gtr.visible) || !!(V.egtr && V.egtr.visible); if (!hold) V.hands[i].children.forEach(c => { if (c.visible && !c.isBone) hold = true; });
+      let hold = (i === 1 && carry) || !!(V.gtr && V.gtr.visible) || !!(V.egtr && V.egtr.visible) || realFist(w); if (!hold) V.hands[i].children.forEach(c => { if (c.visible && !c.isBone) hold = true; });
       const tgt = hold ? 1 : 0; R.grip[i] += (tgt - R.grip[i]) * 0.35;
       const gk = R.grip[i];
       R.fing[i].forEach(f => { f.b.quaternion.copy(f.q0); if (f.th) { if (gk > 0.01) f.b.rotateY((i ? -1 : 1) * 0.35 * gk); } else f.b.rotateZ(-(f.k === 1 ? 0.75 : 0.95) * gk); });
@@ -7811,17 +8047,6 @@ function main(){
       const pc = realPalm(R, 1, RL_TMP.v1); K.parent.updateMatrixWorld(true); K.parent.worldToLocal(pc);
       K.rotation.set(0, 0, -Math.PI / 2); K.updateMatrix(); const grip = RL_TMP.v2.set(-0.112, 0.1, 0).applyQuaternion(K.quaternion); K.position.copy(pc).sub(grip);
     }
-    // guitars: the body sits under the strumming hand, the neck points to the other hand
-    [[V.gtr, 0.01, 0.045], [V.egtr, 0.02, 0.03]].forEach(([G, sy, sz]) => {
-      if (!G || !G.visible || !G.parent) return;
-      const hs = realPalm(R, 1, RL_TMP.v1), hf = realPalm(R, 0, RL_TMP.v2); G.parent.updateMatrixWorld(true); G.parent.worldToLocal(hs); G.parent.worldToLocal(hf);
-      const Y = RL_TMP.v3.copy(hf).sub(hs); if (Y.lengthSq() < 1e-6) return; Y.normalize();
-      const Z = RL_TMP.v4.set(0, 0, 1); Z.addScaledVector(Y, -Z.dot(Y)); if (Z.lengthSq() < 1e-6) return; Z.normalize();
-      const X = RL_TMP.v5.crossVectors(Y, Z).normalize();
-      RL_TMP.m.makeBasis(X, Y, Z); G.quaternion.setFromRotationMatrix(RL_TMP.m);
-      const pt = RL_TMP.v6.set(0, sy, sz).multiply(G.scale).applyQuaternion(G.quaternion);
-      G.position.copy(hs).sub(pt).addScaledVector(Z, -0.035);
-    });
     R.sc.updateMatrixWorld(true);
     R.dirty = true;
   }
@@ -8454,7 +8679,8 @@ function main(){
     const V = w.v, e = w.emote && w.mode !== 'walk' ? w.emote.type : null, sit = w.mode === 'sit', k = stInfo(w).key, still = w.mode !== 'walk' && !e && !(w.hit > 0);
     if (still && k === 'help') { V.arms[1].rotation.x = -0.15; V.arms[1].rotation.z = 2.75 + Math.sin(t * 7) * 0.22; }
     if (still && k === 'call') { V.arms[0].rotation.x = -0.35; V.arms[0].rotation.z = -0.3; }
-    V.knees.forEach((kn, i) => { kn.rotation.x = sit ? 1.5 : Math.max(0, V.legs[i].rotation.x) * 1.2 + 0.04; });
+    if (w.mode === 'walk' && !w._skRide) { const c = Math.cos(t * 8.4); V.knees[0].rotation.x = 0.1 + Math.pow(Math.max(0, -c), 1.3) * 0.95; V.knees[1].rotation.x = 0.1 + Math.pow(Math.max(0, c), 1.3) * 0.95; }   // the swinging leg bends at the knee, the standing leg stays almost straight
+    else V.knees.forEach((kn, i) => { kn.rotation.x = sit ? 1.5 : Math.max(0, V.legs[i].rotation.x) * 1.2 + 0.04; });
     let el = [-0.3, -0.3];
     if (sit && w.at === w.desk && !e && k !== 'meeting') el = [-1.15, -1.15];
     else if (w.mode === 'walk') el = [-0.45, -0.45];
@@ -13021,9 +13247,10 @@ function main(){
     V.root.position.set(w.x, 0, w.z); V.root.rotation.y = w.yaw;
     sweetPos(w, dt);
     if (w.mode === 'walk') {
-      const ph = t * 8.4, s = Math.sin(ph) * 0.55;
-      V.legs[0].rotation.x = s; V.legs[1].rotation.x = -s; V.arms[0].rotation.x = -s * 0.7; V.arms[1].rotation.x = s * 0.7;
-      V.body.position.y = Math.abs(Math.cos(ph)) * 0.026; V.head.rotation.set(-0.03, -Math.sin(ph) * 0.06, Math.sin(ph * 0.5) * 0.02);
+      const ph = t * 8.4, s = Math.sin(ph) * 0.5;
+      V.legs[0].rotation.x = s - 0.05; V.legs[1].rotation.x = -s - 0.05; V.arms[0].rotation.x = -s * 0.6; V.arms[1].rotation.x = s * 0.6;
+      V.arms[0].rotation.z = -0.07; V.arms[1].rotation.z = 0.07;   // arms swing just clear of the hips
+      V.body.position.y = 0.012 + Math.abs(Math.cos(ph)) * 0.018; V.head.rotation.set(-0.03, -Math.sin(ph) * 0.06, Math.sin(ph * 0.5) * 0.02);
     } else if (w.mode === 'sit') {
       const sitY = (w.at ? w.at.sit : 0.2) + SADJ;
       V.legs[0].rotation.x = V.legs[1].rotation.x = -1.45;
@@ -13065,7 +13292,7 @@ function main(){
     try { simsTick(w, t); } catch (e) {}
     if (V.hg && V.hk !== 1) V.hg.position.y = V.body.position.y < -0.04 ? (1 - V.hk) * (V.body.position.y + HIP) : 0;   // sitting/lying: keep the hips on the seat whatever the height
     if (V.cape) V.cape.rotation.x = w.mode === 'walk' ? 0.38 + Math.sin(elapsed * 9 + w.i) * 0.08 : w.mode === 'sit' ? 0.15 : 0.06 + Math.sin(elapsed * 1.5 + w.i) * 0.03;
-    realPost(V, w.mode === 'sit');
+    realPost(V, w.mode === 'sit', w);
   }
   function bubbleHTML(w) {
     const sp = !habbo && w.speech && w.speech.until > Date.now();
@@ -13697,7 +13924,7 @@ function main(){
       const kind = (GYM.dls || []).indexOf(B) > -1 ? 'deadlift' : 'squat', w = B.spot.by && byId[B.spot.by], on = w && w._gym === kind && w.v.hands;
       if (on) {
         w.v.root.updateMatrixWorld(true);
-        if (kind === 'squat') { gymV1.set(0, 1.37, -0.13); w.v.body.localToWorld(gymV1); B.g.position.copy(gymV1); }
+        if (kind === 'squat') { if (w.v.real) realW(w.v.real, 0, w.v.real.neckY - 0.05, w.v.real.neckZ - 0.075, gymV1); else { gymV1.set(0, 1.37, -0.13); w.v.body.localToWorld(gymV1); } B.g.position.copy(gymV1); }
         else { w.v.hands[0].getWorldPosition(gymV1); w.v.hands[1].getWorldPosition(gymV2); B.g.position.set((gymV1.x + gymV2.x) / 2, Math.max(0.22, (gymV1.y + gymV2.y) / 2 - 0.03), (gymV1.z + gymV2.z) / 2); }
         B.g.rotation.y = w.yaw;
       } else { const r = B.rest, f = Math.min(1, dt * 6); B.g.position.x += (r[0] - B.g.position.x) * f; B.g.position.y += (r[1] - B.g.position.y) * f; B.g.position.z += (r[2] - B.g.position.z) * f; B.g.rotation.y *= 1 - f; }
@@ -14223,11 +14450,13 @@ function main(){
     const root = w.v.root; root.updateMatrixWorld(true);
     const g = new THREE.Group(); g.raycast = () => {}; scene.add(g);
     const parts = [];
-    root.traverse(o => {
-      if (!o.isMesh || o.userData.outline) return;
-      for (let p = o; p && p !== root; p = p.parent) if (!p.visible) return;
-      const c = new THREE.Mesh(o.geometry, o.material); o.matrixWorld.decompose(c.position, c.quaternion, c.scale);
-      c.castShadow = true; c.layers.mask = o.layers.mask; c.raycast = () => {};
+    const srcs = [];
+    if (w.v.real) realScatterMeshes(w.v).forEach(it => srcs.push(it));
+    else root.traverse(o => { if (!o.isMesh || o.userData.outline) return; for (let p = o; p && p !== root; p = p.parent) if (!p.visible) return; srcs.push({ src: o }); });
+    srcs.forEach(it => {
+      const o = it.src;
+      const c = it.mesh || new THREE.Mesh(o.geometry, o.material); if (!it.mesh) o.matrixWorld.decompose(c.position, c.quaternion, c.scale);
+      c.castShadow = true; c.layers.mask = (o || root.children[0] || root).layers.mask; c.raycast = () => {};
       const dx = c.position.x - w.x, dz = c.position.z - w.z;
       const v = new THREE.Vector3(dx * 7 + (Math.random() - 0.5) * 4, 2.5 + Math.random() * 4, dz * 7 + (Math.random() - 0.5) * 4);
       const av = new THREE.Vector3((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16);
@@ -15026,20 +15255,25 @@ function main(){
   }
   function carryPose(w) {
     const V = w.v, C = w.carriedBy;
-    if (C) {
-      const R = C.v.root;
-      V.root.position.set(R.position.x, 1.18, R.position.z); V.root.rotation.y = R.rotation.y + Math.PI / 2;
-      V.body.rotation.set(0, 0, Math.PI / 2); V.body.position.set(0, 0, 0);
-      const k = elapsed * 11 + w.i;
-      V.legs[0].rotation.x = Math.sin(k) * 0.7; V.legs[1].rotation.x = -Math.sin(k) * 0.7;
-      V.arms[0].rotation.x = -1.2 + Math.sin(k * 1.3) * 0.8; V.arms[1].rotation.x = -1.2 - Math.sin(k * 1.3) * 0.8;
-      V.head.rotation.set(0, 0, Math.sin(k * 0.5) * 0.2); w._carried = true; return;
+    if (C) {   // riding on someone's shoulders
+      const R = C.v.root, CV = C.v, k = elapsed * 2.2 + w.i, hk = V.hk || 1;
+      let nx = R.position.x, ny = 1.42 * (CV.hk || 1), nz = R.position.z;
+      if (CV.real && CV.real.bones.neck_01) { CV.real.bones.neck_01.getWorldPosition(RL_TMP.v1); nx = RL_TMP.v1.x; ny = RL_TMP.v1.y; nz = RL_TMP.v1.z; }
+      const back = 0.05, yaw = R.rotation.y;
+      V.root.position.set(nx - Math.sin(yaw) * back, ny + 0.04 - HIP * hk, nz - Math.cos(yaw) * back); V.root.rotation.y = yaw;
+      V.body.rotation.set(-0.08, 0, Math.sin(k) * 0.03); V.body.position.set(0, 0, 0);
+      V.legs[0].rotation.set(-1.4, 0, -0.5); V.legs[1].rotation.set(-1.4, 0, 0.5); V.knees[0].rotation.x = 1.5; V.knees[1].rotation.x = 1.5;
+      const wave = Math.floor(elapsed / 4 + w.i) % 3 === 0;
+      V.arms[0].rotation.set(-0.95, 0, 0.25); V.elbows[0].rotation.x = -0.8;
+      if (wave) { V.arms[1].rotation.set(0, 0, 2.7 + Math.sin(elapsed * 9) * 0.25); V.elbows[1].rotation.x = -0.3; }
+      else { V.arms[1].rotation.set(-0.95, 0, -0.25); V.elbows[1].rotation.x = -0.8; }
+      V.head.rotation.set(0.05, Math.sin(k * 0.7) * 0.35, 0); w._carried = true; return;
     }
     if (w.flying) return;
-    if (w._carried) { w._carried = false; V.root.position.y = 0; V.body.rotation.set(0, 0, 0); }
-    if (w.carrying) {
-      V.arms[0].rotation.x = -3.0; V.arms[1].rotation.x = -3.0; V.arms[0].rotation.z = -0.25; V.arms[1].rotation.z = 0.25;
-      V.elbows[0].rotation.x = -0.35; V.elbows[1].rotation.x = -0.35;
+    if (w._carried) { w._carried = false; V.root.position.y = 0; V.body.rotation.set(0, 0, 0); V.legs.forEach(l => l.rotation.set(0, 0, 0)); V.knees.forEach(kk => { kk.rotation.x = 0; }); }
+    if (w.carrying) {   // holding the shins of the person on your shoulders (the realistic arms reach for them exactly)
+      V.arms[0].rotation.set(-2.2, 0, -0.35); V.arms[1].rotation.set(-2.2, 0, 0.35);
+      V.elbows[0].rotation.x = -1.3; V.elbows[1].rotation.x = -1.3;
     }
   }
 
@@ -16683,7 +16917,7 @@ function main(){
     if (V.cape) V.cape.rotation.x = 0.12 + Math.sin(t * 2) * 0.05;
     realPost(V, false);
     WD.pr.render(WD.ps, WD.pc);
-    for (let i = 0; i < (REAL.ok && REAL.on ? 1 : 3) && WD.thQ.length; i++) wdThumbNext();
+    for (let i = 0; i < 3 && WD.thQ.length; i++) wdThumbNext();
   }
   // thumbnails: render each item on your current look
   const WD_FRAME = { hair: [1.58, 0.55, 1.75], hat: [1.65, 0.62, 2.15], top: [1.1, 0.85, 3.9], bottom: [0.62, 0.8, 4.1], suit: [1.0, 1.15, 6.2] };
@@ -16693,7 +16927,7 @@ function main(){
     if (WD.th[job.key]) { wdPaintThumb(job); return; }
     if (!WD.tr) { const c = document.createElement('canvas'); WD.tr = wdRenderer(c, 96, 96, true); WD.ts = new THREE.Scene(); wdLights(WD.ts); WD.tc = new THREE.PerspectiveCamera(22, 1, 0.1, 50); }
     const L = Object.assign({}, me.look); wdApplyTo(L, job.f, job.id); if (job.f === 'hair') L.hat = 'none';
-    let v; try { v = wdMake(L, WD.ts); } catch (e) { return; }
+    let v; const rOn = REAL.on; REAL.on = false; try { v = wdMake(L, WD.ts); } catch (e) { REAL.on = rOn; return; } REAL.on = rOn;   // thumbnails stay quick (the big preview shows the realistic person)
     const fr = WD_FRAME[job.f] || WD_FRAME.top, a = job.f === 'hair' ? 0.5 : 0.42;
     v.root.rotation.y = a; WD.tc.position.set(0, fr[0] + 0.08, fr[2]); WD.tc.lookAt(0, fr[0], 0); WD.tc.updateProjectionMatrix();
     WD.tr.render(WD.ts, WD.tc);
