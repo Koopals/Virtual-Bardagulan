@@ -10,6 +10,7 @@
 //   MAX_PER_ROOM      how many people fit in one room (default 60, enough for a full town hall)
 //   YOUTUBE_API_KEY   optional: a YouTube Data API key, turns on song search in the Music menu
 //   (chat images need no setting: pasted images are kept in memory for 2 days)
+//   HISTORY_CLEARED_AT  wipe the chat history: every message sent before this date and time is deleted everywhere, e.g. 2026-12-02T03:22:00+08:00
 //   HISTORY_FILE      where chat history (the last 2 days) is saved; default chat-history.json next to this file, 'off' to keep it in memory only
 
 const http = require('http');
@@ -163,7 +164,9 @@ const histStore = HIST_FILE ? {
   load: () => { try { return JSON.parse(fs.readFileSync(HIST_FILE, 'utf8')); } catch (e) { return null; } },
   save: obj => { try { const tmp = HIST_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(obj)); fs.renameSync(tmp, HIST_FILE); } catch (e) { console.warn('Could not save chat history: ' + e.message); } }
 } : null;
-const hub = createHub({ maxPerRoom: MAX_PER_ROOM, newId: () => crypto.randomBytes(6).toString('hex'), passFor: passFor, hash: hash, safeEqual: safeEqual, store: histStore });
+// 🗑️ the chat history was cleared on 2 Dec 2026, 3:22 AM (Manila time); HISTORY_CLEARED_AT can set a later moment
+const HIST_CLEARED = Math.max(1796152920000, Date.parse(String(process.env.HISTORY_CLEARED_AT || '').trim()) || 0);
+const hub = createHub({ histCut: HIST_CLEARED, maxPerRoom: MAX_PER_ROOM, newId: () => crypto.randomBytes(6).toString('hex'), passFor: passFor, hash: hash, safeEqual: safeEqual, store: histStore });
 setInterval(() => hub.flush(), 20000);
 ['SIGTERM', 'SIGINT'].forEach(sig => process.on(sig, () => { try { hub.flush(); } catch (e) {} process.exit(0); }));
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });

@@ -88,6 +88,7 @@ A pixel-hotel style virtual office that runs in the browser. Real people open th
 ## Latest changes
 - **Three looks to choose from** (Customize → Body, face & extras → How people look): 🏨 Pixel people (default), 🎨 Pixel pack pictures, 🧍 Realistic.
 - **Hairstyles fixed:** shaved and faded sides are now an even stubble layer that follows the round head (no pale patches). Buzz cut, mohawk, undercut, cornrows and the fades look like their names. Also improved: box braids and dreads (no cage, no green tips), pompadours (one swept-up quiff), man bun and top knot (dark hair ties), ponytails (thicker tail), long waves, and part lines. Long hair now covers the ears.
+- **🗑️ Chat history cleared (2 Dec 2026, 3:22 AM):** every office chat message sent before then is deleted from the server and from everyone's browser, and pages can't put old messages back. To clear it again later, set `HISTORY_CLEARED_AT` on Render (for example `2026-12-05T09:00:00+08:00`) and redeploy.
 - **💞 Sweet dance fixed:** pixel people now hold both hands, close together, and sway. Walking over to someone far away no longer gives up after 12 seconds. If they move, you follow them. Office and Hallway count as the same room. If it can't reach them, it tells you why.
 
 ## Files

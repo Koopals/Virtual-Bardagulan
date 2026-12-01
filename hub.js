@@ -54,7 +54,8 @@ function createHub(opts) {
 
   // 📜 chat history: everyone's public messages from the last 2 days, per room (whispers and the Harbour room are never kept)
   const HIST_TTL = 48 * 3600 * 1000, HIST_MAX = 400, HIST_RX = ['👍', '❤️', '😂', '😮', '😢', '🎉', '🙏', '🔥', '👀', '💯', '👏', '😡'];
-  const store = opts.store || null;   // optional { load(), save(obj) } so history survives a restart
+  const store = opts.store || null;
+  const HIST_CUT = +opts.histCut || 0;   // 🗑️ chat history was cleared at this moment: nothing older is kept, shown or taken back from pages   // optional { load(), save(obj) } so history survives a restart
   const hist = new Map();
   let histDirty = false;
   const histMid = v => typeof v === 'string' && /^[A-Za-z0-9_-]{4,24}$/.test(v) ? v : '';
@@ -70,7 +71,7 @@ function createHub(opts) {
   }
   const histOf = name => { let h = hist.get(name); if (!h) { h = []; hist.set(name, h); } return h; };
   function histPrune(h) {
-    const cut = now() - HIST_TTL; let i = 0;
+    const cut = Math.max(now() - HIST_TTL, HIST_CUT); let i = 0;
     while (i < h.length && !(h[i].ts >= cut)) i++;
     if (i) { h.splice(0, i); histDirty = true; }
     if (h.length > HIST_MAX) { h.splice(0, h.length - HIST_MAX); histDirty = true; }
@@ -95,7 +96,7 @@ function createHub(opts) {
     for (const [k, h] of hist) { histPrune(h); if (h.length) o[k] = h; else hist.delete(k); }
     try { store.save(o); } catch (e) {}
   }
-  if (store) { try { const d = store.load(); if (d && typeof d === 'object') Object.keys(d).forEach(k => { if (!Array.isArray(d[k])) return; const h = d[k].map(it => histClean(it)).filter(Boolean).sort((a, b) => a.ts - b.ts); histPrune(h); if (h.length) hist.set(roomName(k), h); }); histDirty = false; } catch (e) {} }
+  if (store) { try { const d = store.load(); if (d && typeof d === 'object') Object.keys(d).forEach(k => { if (!Array.isArray(d[k])) return; const h = d[k].map(it => histClean(it)).filter(Boolean).sort((a, b) => a.ts - b.ts); histPrune(h); if (h.length) hist.set(roomName(k), h); }); histDirty = true; } catch (e) {} }
 
   const roomOf = name => {
     let r = rooms.get(name);
@@ -271,7 +272,7 @@ function createHub(opts) {
         c.state = cleanState(m.state);
         const peers = [...room.clients.values()].map(p => ({ id: p.id, state: p.state }));
         room.clients.set(c.id, c);
-        send(c, { t: 'welcome', id: c.id, room: name, peers: peers, music: room.music, movie: room.movie || null, games: room.games, bill: room.bill || null, arc: arcView(room), th: room.th && room.th.by ? { by: room.th.by, title: room.th.title } : null, hall: hallView(room.hall || (room.hall = newHall())), token: issueToken(c, name), locked: !!need, admin: !!passFor(name) });
+        send(c, { t: 'welcome', id: c.id, room: name, peers: peers, music: room.music, movie: room.movie || null, games: room.games, bill: room.bill || null, arc: arcView(room), th: room.th && room.th.by ? { by: room.th.by, title: room.th.title } : null, hall: hallView(room.hall || (room.hall = newHall())), token: issueToken(c, name), locked: !!need, admin: !!passFor(name), histCut: HIST_CUT });
         send(c, { t: 'hist', items: histView(name) });
         broadcast(room, { t: 'join', id: c.id, state: c.state }, c.id);
         return;
@@ -281,7 +282,7 @@ function createHub(opts) {
       if (!room) return;
       if (m.t === 'hseed') {   // after a restart, each person puts back their own messages from the last 2 days (once per visit)
         if (c.seeded || !Array.isArray(m.items)) return; c.seeded = true;
-        const cut = t - HIST_TTL, added = [];
+        const cut = Math.max(t - HIST_TTL, HIST_CUT), added = [];
         m.items.slice(0, 80).forEach(x => { const it = histClean(x, c.id); if (!it || it.ts < cut || it.ts > t + 300000) return; if (it.ts > t) it.ts = t; it.rx = {}; if (histAdd(c.room, it)) added.push(it); });
         if (added.length) broadcast(room, { t: 'hist', items: added, add: true }, c.id);
         return;
