@@ -6851,6 +6851,11 @@ function main(){
   const mOutline = (() => { try { return new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uRes: { value: new THREE.Vector2(800, 600) }, uPx: { value: 1.0 } },
       vertexShader: 'uniform vec2 uRes; uniform float uPx;\nvoid main() { vec4 c = projectionMatrix * modelViewMatrix * vec4(position, 1.0); vec4 c2 = projectionMatrix * modelViewMatrix * vec4(position + sign(position) * 0.01, 1.0);\n  vec2 d = (c2.xy / c2.w - c.xy / c.w) * uRes; float L = length(d); if (L > 1e-6) c.xy += (d / L) / uRes * 2.0 * uPx * c.w; gl_Position = c; }',
       fragmentShader: 'void main() { gl_FragColor = vec4(0.09, 0.07, 0.12, 1.0); }' }); } catch (e) { return new THREE.MeshBasicMaterial({ color: 0x17121f, side: THREE.BackSide }); } })();
+  // hair (and beards): an outline only round the outside. The outline is pushed back in depth, so where it would sit over the face or another
+  // clump of hair it stays hidden; against the room behind it still shows, like hand-drawn sprite hair
+  const mOutlineHair = (() => { try { if (!mOutline.uniforms) return mOutline; return new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uRes: mOutline.uniforms.uRes, uPx: mOutline.uniforms.uPx, uBias: { value: 0.32 } },
+      vertexShader: 'uniform vec2 uRes; uniform float uPx; uniform float uBias;\nvoid main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vec4 c = projectionMatrix * mv; vec4 c2 = projectionMatrix * modelViewMatrix * vec4(position + sign(position) * 0.01, 1.0);\n  vec2 d = (c2.xy / c2.w - c.xy / c.w) * uRes; float L = length(d); if (L > 1e-6) c.xy += (d / L) / uRes * 2.0 * uPx * c.w;\n  vec4 cb = projectionMatrix * (mv - vec4(0.0, 0.0, uBias, 0.0)); c.z = cb.z / cb.w * c.w; gl_Position = c; }',
+      fragmentShader: 'void main() { gl_FragColor = vec4(0.09, 0.07, 0.12, 1.0); }' }); } catch (e) { return mOutline; } })();
   const OLV = new THREE.Vector2();
   function olRes(r) { try { if (mOutline.uniforms && r && r.getDrawingBufferSize) { r.getDrawingBufferSize(OLV); if (OLV.x > 0) mOutline.uniforms.uRes.value.copy(OLV); } } catch (e) {} }
   const mIris = M(0x2a1c14, { roughness: 0.25 }), mMouth = M(0x7a2e33, { roughness: 0.6 }), mHatR = M(0xd6262f, { roughness: 0.85 }), mHatW = M(0xffffff, { roughness: 1 }), mGlassF = M(0x1f2126, { roughness: 0.4, metalness: 0.3 }), mString = M(0xf2f2f2);
@@ -9563,7 +9568,7 @@ function main(){
       const mx = Math.max(ex, ey, ez), mn = Math.min(ex, ey, ez);
       if (!(mx >= 0.045) || !(mn >= 0.004)) return;
       const t = Math.min(0.016, Math.max(0.005, mn * 0.4));
-      const ol = new THREE.Mesh(g, mOutline); ol.scale.set((ex + t) / ex, (ey + t) / ey, (ez + t) / ez);
+      const ol = new THREE.Mesh(g, m.material === mH ? mOutlineHair : mOutline); ol.scale.set((ex + t) / ex, (ey + t) / ey, (ez + t) / ez);
       ol.userData.outline = true; ol.castShadow = false; ol.visible = habbo; ol.raycast = () => {};
       m.add(ol); outlines.push(ol);
     });
