@@ -84,6 +84,12 @@ A pixel-hotel style virtual office that runs in the browser. Real people open th
 - **Slap fights:** get slapped 3 times in a few seconds and you fall over for a moment.
 - **Rooms:** add `?room=yourteam` to the link to get a separate office. Use the **🔗 Copy invite link** button.
 
+
+## Latest changes
+- **Three looks to choose from** (Customize → Body, face & extras → How people look): 🏨 Pixel people (default), 🎨 Pixel pack pictures, 🧍 Realistic.
+- **Hairstyles fixed:** shaved and faded sides are now an even stubble layer that follows the round head (no pale patches). Buzz cut, mohawk, undercut, cornrows and the fades look like their names. Also improved: box braids and dreads (no cage, no green tips), pompadours (one swept-up quiff), man bun and top knot (dark hair ties), ponytails (thicker tail), long waves, and part lines. Long hair now covers the ears.
+- **💞 Sweet dance fixed:** pixel people now hold both hands, close together, and sway. Walking over to someone far away no longer gives up after 12 seconds. If they move, you follow them. Office and Hallway count as the same room. If it can't reach them, it tells you why.
+
 ## Files
 
 | File | What it is |
