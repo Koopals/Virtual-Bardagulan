@@ -6837,9 +6837,9 @@ function main(){
   const SKINS = [0xffe2cc, 0xf5cdaa, 0xe6b38d, 0xc78c60, 0x9b6542, 0x6b4328];
   const HAIRC = [0x1d1a1a, 0x3b2418, 0x6b4226, 0xa8703f, 0xe0b46a, 0xb8462f, 0x9aa0a8, 0x7a5cc9, 0xf2e6c8, 0xe36f9a, 0x3a8fd6, 0x2f8a6a, 0xffffff, 0xd6262f];
   const TOPC = [0xff7a6b, 0x8f6fe0, 0x4f9a5a, 0x3d63b8, 0x2b2d33, 0xd9a440, 0x3aa7a0, 0xe36f9a, 0xeeeeee, 0x8a5a3c, 0xffb6c8, 0xc9a6ff, 0xffe27a, 0xb8e3ff, 0xa3243f, 0x9ed9a0,
-    0x5b6b3a, 0xc8b08a, 0x24305e, 0x4a6fa5, 0x1c1c22, 0x24407a, 0x5a2f82, 0xf28c28, 0x6b4226, 0xf4f4f4];
+    0x5b6b3a, 0xc8b08a, 0x24305e, 0x4a6fa5, 0x1c1c22, 0x24407a, 0x5a2f82, 0xf28c28, 0x6b4226, 0xf4f4f4, 0xa9d6c9, 0x6f7378, 0x7d8a3a];
   const PANTSC = [0x2d3340, 0x3b4f7a, 0x5b5f66, 0x6b5440, 0x1c1c22, 0xe36f9a, 0x8f6fe0, 0xeeeeee, 0x3aa7a0, 0xd6262f, 0xffb6c8, 0xd9a440,
-    0x4a6fa5, 0x7a9cc6, 0xc8b08a, 0x5b6b3a, 0x9aa0a8, 0x2b2d33, 0xa3243f];
+    0x4a6fa5, 0x7a9cc6, 0xc8b08a, 0x5b6b3a, 0x9aa0a8, 0x2b2d33, 0xa3243f, 0xa9d6c9];
   const ACC = [0x8c9096, 0x2b2d33, 0xff7a6b, 0x3d63b8, 0xd9a440, 0x4f9a5a, 0xe36f9a, 0xffffff, 0x8f6fe0, 0xffd23f, 0x8a5a3c, 0xd6262f, 0x5b6b3a, 0x24305e, 0x1c1c22, 0xc8b08a, 0xf28c28];
   // ---- wardrobe catalog: [group, icon, [[id, name, recipe?], ...]] (no recipe = an original style) ----
   const HAIR_GROUPS = [
@@ -6988,6 +6988,14 @@ function main(){
       ['ninjagarb', 'Ninja Garb', { sl: 'long', coll: 'v', col: 0x1c1c22, det: { obi: 'user' }, ac: 0xa3243f }],
       ['piratecoat', 'Pirate Coat', { sl: 'long', coll: 'lapel', len: 'coat', open: 0xf4f4f4, det: { trim: 1, sash: 'red', belt: 1 }, ac: 0xa3243f }],
       ['monkrobe', 'Monk Robe', { sl: 'long', coll: 'v', len: 'robe', det: { obi: 'shade' }, ac: 0xf28c28 }]]],
+    ['Everyday & work', '🧑‍🍳', [
+      ['apronshirt', 'Shirt & Work Apron', { sl: 'roll', coll: 'shirt', col: 0xf4f4f2, det: { apron: 'user', buttons: 1 }, ac: 0x6f7378 }],
+      ['scrubs', 'Scrubs Top', { sl: 'short', coll: 'v', det: { pocket: 1, badge: 1 }, ac: 0xa9d6c9 }],
+      ['leatherblazer', 'Leather Blazer & Tie', { sl: 'long', coll: 'lapel', open: 0xf4f4f4, shine: 1, det: { tie: 1, tiec: 0x1c1c22, hippock: 1 }, ac: 0x8a5a3c }],
+      ['hawaiiopen', 'Open Hawaiian Shirt', { sl: 'short', coll: 'shirt', open: 0xf4f4f4, det: { floral: 1 }, ac: 0xf28c28 }],
+      ['leopardcoat', 'Faux Fur Leopard Coat', { sl: 'long', coll: 'lapel', len: 'coat', pat: 'leopard', open: 0x5b5f66, det: { fur: 'shade' }, ac: 0xc8b08a }],
+      ['furcollarcoat', 'Long Coat with Fur Collar', { sl: 'long', coll: 'lapel', len: 'long', open: 0x6b5440, det: { fur: 0xd8c6a8, buttons2: 1, furcuff: 1 }, ac: 0x6b4226 }],
+      ['maxidress', 'Striped Maxi Dress', { sl: 'none', coll: 'v', len: 'robe', dress: 1, hlen: 0.64, slit: 1, pat: 'pinstripe', det: { waistband: 1 }, ac: 0x24407a }]]],
     ['More', '⭐', [['sweater', 'Sweater'], ['blouse', 'Blouse'], ['dress', 'Dress'], ['cardigan', 'Cardigan'], ['jacket', 'Zip Jacket'], ['overalls', 'Overall Top'], ['hawaii', 'Hawaiian Shirt'], ['swim', 'Swimsuit']]]];
   const BOTTOM_GROUPS = [
     ['Pants', '👖', [
@@ -7008,7 +7016,8 @@ function main(){
       ['camopants', 'Camouflage Pants', { k: 'pants', pat: 'camo', cargo: 1, ac: 0x5b6b3a }],
       ['overallpants', 'Overalls', { k: 'pants', pat: 'denim', bib: 1, ac: 0x4a6fa5 }],
       ['leggings', 'Leggings', { k: 'pants', fit: 'skinny', ac: 0x1c1c22 }],
-      ['tights', 'Tights', { k: 'pants', fit: 'tight', ac: 0x1c1c22 }]]],
+      ['tights', 'Tights', { k: 'pants', fit: 'tight', ac: 0x1c1c22 }],
+      ['scrubpants', 'Scrub Pants', { k: 'pants', ac: 0xa9d6c9 }]]],
     ['Shorts', '🩳', [
       ['denimshorts', 'Denim Shorts', { k: 'shorts', pat: 'denim', ac: 0x7a9cc6 }],
       ['cargoshorts', 'Cargo Shorts', { k: 'shorts', cargo: 1, ac: 0xc8b08a }],
@@ -7084,6 +7093,8 @@ function main(){
       if (kind === 'plaid') { x.globalAlpha = 0.5; x.fillStyle = hx(shade(c, 0.5)); [4, 36].forEach(p => { x.fillRect(p, 0, 12, h); x.fillRect(0, p, w, 12); }); x.globalAlpha = 0.75; x.fillStyle = hx(shade(c, 1.7)); [26, 58].forEach(p => { x.fillRect(p, 0, 2, h); x.fillRect(0, p, w, 2); }); x.globalAlpha = 1; }
       else if (kind === 'camo') { const cs = [shade(c, 0.62), shade(c, 1.3), 0x3a3022, shade(c, 0.85)]; for (let i = 0; i < 20; i++) { x.fillStyle = hx(cs[i % 4]); x.beginPath(); x.ellipse(rr() * 64, rr() * 64, 5 + rr() * 9, 3 + rr() * 6, rr() * 3, 0, Math.PI * 2); x.fill(); } }
       else if (kind === 'chain') { x.strokeStyle = hx(shade(c, 0.55)); x.lineWidth = 1.5; for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(i * 8 + (j % 2) * 4, j * 8 + 4, 3, 0, Math.PI * 2); x.stroke(); } }
+      else if (kind === 'leopard') { for (let i = 0; i < 14; i++) { const cx = rr() * 64, cy = rr() * 64, r = 3 + rr() * 3; x.fillStyle = hx(shade(c, 1.12)); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#2a1a10'; x.lineWidth = 1.6; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(cx, cy, r + 0.8, k * 1.6, k * 1.6 + 1.1); x.stroke(); } } }
+      else if (kind === 'pinstripe') { x.fillStyle = hx(shade(c, 1.9)); for (let i = 0; i < 64; i += 8) x.fillRect(i, 0, 2, 64); }
       else if (kind === 'denim') { x.strokeStyle = hx(shade(c, 1.25)); x.globalAlpha = 0.45; x.lineWidth = 1; for (let i = -64; i < 64; i += 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); } x.globalAlpha = 1; }
       else if (kind === 'stars') { x.fillStyle = '#ffd23f'; for (let i = 0; i < 9; i++) { const px = rr() * 58 + 3, py = rr() * 58 + 3; x.fillRect(px, py - 3, 2, 7); x.fillRect(px - 3, py, 7, 2); } }
       else if (kind === 'pleat') { x.fillStyle = hx(shade(c, 0.68)); for (let i = 0; i < 64; i += 8) x.fillRect(i, 0, 2, h); }
@@ -7093,7 +7104,7 @@ function main(){
     PATC[key] = t; return t;
   }
   const patMat = (kind, c, o) => { const m = M(0xffffff, Object.assign({ roughness: 0.88, map: patTex(kind, c) }, o || {})); m.userData.pc = c; m.userData.pk = kind; return m; };
-  const EXTRAS = [['santa', '🎅 Santa hat'], ['glasses', '👓 Glasses'], ['cap', '🧢 Cap'], ['headphones', '🎧 Headphones'], ['beard', '🧔 Beard'], ['shades', '🕶️ Sunglasses'], ['wheelchair', '🦽 Wheelchair'], ['skate', '🛹 Skateboard']];
+  const EXTRAS = [['santa', '🎅 Santa hat'], ['glasses', '👓 Glasses'], ['cap', '🧢 Cap'], ['headphones', '🎧 Headphones'], ['beard', '🧔 Beard'], ['shades', '🕶️ Sunglasses'], ['wheelchair', '🦽 Wheelchair'], ['skate', '🛹 Skateboard'], ['mustache', '👨 Mustache'], ['hoops', '💍 Hoop earrings']];
   const CURLS = (function () { const out = []; for (let k = 0; k < 40; k++) { const y = 1 - (k + 0.5) / 40 * 1.7, r = Math.sqrt(Math.max(0, 1 - y * y)), a = k * 2.39996; const p = [Math.cos(a) * r, y, Math.sin(a) * r]; if (p[1] < -0.55) continue; if (p[2] > 0.25 && p[1] < 0.45) continue; out.push(p); } return out; })();
   function part(geo, mat, x, y, z, par, sx, sy, sz) {
     const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
@@ -7729,12 +7740,80 @@ function main(){
     sc.updateMatrixWorld(true);
   }
 
+
+  // ---- 👜 bags, things in your hand, and ready-made characters ----
+  const BAGS = [['none', 'No bag'], ['crossbody', 'Crossbody Bag'], ['shoulder', 'Shoulder Bag'], ['messenger', 'Messenger Bag'], ['backpack', 'Backpack']];
+  const CARRIES = [['none', 'Nothing'], ['phone', 'Phone'], ['tablet', 'Tablet'], ['book', 'Folder'], ['cane', 'Walking Cane'], ['grocery', 'Grocery Bag'], ['firstaid', 'First-Aid Kit'], ['handbag', 'Handbag'], ['duffel', 'Duffel Bag']];
+  const ACC_GROUPS = [['Bags', '👜', BAGS.map(b => ['bag.' + b[0], b[1]])], ['In your hand', '✋', CARRIES.map(b => ['carry.' + b[0], b[1]])]];
+  const ACC_ITEMS = [].concat(...ACC_GROUPS.map(g => g[2]));
+  const PRESET_RESET = { suit: 'none', hat: 'none', glasses: false, shades: false, beard: false, mustache: false, hoops: false, cap: false, santa: false, headphones: false, bag: undefined, carry: undefined, shoes: undefined, shoeColor: undefined, bagColor: undefined, build: 'avg', height: undefined };
+  const CHAR_LOOKS = {
+    barista: { name: 'Barista', gender: 'm', skin: 0xe6b38d, hair: 'short', hairColor: 0x3b2418, mustache: true, top: 'apronshirt', topColor: 0x6f7378, bottom: 'jeans', pants: 0x3b4f7a, shoes: 'combat', shoeColor: 0x1c1c22 },
+    shopper: { name: 'Shopper', gender: 'f', skin: 0xffe2cc, hair: 'longstraight', hairColor: 0xe0b46a, hat: 'beanie', accent: 0x8c9096, shades: true, top: 'puffer', topColor: 0x3d63b8, bottom: 'jeans', pants: 0x9aa0a8, shoes: 'sandals', shoeColor: 0x9aa0a8, bag: 'crossbody', bagColor: 0x1c1c22, carry: 'grocery' },
+    detective: { name: 'Detective', gender: 'm', skin: 0xc78c60, hair: 'short', hairColor: 0x1d1a1a, beard: true, top: 'leatherblazer', topColor: 0x8a5a3c, bottom: 'dresspants', pants: 0x5b5f66, shoes: 'oxfords', shoeColor: 0x1c1c22, build: 'athletic' },
+    nurse: { name: 'Nurse', gender: 'f', skin: 0xc78c60, hair: 'bun', hairColor: 0x1d1a1a, top: 'scrubs', topColor: 0xa9d6c9, bottom: 'scrubpants', pants: 0xa9d6c9, shoes: 'clogs', shoeColor: 0xf2f2f0, carry: 'firstaid' },
+    wanderer: { name: 'Street Wanderer', gender: 'm', skin: 0xf5cdaa, hair: 'longlayer', hairColor: 0xb8462f, beard: true, top: 'leopardcoat', topColor: 0xc8b08a, bottom: 'pants', pants: 0x5b5f66, shoes: 'sneakers', shoeColor: 0x9aa0a8, bag: 'shoulder', bagColor: 0x8a5a3c, carry: 'duffel' },
+    student: { name: 'Student', gender: 'm', skin: 0xe6b38d, hair: 'classicpart', hairColor: 0x1d1a1a, glasses: true, top: 'windbreaker', topColor: 0x7d8a3a, bottom: 'jeans', pants: 0x3b4f7a, shoes: 'oxfords', shoeColor: 0x8a5a3c, bag: 'messenger', bagColor: 0x8a5a3c, carry: 'phone' },
+    schoolgirl: { name: 'Student (skirt)', gender: 'f', skin: 0xffe2cc, hair: 'longstraight', hairColor: 0x3b2418, top: 'leatherjacket', bottom: 'kilt', pants: 0x6b5440, shoes: 'kneesocks', shoeColor: 0x8a5a3c, bag: 'backpack', bagColor: 0x8a5a3c, build: 'slim', height: 160 },
+    grandma: { name: 'Grandma', gender: 'f', skin: 0xf5cdaa, hair: 'bun', hairColor: 0xffffff, glasses: true, top: 'furcollarcoat', topColor: 0x6b4226, bottom: 'pants', pants: 0x6b5440, shoes: 'kneeboots', shoeColor: 0x8a5a3c, bag: 'shoulder', bagColor: 0x2b2d33, carry: 'cane', height: 158 },
+    chill: { name: 'Chill Guy', gender: 'm', skin: 0x6b4328, hair: 'dreads', hairColor: 0x1d1a1a, beard: true, top: 'hawaiiopen', topColor: 0xf28c28, bottom: 'chinos', pants: 0x8f6fe0, shoes: 'sneakers', shoeColor: 0xf2f2f0, build: 'slim' },
+    summer: { name: 'Summer Style', gender: 'f', skin: 0x6b4328, hair: 'bun', hairColor: 0x1d1a1a, hoops: true, top: 'maxidress', topColor: 0x24407a, bottom: 'skirt', shoes: 'sandals', shoeColor: 0x8a5a3c, bag: 'shoulder', bagColor: 0xffd23f } };
+  const PRESET_GROUPS = [['Townsfolk', '🧑', Object.keys(CHAR_LOOKS).map(k => [k, CHAR_LOOKS[k].name])]];
+  const PRESET_ITEMS = PRESET_GROUPS[0][2];
+  function applyPreset(L, id) { const P = CHAR_LOOKS[id]; if (!P) return; Object.assign(L, PRESET_RESET); Object.keys(P).forEach(k => { if (k !== 'name') L[k] = P[k]; }); Object.keys(L).forEach(k => { if (L[k] === undefined) delete L[k]; }); }
+  // something held in the left hand (shown when standing or walking)
+  function makeCarry(kind, L) {
+    const g = new THREE.Group(), xm = [], m = (c, o) => { const mm = M(c, o || { roughness: 0.7 }); xm.push(mm); return mm; }, add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+    const bc = L.bagColor != null ? L.bagColor : 0x8a5a3c;
+    if (kind === 'phone') { add(RBX(0.012, 0.15, 0.075, 0.005), m(0x1c1c22, { roughness: 0.3 }), 0, -0.05, 0.03); }
+    else if (kind === 'tablet') { add(RBX(0.014, 0.25, 0.18, 0.006), m(0x2b2d33, { roughness: 0.3 }), 0, -0.1, 0.05); add(BX(0.002, 0.22, 0.155), m(0x3a4a5e, { roughness: 0.15 }), 0.008, -0.1, 0.05); }
+    else if (kind === 'book') { add(RBX(0.03, 0.3, 0.22, 0.004), m(0x24305e), 0, -0.11, 0.06); }
+    else if (kind === 'cane') { const mc2 = m(0x4a2c1a, { roughness: 0.5 }); const s = add(new THREE.CylinderGeometry(0.011, 0.011, 0.84, 8), mc2, 0, -0.42, 0.06); s.rotation.x = 0.12; const h = add(new THREE.TorusGeometry(0.035, 0.011, 6, 12, Math.PI), mc2, 0, 0.0, 0.03); h.rotation.y = Math.PI / 2; add(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 8), m(0x1c1c22), 0, -0.84, 0.11); }
+    else if (kind === 'grocery') { add(RBX(0.13, 0.28, 0.22, 0.01), m(0xb08a5a, { roughness: 0.95 }), 0, -0.2, 0.02); const gm = m(0x4f9a5a); [[-0.04, 0.02], [0.03, -0.04], [0.0, 0.05]].forEach(([a, b]) => { const l = add(new THREE.ConeGeometry(0.035, 0.16, 6), gm, a * 0.6, -0.02, b); l.rotation.z = a * 4; }); add(new THREE.SphereGeometry(0.04, 10, 8), m(0xd6262f), 0.02, -0.05, -0.05); }
+    else if (kind === 'firstaid') { add(RBX(0.09, 0.17, 0.24, 0.015), m(0x3aa7a0), 0, -0.13, 0.02); const w = m(0xffffff); add(BX(0.092, 0.07, 0.022), w, 0, -0.13, 0.02); add(BX(0.092, 0.022, 0.07), w, 0, -0.13, 0.02); add(BX(0.02, 0.03, 0.09), m(0x2b2d33), 0, -0.02, 0.02); }
+    else if (kind === 'handbag') { add(RBX(0.1, 0.17, 0.26, 0.02), m(bc, { roughness: 0.5 }), 0, -0.16, 0.03); const hd = add(new THREE.TorusGeometry(0.06, 0.008, 6, 14, Math.PI), m(shade(bc, 0.7)), 0, -0.07, 0.03); hd.rotation.y = Math.PI / 2; add(BX(0.102, 0.02, 0.04), m(0xd9b048, { roughness: 0.3, metalness: 0.6 }), 0, -0.13, 0.03); }
+    else if (kind === 'duffel') { const d = add(new THREE.SphereGeometry(0.15, 12, 10), m(0x1c1c22, { roughness: 0.35 }), 0, -0.2, 0.02); d.scale.set(0.75, 1.05, 0.9); add(new THREE.ConeGeometry(0.03, 0.08, 6), m(0x1c1c22, { roughness: 0.35 }), 0, -0.04, 0.02); }
+    g.userData.mats = xm; return g;
+  }
+
+  // strap of a bag across the body (front and back): crossbody/messenger go diagonally over one shoulder, a shoulder bag hangs off one shoulder, a backpack has two straps
+  function rlStrap(x, y, z, O, G) {
+    const b = O.bag, ax = Math.abs(x), zr = z - G.neckZ;
+    if (y > G.neckY - 0.002 || y < G.waistY - 0.03) return false;
+    if (b === 'crossbody' || b === 'messenger') { const yT = G.neckY - 0.005, yB = G.waistY - 0.02, xs = -0.075, xb = 0.13, xl = xs + (yT - y) / (yT - yB) * (xb - xs); return Math.abs(x - xl) * 0.93 < (b === 'messenger' ? 0.017 : 0.011); }
+    if (b === 'shoulder') { if (x > 0) return false; if (zr > 0 && y < G.chestY + 0.06) return false; return Math.abs(-x - 0.095) < 0.012; }
+    if (b === 'backpack') { if (zr > 0 && y < G.chestY - 0.13) return false; return Math.abs(ax - 0.075) < 0.015; }
+    return false;
+  }
+  // 1 apron cloth, 2 waist tie, 3 straps
+  function rlApron(x, y, z, G) {
+    const ax = Math.abs(x), zr = z - G.neckZ, yT = G.waistY + 0.085;
+    if (y >= yT && y < yT + 0.02) return 2;
+    if (y < G.waistY - 0.02) return 0;
+    if (zr > 0.01) {
+      if (y < yT) return ax < 0.15 ? 1 : 0;
+      const yb = G.chestY - 0.05, w = y < yb ? 0.15 - (y - yT) / (yb - yT) * 0.065 : 0.085;
+      if (y < G.chestY + 0.07) return ax < w ? 1 : 0;
+      return Math.abs(ax - 0.065) < 0.011 ? 3 : 0;
+    }
+    if (y > yT + 0.02 && y < G.neckY - 0.005) { const k = (y - yT) / (G.neckY - yT); return Math.abs(ax - (0.12 - k * 0.07)) < 0.011 ? 3 : 0; }
+    return 0;
+  }
+  // fur collar and cuffs
+  function rlFur(x, y, z, wa, u, O, G) {
+    const d = O.d; if (!d || d.fur < 0) return false;
+    if (wa > 0.5) return !!d.furcuff && u > 1.74 && u < 1.935;
+    const ax = Math.abs(x), zr = z - G.neckZ;
+    if (zr <= 0.02) return y > G.neckY - 0.06 && ax < 0.14;
+    if (!O.lapel || y < G.chestY - 0.14 || y > G.neckY + 0.01) return false;
+    const w = rlOpenW(y, O, G); return ax > w && ax < w + 0.06;
+  }
   // ================= 👕 clothing: every top, bottom and pair of shoes, with its real details =================
   const SHOE_GROUPS = [
     ['Everyday', '👟', [['auto', 'Match my outfit'], ['sneakers', 'Sneakers'], ['runners', 'Running Shoes'], ['hightops', 'High-Top Sneakers'], ['canvas', 'Canvas Shoes'], ['slipons', 'Slip-Ons']]],
     ['Smart', '👞', [['oxfords', 'Dress Shoes'], ['loafers', 'Loafers'], ['heels', 'High Heels'], ['flats', 'Ballet Flats']]],
-    ['Boots', '🥾', [['chelsea', 'Chelsea Boots'], ['combat', 'Combat Boots'], ['hiking', 'Hiking Boots'], ['cowboy', 'Cowboy Boots'], ['kneeboots', 'Knee-High Boots'], ['rainboots', 'Rain Boots']]],
-    ['Open', '🩴', [['sandals', 'Sandals'], ['flipflops', 'Flip-Flops'], ['slides', 'Slides'], ['barefoot', 'Barefoot']]]];
+    ['Boots', '🥾', [['chelsea', 'Chelsea Boots'], ['kneesocks', 'Ankle Boots + Knee Socks'], ['combat', 'Combat Boots'], ['hiking', 'Hiking Boots'], ['cowboy', 'Cowboy Boots'], ['kneeboots', 'Knee-High Boots'], ['rainboots', 'Rain Boots']]],
+    ['Open', '🩴', [['sandals', 'Sandals'], ['flipflops', 'Flip-Flops'], ['slides', 'Slides'], ['clogs', 'Clogs'], ['barefoot', 'Barefoot']]]];
   const SHOES = [].concat(...SHOE_GROUPS.map(g => g[2]));
   const SHOEC = [0x1c1c22, 0xf2f2f0, 0x5b3a24, 0x8a5a3c, 0xc8b08a, 0x2d3340, 0x3d63b8, 0xd6262f, 0xe36f9a, 0x4f9a5a, 0xd9a440, 0x9aa0a8];
   // k: 0 closed, 1 sandal, 2 flip-flop, 3 barefoot, 4 slide, 5 low-cut · top: how far up the leg (2 = ankle; 1 = knee) · sh: sole height
@@ -7748,7 +7827,8 @@ function main(){
     hiking: { k: 0, c: 0x8a5a3c, s: 0x2a1d14, top: 1.8, sh: 0.026, lace: 3, cap: 1 }, cowboy: { k: 0, c: 0x8a5a3c, s: 0x3a2a1c, top: 1.6, sh: 0.016, heel: 0.03, stitch: 1 },
     kneeboots: { k: 0, c: 0x1c1c22, s: 0x111114, top: 1.14, sh: 0.016, heel: 0.035 }, rainboots: { k: 0, c: 0xd9a440, s: 0x2b2d33, top: 1.45, sh: 0.02, band: 1 },
     sandals: { k: 1, c: 0x7a5532, s: 0x3a2a1c, top: 2.5, sh: 0.016 }, flipflops: { k: 2, c: 0x3d63b8, s: 0xf2f2f0, top: 2.5, sh: 0.016 }, slides: { k: 4, c: 0x1c1c22, s: 0x1c1c22, top: 2.5, sh: 0.02 },
-    barefoot: { k: 3, c: 0, s: 0, top: 2.5, sh: 0 } };
+    barefoot: { k: 3, c: 0, s: 0, top: 2.5, sh: 0 },
+    clogs: { k: 5, c: 0xf2f2f0, s: 0xe2e2de, top: 1.97, sh: 0.024, low: 0.075, holes: 1 }, kneesocks: { k: 0, c: 0x8a5a3c, s: 0x2a1d14, top: 1.82, sh: 0.018, lace: 1, sock: 1.08, sockc: 0xf2f2f0 } };
   // details for the original tops and bottoms (the newer ones carry their own recipe in the wardrobe list)
   const RL_TOPDEF = { tee: { sl: 'short', coll: 'crew' }, tank: { sl: 'none', coll: 'tank' }, polo: { sl: 'short', coll: 'polo' }, jersey: { sl: 'short', coll: 'v', det: { number: 1, side: 1 } },
     hoodie: { sl: 'long', coll: 'hood', det: { pouch: 1, band: 1 } }, blazer: { sl: 'long', coll: 'lapel', open: 0xf4f4f4, len: 'hip', det: { buttons2: 1, hippock: 1 } },
@@ -7786,13 +7866,13 @@ function main(){
     if (TR && TR.open != null) { O.open = true; O.uc = TR.open; }
     if ((/bomber|varsity|trackjacket|windbreaker|puffer|jacket/.test(top) && TR && TR.zip) || top === 'varsity') O.open = false;
     O.lapel = O.coll === 'lapel' ? 1 : O.coll === 'tux' ? 2 : 0; if (O.lapel) O.open = true;
-    O.dress = top === 'dress'; O.bare = top === 'swim' && g === 'm';
+    O.dress = top === 'dress' || !!(TR && TR.dress); O.bare = top === 'swim' && g === 'm';
     const bk = (BR && BR.k) || 'pants';
     O.skirt = 0; O.shorts = bk === 'shorts' ? (BR && BR.longshort ? 0.72 : BR && BR.mini ? 0.42 : 0.55) : 0;
     O.tight = /skinny|tight/.test((BR && BR.fit) || '') || /legging|tights/.test(bot); O.loose = BR && (BR.fit === 'baggy' || BR.cargo) || /sweat|jogger|track/.test(bot) ? 2 : O.tight ? 0 : 1;
     O.belt = !O.dress && bk === 'pants' && /jeans|chinos|dresspants|^pants$|cargo|tacpants|combat|camo|denim/.test(bot);
     const tp = (TR && TR.pat) || '', bpn = (BR && BR.pat) || '';
-    O.tpat = /plaid/.test(tp) ? 1 : /denim/.test(tp) ? 2 : /stripe/.test(tp) ? 3 : /camo/.test(tp) ? 4 : /chain/.test(tp) ? 5 : /stars/.test(tp) ? 6 : D.floral ? 7 : 0;
+    O.tpat = /leopard/.test(tp) ? 10 : /pinstripe/.test(tp) ? 11 : /plaid/.test(tp) ? 1 : /denim/.test(tp) ? 2 : /stripe/.test(tp) ? 3 : /camo/.test(tp) ? 4 : /chain/.test(tp) ? 5 : /stars/.test(tp) ? 6 : D.floral ? 7 : 0;
     O.bpat = /denim/.test(bpn) ? 2 : /plaid/.test(bpn) ? 1 : /camo/.test(bpn) ? 4 : /board/.test(bpn) ? 8 : /pleat/.test(bpn) ? 9 : 0;
     const shd = (c, k) => { const a = rlC3(c); return (Math.round(a[0] * k * 255) << 16) | (Math.round(a[1] * k * 255) << 8) | Math.round(a[2] * k * 255); };
     const colv = v => v === 'user' ? (L.topColor != null ? L.topColor : 0x3d63b8) : v === 'gold' ? 0xd9b048 : v === 'red' ? 0xc81e2a : v === 'blue' ? 0x3d63b8 : v === 'shade' ? shd(O.tc, 0.62) : v;
@@ -7807,15 +7887,18 @@ function main(){
     d.plate = D.plate != null ? colv(D.plate) : -1; d.tabard = D.tabard != null ? colv(D.tabard) : -1;
     d.sash = D.sash != null ? colv(D.sash) : -1; d.obi = D.obi != null ? colv(D.obi) : -1; d.trim = D.trim ? 0xd9b048 : -1;
     d.pauldron = D.pauldron != null ? colv(D.pauldron) : -1; d.epaulet = D.epaulet ? 0xd9b048 : -1; d.lames = D.lames ? 1 : 0;
+    d.apron = D.apron != null ? colv(D.apron) : -1; d.badge = D.badge ? 1 : 0; d.fur = D.fur != null ? colv(D.fur) : -1; d.furcuff = D.furcuff ? 1 : 0; d.tiec = D.tiec != null ? D.tiec : 0x8c1d2c; d.waistband = D.waistband ? 1 : 0;
+    O.bag = L.bag && L.bag !== 'none' && BAGS.some(b => b[0] === L.bag) ? L.bag : ''; O.bagc = L.bagColor != null ? L.bagColor : 0x8a5a3c;
     d.over = TR && TR.over ? 1 : 0; d.armpat = TR && TR.armpat === 'camo' ? 4 : 0;
     d.cargo = BR && BR.cargo ? 1 : 0; d.knee = BR && BR.knee ? 1 : 0; d.cuff = BR && BR.cuff ? 1 : 0; d.lstripe = BR && BR.stripe ? 1 : 0; d.crease = BR && BR.crease ? 1 : 0;
     d.rip = BR && BR.rip ? 1 : 0; d.bib = BR && BR.bib || D.bib ? 1 : 0; d.fit = (BR && BR.fit) || ''; d.jeans = O.bpat === 2 && bk !== 'skirt' ? 1 : 0;
     O.ac = TR && TR.arm != null ? TR.arm : O.tc; O.gc = -1; O.beltc = 0x3a2618;
     // skirts, dresses and long coats are real pieces of cloth that hang and swing
     const lenOf = { tunic: 0.22, coat: 0.4, long: 0.52, robe: 0.68 }[TR && TR.len];
-    if (lenOf) O.coat = { top: 0.035, len: lenOf, flare: TR.len === 'robe' ? 0.3 : TR.len === 'tunic' ? 0.18 : 0.07, col: O.tc, pat: O.tpat, open: O.open && (TR.len === 'long' || TR.len === 'coat'), cls: 1 };
+    if (lenOf && !O.dress) O.coat = { top: 0.035, len: lenOf, flare: TR.len === 'robe' ? 0.3 : TR.len === 'tunic' ? 0.18 : 0.07, col: O.tc, pat: O.tpat, open: O.open && (TR.len === 'long' || TR.len === 'coat'), cls: 1 };
     else if (TR && TR.len === 'hip') O.coat = { top: 0.035, len: 0.12, flare: 0.03, col: O.tc, pat: O.tpat, open: O.open, cls: 1 };
-    if (O.dress) O.hem = { top: 0.012, len: bot === 'long' ? 0.58 : 0.34, flare: 0.1, col: O.tc, pat: O.tpat, cls: 1 };
+    if (d.apron >= 0) O.apronHem = { top: 0.02, len: 0.3, flare: 0.015, col: d.apron, pat: 12, arc: 1.25 };
+    if (O.dress) O.hem = { top: 0.012, slit: TR && TR.slit ? 1 : 0, len: TR && TR.hlen ? TR.hlen : bot === 'long' ? 0.58 : 0.34, flare: TR && TR.hlen ? 0.06 : 0.1, col: O.tc, pat: O.tpat, cls: 1 };
     else if (bk === 'skirt') O.hem = { top: 0.012, len: (BR && BR.len) || 0.28, flare: BR && BR.wide ? 0.2 : BR && BR.narrow ? 0.0 : 0.075, col: O.pc, pat: O.bpat, pleat: O.bpat === 9 || O.bpat === 1 && /kilt/.test(bot) || (BR && BR.wide) ? 1 : 0, cls: 3, belt: 1 };
     // shoes: picked in 👟 Footwear, or matched to the outfit
     const both = bot + ' ' + top, auto = O.dress || /dresspants|suit|tux|pencil/.test(both) ? 'oxfords' : /cargo|tac|combat|camo|military/.test(both) ? 'combat' : (O.shorts || top === 'swim' || top === 'hawaii') ? 'sandals' : 'sneakers';
@@ -7845,7 +7928,7 @@ function main(){
       const SR = O.shoeR;
       if (wf > 0.5 || u >= SR.top) c = 5;
       else if (y >= G.waistY - 0.035) c = y < G.waistY ? (O.dress ? 1 : O.belt ? 4 : 3) : (O.bare || O.crop ? 8 : 1);
-      else { const cov = O.dress || O.hem ? 0 : O.shorts ? O.shorts : 9; c = u < cov ? 3 : 0; if (!c && u < 0.3) c = 8; }
+      else { const cov = O.dress || O.hem ? 0 : O.shorts ? O.shorts : 9; c = u < cov ? 3 : 0; if (!c && u < 0.3) c = 8; if (!c && SR.sock && u > SR.sock) c = 9; }
       if (c === 5) {
         const k = SR.k, fy = y - G.footMin, bk = G.toeZ - z, lx = Math.abs(ax - G.legX);
         if (wf < 0.5 && u < 2) return k === 3 || k === 1 || k === 2 || k === 4 || k === 5 ? 0 : 5;
@@ -7870,6 +7953,7 @@ function main(){
     if (c === 1 && O.open && z > 0.02 && ax < rlOpenW(y, O, G)) c = 2;
     if (y < G.waistY) c = O.dress ? 1 : (O.belt && y > G.waistY - 0.035) ? 4 : 3;
     if (d.bib && !bare) { if (y >= G.waistY && y < G.chestY + 0.03 && ax < 0.1 && z > G.neckZ - 0.02) c = 3; else if (y >= G.chestY + 0.03 && Math.abs(ax - 0.075) < 0.016) c = 3; }
+    if (O.bag && rlStrap(x, y, z, O, G)) return 10;
     return c;
   }
   // the colour at a point (with every pocket, zip, button, stitch and pattern)
@@ -7883,13 +7967,15 @@ function main(){
     const d = O.d, ax = Math.abs(x), front = z > G.neckZ + 0.02;
     let col;
     if (c === 8) { rlSet(out, O.skin != null ? O.skin : 0xf5cdaa); return; }
+    if (c === 9) { rlSet(out, O.shoeR.sockc || 0xf2f2f0); rlMul(out, rlFr((x + z) / 0.006) < 0.5 ? 0.93 : 1); if (u < O.shoeR.sock + 0.05) rlMul(out, 0.9); return; }
+    if (c === 10) { rlSet(out, O.bagc); rlMul(out, 0.82); if (O.bag === 'backpack' && z > G.neckZ && Math.abs(y - (G.chestY - 0.06)) < 0.012) rlSet(out, 0x1c1c22); return; }
     if (c === 7) { rlSet(out, O.gc); return; }
     if (c === 4) { rlSet(out, O.beltc); if (front && ax < 0.022) { rlSet(out, 0xc9b27a); if (ax < 0.012 && Math.abs(y - (G.waistY - 0.0175)) < 0.008) rlSet(out, 0x6b5a30); } return; }
     if (c === 6) { rlSet(out, O.sc[1]); if (O.shoeR.sh > 0.02 && rlFr((G.toeZ - z) / 0.02) < 0.18) rlMul(out, 0.85); return; }
     if (c === 5) { rlSet(out, O.sc[0]); rlShoeDet(x, y, z, wl, wf, u, O, G, out); return; }
     if (c === 2) {
       rlSet(out, O.uc);
-      if (d.tie === 1) { const tw = 0.011 + 0.017 * rlCl((G.neckY - 0.06 - y) / 0.26, 0, 1); if (y > G.neckY - 0.34 && ax < tw && y < G.neckY - 0.01) { rlSet(out, 0x8c1d2c); if (rlFr((x + y) / 0.02) < 0.25) rlMul(out, 0.8); } }
+      if (d.tie === 1) { const tw = 0.011 + 0.017 * rlCl((G.neckY - 0.06 - y) / 0.26, 0, 1); if (y > G.neckY - 0.34 && ax < tw && y < G.neckY - 0.01) { rlSet(out, d.tiec); if (rlFr((x + y) / 0.02) < 0.25) rlMul(out, 0.8); } }
       if (d.tie === 2 && Math.abs(y - (G.neckY - 0.047)) < 0.005 + ax * 0.24 && ax < 0.045) rlSet(out, 0x1c1c22);
       if (!d.tie && !O.lapel && O.uc !== O.tc && ax < 0.006 && front) rlMul(out, 0.9);
       return;
@@ -7909,8 +7995,16 @@ function main(){
         if (d.trim >= 0 && u > 1.84) rlSet(out, d.trim);
         if (d.studs && u < 0.25 && y > G.armY + 0.02 && rlFr(x / 0.025) < 0.25 && rlFr(z / 0.025) < 0.25) rlSet(out, 0xd8dce4);
         if (O.rolled && u > 1.4 && u < 1.5) rlMul(out, 0.82);
+        if (rlFur(x, y, z, wa, u, O, G)) { rlSet(out, d.fur); rlMul(out, 0.8 + 0.35 * rlNoise(x * 260 + z * 140, y * 260)); }
         return;
       }
+      if (rlFur(x, y, z, wa, u, O, G)) { rlSet(out, d.fur); rlMul(out, 0.8 + 0.35 * rlNoise(x * 260 + z * 140, y * 260)); return; }
+      if (d.apron >= 0) { const ap = rlApron(x, y, z, G); if (ap) { rlSet(out, d.apron); rlMul(out, 0.96 + 0.06 * rlNoise(x * 400, y * 400)); if (ap === 2 || ap === 3) rlMul(out, 0.85);
+          if (ap === 1 && z > G.neckZ) { const e = Math.abs(Math.abs(x) - (y < G.chestY - 0.05 ? 0.15 - (y - G.waistY - 0.085) / (G.chestY - 0.135 - G.waistY) * 0.065 : 0.085)); if (e < 0.004) rlMul(out, 0.78);
+            if (y > G.chestY - 0.04 && y < G.chestY + 0.04 && Math.abs(x - 0.035) < 0.03) { rlMul(out, 0.94); if (Math.abs(y - (G.chestY + 0.035)) < 0.003 || Math.abs(Math.abs(x - 0.035) - 0.03) < 0.003) rlMul(out, 0.75); if (Math.abs(x - 0.02) < 0.004 && y > G.chestY + 0.03 && y < G.chestY + 0.065) rlSet(out, 0x24305e); } }
+          return; } }
+      if (d.badge && z > G.neckZ && Math.abs(x + 0.075) < 0.021 && Math.abs(y - (G.chestY + 0.005)) < 0.029) { rlSet(out, 0xf8f8f6); if (y > G.chestY + 0.022) rlSet(out, 0x3d63b8); else if (Math.abs(x + 0.075) < 0.009 && y > G.chestY - 0.008) rlSet(out, 0x8a9aa8); }
+      if (d.waistband && y > G.waistY + 0.065 && y < G.waistY + 0.095) { rlMul(out, 0.72); if (z > G.neckZ && x > 0.03 && x < 0.075) rlMul(out, 0.85); }
       const collar = rlCollar(x, z, O, G);
       if (!O.turtle && O.coll !== 'hood' && !O.lapel && y > collar - 0.012 && y < collar + 0.002 && O.coll !== 'shirt' && O.coll !== 'polo') rlMul(out, 0.84);   // ribbed neckline
       if (O.coll === 'tank' && ax > 0.075 && y > G.chestY - 0.07) rlMul(out, 0.86);
@@ -7964,6 +8058,19 @@ function main(){
       if (d.bib && !leg && y >= G.waistY) { const e = Math.min(0.1 - ax, (G.chestY + 0.03) - y); if (e > 0 && e < 0.004) rlSet(out, 0xc8933a); if (Math.abs(ax - 0.075) < 0.01 && Math.abs(y - (G.chestY + 0.02)) < 0.008) rlSet(out, 0xc9b27a); }
     }
   }
+  // leopard spots, drawn once as a repeating tile (0.28 m) and reused
+  let RL_LEO = null;
+  function rlLeo() {
+    if (RL_LEO) return RL_LEO; const N = 160, A = new Uint8Array(N * N * 2), s = 0.07, K = 4;
+    for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) {
+      const xx = u / N * 0.28, yy = v / N * 0.28, cx = Math.floor(xx / s), cy = Math.floor(yy / s); let best = 9;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const hx = ((cx + i) % K + K) % K, hy = ((cy + j) % K + K) % K, px = (cx + i + 0.2 + 0.6 * rlHash(hx, hy)) * s, py = (cy + j + 0.2 + 0.6 * rlHash(hy + 7, hx)) * s, r = rlHy(xx - px, (yy - py) * 1.25); if (r < best) best = r; }
+      const rr = best / s, nz = rlNoise(xx * 70, yy * 70);
+      A[v * N + u] = rr > 0.13 + 0.04 * nz && rr < 0.23 + 0.04 * nz && rlNoise(xx * 30 + 3, yy * 30) > 0.22 ? 1 : rr < 0.15 ? 2 : 0;
+      A[N * N + v * N + u] = rlNoise(xx * 320, yy * 320) * 255;
+    }
+    return (RL_LEO = A);
+  }
   function rlPattern(pat, x, y, z, arm, out) {
     if (!pat) return;
     const xx = x + z * 0.8, yy = arm ? y + z * 0.6 : y;
@@ -7978,6 +8085,11 @@ function main(){
       else if (Math.abs(r - 0.034) < 0.006 && Math.cos(a * 2) > 0.6) { out[0] = 0.25; out[1] = 0.55; out[2] = 0.3; } }
     else if (pat === 8) { if (rlFr(yy / 0.045) < 0.3) { out[0] = out[0] * 0.4 + 0.58; out[1] = out[1] * 0.4 + 0.58; out[2] = out[2] * 0.4 + 0.58; } }
     else if (pat === 9) rlMul(out, rlFr((xx * 3 + 30) / 0.08) < 0.12 ? 0.72 : 1);
+    else if (pat === 10) { const L = rlLeo(), N = 160, u = Math.floor(rlFr(xx / 0.28) * N), v = Math.floor(rlFr(yy / 0.28) * N), c = L[v * N + u];
+      if (c === 1) { out[0] = 0.16; out[1] = 0.1; out[2] = 0.06; } else if (c === 2) { out[0] *= 0.9; out[1] *= 0.72; out[2] *= 0.5; }
+      rlMul(out, 0.93 + 0.1 * L[N * N + ((v * 7 + u * 13) % (N * N))] / 255); }
+    else if (pat === 11) { if (rlFr(xx / 0.028) < 0.16) { out[0] = out[0] * 0.45 + 0.5; out[1] = out[1] * 0.45 + 0.5; out[2] = out[2] * 0.45 + 0.52; } }
+    else if (pat === 12) { rlMul(out, 0.96 + 0.06 * rlNoise(xx * 400, yy * 400)); if (Math.abs(yy - 0.07) < 0.003 || (yy > 0.07 && yy < 0.2 && Math.abs(rlFr(xx / 0.11) - 0.5) < 0.02) || Math.abs(yy - 0.2) < 0.0025) rlMul(out, 0.72); }
   }
   // seven-segment number on sports jerseys
   function rlDigits(x, y, s, out, col) {
@@ -7996,6 +8108,7 @@ function main(){
     if (foot && SR.stripe === 2 && lx > 0.025 && bk > 0.05 && bk < 0.21) { const t = fy - (0.03 + (bk - 0.05) * 0.12); if (Math.abs(t) < 0.004 || Math.abs(t - 0.012) < 0.004) rlSet(out, 0xf4f4f2); if (bk > 0.19) rlSet(out, 0xf2c230); }
     if (foot && SR.cap === 1 && bk < 0.045) rlSet(out, O.sc[1]);
     if (foot && SR.cap === 2 && Math.abs(bk - 0.05) < 0.0022) rlMul(out, 0.6);
+    if (foot && SR.holes && fy > 0.038 && bk > 0.02 && bk < 0.13 && rlHy(rlFr(bk / 0.022) - 0.5, rlFr(lx / 0.02 + 0.25) - 0.5) < 0.2) rlMul(out, 0.55);
     if (foot && SR.check && rlFr(bk / 0.02) < 0.5 !== rlFr(lx / 0.02) < 0.5) rlMul(out, 0.75);
     if (foot && SR.strap && bk > 0.1 && bk < 0.122) rlMul(out, 0.7);
     if (foot && SR.bow && bk > 0.03 && bk < 0.055 && lx < 0.02 && fy > 0.02) rlSet(out, 0x1c1c22);
@@ -8097,6 +8210,8 @@ function main(){
     const gap = spec.open ? 0.2 : 0;
     for (let r = 0; r < NR; r++) for (let s = 0; s < NS; s++) {
       const a0 = s / NS * 2 * Math.PI, a1 = (s + 1) / NS * 2 * Math.PI; if (gap && (Math.min(a0, 2 * Math.PI - a0) < gap || Math.min(a1, 2 * Math.PI - a1) < gap)) continue;
+      if (spec.arc && (Math.min(a0, 2 * Math.PI - a0) > spec.arc || Math.min(a1, 2 * Math.PI - a1) > spec.arc)) continue;
+      if (spec.slit && r >= NR * 0.42 && Math.abs(a0 - 0.6) < 0.1) continue;
       const A = r * (NS + 1) + s, B = A + 1, C2 = A + NS + 1, D2 = C2 + 1; idx.push(A, C2, B, B, C2, D2);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -8135,6 +8250,7 @@ function main(){
     if (d.plate >= 0 || d.vest >= 0) make((x, y, z, wa, wl) => { if (!torso(wa, wl)) return 0; const ax = Math.abs(x); if (d.plate >= 0) return ax < 0.12 && y > G.waistY + 0.04 && y < G.chestY + 0.09 ? sm(0, 0.012, 0.12 - ax) * sm(G.waistY + 0.04, G.waistY + 0.055, y) * (1 - sm(G.chestY + 0.075, G.chestY + 0.09, y)) : 0;
         return y > G.waistY && y < G.chestY + 0.08 && !(O.open && z > 0.02 && ax < rlOpenW(y, O, G)) ? 0.35 : 0; }, d.plate >= 0 ? 0.018 : 0.006, 'body');
     if (d.pauldron >= 0 || d.epaulet >= 0) make((x, y, z, wa, wl, u) => { const ax = Math.abs(x); if (wa > 0.5) return u < 0.35 && y > G.armY - 0.01 ? (1 - sm(0.25, 0.35, u)) : 0; return ax > 0.11 && y > G.chestY + 0.03 && Math.abs(z - G.neckZ) < 0.07 ? sm(0.11, 0.14, ax) : 0; }, d.pauldron >= 0 ? 0.028 : 0.01, d.pauldron >= 0 ? d.pauldron : d.epaulet);
+    if (d.fur >= 0) make((x, y, z, wa, wl, u) => rlFur(x, y, z, wa, u, O, G) ? (wa > 0.5 ? 0.6 : 1) : 0, 0.02, 'body');
     if (d.beltTop) make((x, y, z, wa, wl) => torso(wa, wl) && y > G.waistY + 0.065 && y < G.waistY + 0.1 ? 1 : 0, 0.006, 'body');
     if (d.puff) make((x, y, z, wa, wl, u) => { if (wl > 0.4 || (wa > 0.5 && u > 1.9)) return 0; const q = wa > 0.5 ? rlFr(Math.abs(x) / 0.07) : rlFr((y - G.waistY) / 0.065); if (wa < 0.5 && (y < G.waistY || y > G.neckY - 0.03)) return 0; return Math.sin(q * Math.PI); }, 0.016, 'body');
     return out;
@@ -8151,7 +8267,7 @@ function main(){
       for (let i = 0; i < n; i++) { let d = 0; for (let q = 0; q < 4; q++) { const b = nm[SI[i * 4 + q]], ww = SW[i * 4 + q]; if (!ww || !b) continue;
           if (AL.test(b)) d += ww; else if (AR.test(b)) d -= ww; else if (b === 'clavicle_l') d += ww * 0.55; else if (b === 'clavicle_r') d -= ww * 0.55; else if (b === 'spine_03') d += ww * 0.3 * Math.sign(P[i * 3] * dirL); }
         P[i * 3] += d * dirL * O.shw; } }
-    const C = realClass(BS, O, BS.P), THK = [0, 0.008, 0.008, 0.009, 0.009, 0.012, 0.015, 0.004, 0], Dd = O.d || {}, UU = BS.u;   // clothing edges are worked out on the unchanged body, so they stay smooth on every build
+    const C = realClass(BS, O, BS.P), THK = [0, 0.008, 0.008, 0.009, 0.009, 0.012, 0.015, 0.004, 0, 0.004, 0.014], Dd = O.d || {}, UU = BS.u;   // clothing edges are worked out on the unchanged body, so they stay smooth on every build
     const nU = W.nU, Pu = new Float64Array(nU * 3), cnt = new Float32Array(nU), tu = new Float32Array(nU), wu = new Float32Array(nU), off = W.off, nb = W.nb;
     for (let i = 0; i < n; i++) { const u = W.inv[i]; Pu[u * 3] += P[i * 3]; Pu[u * 3 + 1] += P[i * 3 + 1]; Pu[u * 3 + 2] += P[i * 3 + 2]; cnt[u]++;
       let t = O.suit ? Math.min(THK[C[i]], 0.005) : THK[C[i]]; const g = BS.gid[i]; if (C[i] === 3 && g === 4 && !O.suit) t += [-0.003, 0.004, 0.008][O.loose]; if (!O.suit) { if (C[i] === 1 && Dd.over) t += 0.012; if (C[i] === 1 && Dd.puff) t += 0.014; if (C[i] === 3 && g === 4 && Dd.fit === 'baggy') t += 0.008; if (C[i] === 3 && g === 4 && Dd.fit === 'bell' && UU[i] > 1.3) t += (UU[i] - 1.3) * 0.04;
@@ -8230,16 +8346,37 @@ function main(){
     const addSk = (g2, mat) => { const m2 = new THREE.SkinnedMesh(g2, mat); m2.bind(body.skeleton, body.bindMatrix); m2.frustumCulled = false; m2.userData.cloth = true; par.add(m2); list.push(g2); return m2; };
     const colMat = c => mk(new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, side: THREE.DoubleSide }));
     realShells(BS, O, gp, gn).forEach(s => addSk(s.geo, s.mat === 'body' ? body.material : colMat(s.mat)));
-    [O.hem, O.coat].forEach((h, k) => { if (!h) return; if (k === 1 && O.hem) h.coatGap = 0.016;
+    [O.hem, O.coat, O.apronHem].forEach((h, k) => { if (!h) return; if (k === 1 && O.hem) h.coatGap = 0.016; if (k === 2) h.coatGap = O.coat ? 0.022 : 0.002;
       const hm = mk(new THREE.MeshStandardMaterial({ map: h.pat ? realPatTex(h.col, h.pat) : null, color: h.pat ? 0xffffff : h.col, roughness: 0.85, side: THREE.DoubleSide }));
       addSk(realHemGeo(BS, gp, h), hm); });
     // rigid little things, fixed to a bone in its resting place
     const onBone = (bn, mesh, p, q) => { const b = bones[bn]; if (!b || !BS.Wm[bn]) return; const m = new THREE.Matrix4().copy(BS.Wm[bn]).invert().multiply(new THREE.Matrix4().compose(p, q || new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
-      m.decompose(mesh.position, mesh.quaternion, mesh.scale); mesh.castShadow = true; b.add(mesh); list.push(mesh.geometry); };
+      m.decompose(mesh.position, mesh.quaternion, mesh.scale); mesh.castShadow = true; b.add(mesh); if (mesh.geometry && !mesh.userData.keepGeo) list.push(mesh.geometry); };
     const frontZ = (x0, y0) => { let z = -9; for (let i = 0; i < gp.length / 3; i++) { if (Math.abs(gp[i * 3] - x0) < 0.012 && Math.abs(gp[i * 3 + 1] - y0) < 0.012 && BS.wPart[i * 4] < 0.3 && BS.wPart[i * 4 + 3] < 0.3) z = Math.max(z, gp[i * 3 + 2]); } return z; };
     if (d.strings) { const sm = mk(new THREE.MeshStandardMaterial({ color: 0xf2f2f0, roughness: 0.8 }));
       [-0.03, 0.03].forEach(x => { const y = G.neckY - 0.1, z = frontZ(x, y + 0.02); if (z < -1) return; onBone('spine_03', new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.11, 6), sm), new THREE.Vector3(x, y, z + 0.024));
         onBone('spine_03', new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.014, 6), mk(new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.4, metalness: 0.5 }))), new THREE.Vector3(x, y - 0.06, z + 0.024)); }); }
+    const backZ = (x0, y0) => { let z = 9; for (let i = 0; i < gp.length / 3; i++) { if (Math.abs(gp[i * 3] - x0) < 0.015 && Math.abs(gp[i * 3 + 1] - y0) < 0.015 && BS.wPart[i * 4] < 0.3 && BS.wPart[i * 4 + 3] < 0.3) z = Math.min(z, gp[i * 3 + 2]); } return z; };
+    if (O.bag) {   // the bag itself, on the hip or the back
+      const bm = mk(new THREE.MeshStandardMaterial({ color: O.bagc, roughness: 0.55 })), dm = mk(new THREE.MeshStandardMaterial({ color: shade(O.bagc, 0.78), roughness: 0.6 })), gm = mk(new THREE.MeshStandardMaterial({ color: 0xc9b27a, roughness: 0.3, metalness: 0.6 }));
+      const bag = (bn, x, y, z, w, h, dd, face) => { const gr = new THREE.Group(), add = (geo, mat, px, py, pz) => { const o = new THREE.Mesh(geo, mat); o.position.set(px, py, pz); o.castShadow = true; gr.add(o); return o; };
+        add(RBX(w, h, dd, Math.min(0.025, dd * 0.4)), bm, 0, 0, 0); add(RBX(w + 0.006, h * 0.5, 0.008, 0.003), dm, 0, h * 0.25, face * (dd / 2 + 0.003)); add(BX(0.03, 0.022, 0.006), gm, 0, h * 0.02, face * (dd / 2 + 0.008));
+        onBone(bn, gr, new THREE.Vector3(x, y, z)); return gr; };
+      const yb = G.waistY - 0.055;
+      if (O.bag === 'crossbody') bag('pelvis', 0.12, yb, frontZ(0.12, yb) + 0.034, 0.17, 0.13, 0.06, 1);
+      else if (O.bag === 'messenger') bag('pelvis', 0.11, yb + 0.01, backZ(0.11, yb + 0.01) - 0.04, 0.3, 0.22, 0.07, -1);
+      else if (O.bag === 'shoulder') bag('pelvis', -0.1, G.waistY + 0.0, backZ(-0.1, G.waistY) - 0.04, 0.26, 0.2, 0.07, -1);
+      else if (O.bag === 'backpack') { const y0 = G.chestY - 0.06, z0 = backZ(0, y0) - 0.07; const gr = bag('spine_03', 0, y0, z0, 0.28, 0.38, 0.13, -1); const p = new THREE.Mesh(RBX(0.2, 0.14, 0.04, 0.015), dm); p.position.set(0, -0.09, -0.083); p.castShadow = true; gr.add(p); }
+    }
+    if (O.mustache || O.hoops) {   // mustache and hoop earrings on the realistic head
+      const P = BS.P, gd = BS.gid, ey = BS.eye.y, faceAt = (x0, y0) => { let z = -9; for (let i = 0; i < P.length / 3; i++) if (gd[i] === 1 && Math.abs(P[i * 3] - x0) < 0.008 && Math.abs(P[i * 3 + 1] - y0) < 0.008) z = Math.max(z, P[i * 3 + 2]); return z; };
+      if (O.mustache) { const hm = mk(new THREE.MeshStandardMaterial({ color: O.hairc, roughness: 0.85 })), y0 = ey - 0.064;
+        [-1, 1].forEach(s => { const x0 = s * 0.016, z0 = faceAt(x0, y0); if (z0 < -1) return; const ms = new THREE.Mesh(new THREE.CapsuleGeometry(0.0065, 0.022, 4, 8), hm); ms.scale.set(1, 1, 0.65);
+          onBone('Head', ms, new THREE.Vector3(x0, y0 - 0.003, z0 + 0.002), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, s * -0.35, s * (Math.PI / 2 + 0.32)))); }); }
+      if (O.hoops) { const gm2 = mk(new THREE.MeshStandardMaterial({ color: 0xd9b048, roughness: 0.25, metalness: 0.8 }));
+        [-1, 1].forEach(s => { let bx = 0, by = 0, bz = 0; for (let i = 0; i < P.length / 3; i++) { if (gd[i] !== 1) continue; const y = P[i * 3 + 1]; if (y < ey - 0.075 || y > ey - 0.035) continue; if (P[i * 3] * s > bx) { bx = P[i * 3] * s; by = y; bz = P[i * 3 + 2]; } }
+          if (!bx) return; const hp = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0024, 6, 18), gm2); onBone('Head', hp, new THREE.Vector3(s * (bx - 0.004), by - 0.024, bz), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))); }); }
+    }
     if (O.shoeR && O.shoeR.heel) {   // heels: a real heel under each shoe (the foot tips forward onto it)
       const hm = mk(new THREE.MeshStandardMaterial({ color: O.sc[1], roughness: 0.5 })), H = O.shoeR.heel, thin = O.shoeK === 'heels';
       ['l', 'r'].forEach(sd => { let hx = 0, hz = 9, n = 0; const P = BS.P; for (let i = 0; i < P.length / 3; i++) { const fw = BS.wPart[i * 4 + 2], lw = BS.wPart[i * 4 + 1]; if (fw > 0.5 && lw > 0.5 && Math.sign(P[i * 3]) === Math.sign(BS.bpos['foot_' + sd].x)) { hz = Math.min(hz, P[i * 3 + 2]); hx += P[i * 3]; n++; } }
@@ -8253,7 +8390,7 @@ function main(){
     let body = null, eyesM = null, browM = null; const bones = {};
     sc.traverse(o => { if (o.isBone) bones[o.name] = o; if (!o.isSkinnedMesh) return; const nm = (o.material && o.material.name) || ''; if (/Eye/.test(nm)) eyesM = o; else if (/Hair/.test(nm)) browM = o; else body = o; });
     if (!body || !bones.Head) return;
-    const O = realOutfit(L, g); O.armX = g === 'f' ? 0.028 : 0; { const S0 = SUIT[L.suit]; O.skin = S0 && S0.skin ? S0.skin : L.skin; } const geo = realBodyGeo(BS, L, O); body.geometry = geo; realShoulders(sc, BS, L);
+    const O = realOutfit(L, g); O.armX = g === 'f' ? 0.028 : 0; O.mustache = !!L.mustache && !(SUIT[L.suit] && SUIT[L.suit].mask); O.hoops = !!L.hoops && !(SUIT[L.suit] && SUIT[L.suit].mask); O.hairc = L.hairColor != null ? L.hairColor : 0x3b2418; { const S0 = SUIT[L.suit]; O.skin = S0 && S0.skin ? S0.skin : L.skin; } const geo = realBodyGeo(BS, L, O); body.geometry = geo; realShoulders(sc, BS, L);
     const rgb = c => [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255];
     const S0 = SUIT[L.suit], sref = REAL.ref['skin' + g.toUpperCase()] || [0.66, 0.46, 0.32], sk = rgb(S0 && S0.skin ? S0.skin : L.skin != null ? L.skin : 0xf5cdaa);
     const skinT = new THREE.Color(Math.min(3.2, sk[0] / sref[0]), Math.min(3.2, sk[1] / sref[1]), Math.min(3.2, sk[2] / sref[2]));
@@ -8281,7 +8418,7 @@ function main(){
     V.root.updateMatrixWorld(true);
     // hide the classic character's body, face and (usually) hair; keep its headwear, glasses, props, wheelchair and skateboard
     const keep = new Set(), face = new Set(), hide = [];
-    [V.wchair, V.skate, V.cup, V.cape].forEach(o => { if (o) o.traverse(c => keep.add(c)); });
+    [V.wchair, V.skate, V.cup, V.cape, V.carry].forEach(o => { if (o) o.traverse(c => keep.add(c)); });
     [].concat(ctx.eyes || [], ctx.brows || [], ctx.smile ? [ctx.smile] : []).forEach(gp => gp.traverse(c => face.add(c)));
     const costumeHead = !!(S1 && (S1.mask || S1.visor || S1.hairOverride));   // the realistic mask/visor/hair replaces the classic boxy ones
     ctx.head.children.forEach(c => { if (face.has(c)) return; c.traverse(o => { if (!o.isMesh) return; const m = o.material; if (m === ctx.mS || m === ctx.mN || o.userData.beard || face.has(o)) return; if (m === ctx.mH && !HS.keepOld) return; if (costumeHead && !(S1.tiara && o.position.y > 0.18 && o.position.z > 0.15)) return; keep.add(o); }); });
@@ -8315,6 +8452,7 @@ function main(){
       handRest: [0, 1].map(i => { const s = i ? R1 : R0, hp = new THREE.Vector3().setFromMatrixPosition(BS.Wm['hand' + s]), mp = BS.Wm['middle_01' + s] ? new THREE.Vector3().setFromMatrixPosition(BS.Wm['middle_01' + s]) : hp.clone().add(new THREE.Vector3(0, -0.1, 0));
         const f = mp.sub(hp).normalize(), nIn = new THREE.Vector3(-Math.sign(hp.x) || 1, 0, 0); nIn.addScaledVector(f, -nIn.dot(f)).normalize(); return { q: BS.Wq['hand' + s].clone(), f: f, n: nIn }; }), strumX: Math.sign(BS.bpos['hand' + R1].x) || 1, rightX: Math.sign(BS.bpos['hand' + R0].x) < 0 ? Math.sign(BS.bpos['hand' + R0].x) : Math.sign(BS.bpos['hand' + R1].x), rightI: BS.bpos['hand' + R0].x < 0 ? 0 : 1, BS: BS, hide: hide, mats: mats, geo: geo, headOff: headOff, handOff: handOff, sitDy: HIP - BS.hipY * REAL.SC, dirty: false,
       inH: [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()], inP: [0, 1].map(() => [new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()]),
+      hipW: (() => { const gp = geo.attributes.position.array, Wp = BS.wPart, Gm = realG(BS); let m = 0; for (let i = 0; i < gp.length / 3; i++) { if (Wp[i * 4] > 0.3 || Wp[i * 4 + 3] > 0.3) continue; const y = gp[i * 3 + 1]; if (y > Gm.pelY - 0.1 && y < Gm.pelY + 0.03) m = Math.max(m, Math.abs(gp[i * 3])); } return m + (O.hem || (O.coat && O.coat.len > 0.3) ? 0.03 : 0); })(),
       heelH: O.shoeR && O.shoeR.heel ? O.shoeR.heel * REAL.SC : 0, relaxOut: 0.06 + (O.shw || 0) * 1.6 + (O.hem || (O.coat && O.coat.len > 0.3) ? 0.07 : 0), heelA: O.shoeR && O.shoeR.heel ? Math.min(0.55, O.shoeR.heel * 7.5) : 0, hq1: new THREE.Quaternion(), hq2: new THREE.Quaternion(), hq3: new THREE.Quaternion(), hv: new THREE.Vector3(),
       dispose: () => { try { geo.dispose(); clothGeo.forEach(g2 => g2.dispose()); } catch (e) {} } };
     V.mats = (V.mats || []).concat(mats);
@@ -8520,11 +8658,14 @@ function main(){
       const s = R.side[i], bA = R.bones['upperarm' + s], bB = R.bones['lowerarm' + s], bC = R.bones['hand' + s]; if (!bA || !bB || !bC) continue;
       const sx = Math.sign(rlPos(bA, T.a5).clone().sub(rlPos(V.body, T.b6)).dot(X)) || (i ? 1 : -1);
       const turn = (b, axis, ang) => { const qw = rlQuat(b, T.q4); T.q5.setFromAxisAngle(axis, ang); qw.premultiply(T.q5); rlQuat(b.parent, T.q6); b.quaternion.copy(T.q6.invert().multiply(qw)); b.updateMatrixWorld(true); };
-      if (V.hands[i].children.some(c => c.visible && !c.isBone)) continue;   // holding something: leave that arm alone
-      turn(bA, Z, sx * out * k);            // arms hang a little away from the hips
-      const fwd = (b0, b1) => { const d = T.b1.copy(rlPos(b1, T.b2)).sub(rlPos(b0, T.b4)); return Math.atan2(d.dot(Z), -d.dot(T.b5.set(0, 1, 0))); };
-      turn(bA, X, -(0.07 - fwd(bA, bB)) * k);   // upper arm hangs a touch forward
-      turn(bB, X, -(0.3 - fwd(bB, bC)) * k);    // soft bend at the elbow
+      if (V.hands[i].children.some(c => c.visible && !c.isBone && c !== V.carry)) continue;   // holding a drink or food: leave that arm alone
+      const Yb = T.p3.set(0, 1, 0).applyQuaternion(T.q3);
+      const aim = (b0, b1, ox, oz) => { const cur = T.b1.copy(rlPos(b1, T.b2)).sub(rlPos(b0, T.b4)), L = cur.length(); if (L < 1e-5) return; cur.divideScalar(L);
+        const want = T.b5.copy(Yb).multiplyScalar(-1).addScaledVector(X, sx * ox).addScaledVector(Z, oz).normalize(); want.lerp(cur, 1 - k).normalize(); realSwing(b0, cur.clone(), want.clone()); b0.updateMatrixWorld(true); };
+      aim(bA, bB, Math.tan(out), 0.07);    // upper arm: a little away from the hips and a touch forward
+      let ox = 0.05;
+      if (R.hipW) { rlQuat(R.sc, T.q4); const sc = RL_S.x, c = rlPos(V.body, T.b6), e = rlPos(bB, T.b2).clone(), h = rlPos(bC, T.b4).clone(), Lf = e.distanceTo(h), ex = e.sub(c).dot(X) * sx, tgt = (R.hipW + 0.03) * sc; if (Lf > 1e-4) ox = Math.max(0.05, (tgt - ex) / Lf); }
+      aim(bB, bC, ox, 0.3);                // forearm: soft bend at the elbow, hand just outside the hip
       const rq = R.handRest && R.handRest[i];
       if (rq) {   // the hand carries on from the forearm, palm toward the leg
         const scq = rlQuat(R.sc, T.q4).clone(), f0 = T.p1.copy(rq.f).applyQuaternion(scq), n0 = T.p2.copy(rq.n).applyQuaternion(scq);
@@ -8567,6 +8708,10 @@ function main(){
       pr.quaternion.copy(h.getWorldQuaternion(RL_TMP.q6).invert().multiply(want));
       const palm = realPalm(R, 1, RL_TMP.p1), down = RL_TMP.a2.set(0, -0.045, 0.015).applyQuaternion(want);
       palm.add(down); h.worldToLocal(palm); pr.position.copy(palm);
+    }
+    if (V.carry && V.carry.visible) {   // carried things hang upright from the palm
+      const h = V.hands[0]; h.updateMatrixWorld(true); const pc = realPalm(R, 0, RL_TMP.p2); h.worldToLocal(pc); V.carry.position.copy(pc);
+      V.carry.quaternion.copy(h.getWorldQuaternion(RL_TMP.q6).invert().multiply(V.body.getWorldQuaternion(RL_TMP.q7)));
     }
     for (let k = 0; k < R.hide.length; k++) R.hide[k].visible = false;
     // fingers close around anything in the hand (cups, food, instruments, phones, the skateboard)
@@ -9180,6 +9325,13 @@ function main(){
       elbows[i].children.forEach(c => { if (c === hands[i]) c.position.y *= AK; else if (c.isMesh) { c.position.y *= AK; c.scale.y *= AK; if (first) { c.scale.y *= 1.15; c.position.y += 0.016; first = false; } } }); });
     head.scale.setScalar(0.68);
     try { simsify({ L: L, head: head, tor: tor, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, body: body, mS: mS, mH: mH, B: BLD, eyesG: eyes, browsG: brows, smileG: smile, hairOn: !hairOff && hs !== 'bald' && !(S && S.bald) && !(S && S.mask) }); } catch (e) { console.warn('simsify', e); }
+    // bags, things in the hand, mustache, hoop earrings (classic shapes; the realistic body makes its own bag, mustache and earrings)
+    let carryG = null;
+    if (L.carry && L.carry !== 'none' && !S && CARRIES.some(c => c[0] === L.carry)) { carryG = makeCarry(L.carry, L); hands[0].add(carryG); carryG.userData.mats.forEach(m => xm.push(m)); }
+    if (L.bag && L.bag !== 'none' && !S) { const B = { crossbody: [0.16, 0.13, 0.06, 0.15, 0.8, 0.14], shoulder: [0.24, 0.19, 0.07, -0.16, 0.86, -0.12], messenger: [0.28, 0.21, 0.07, 0.1, 0.8, -0.16], backpack: [0.28, 0.36, 0.13, 0, 1.05, -0.2] }[L.bag];
+      if (B) part(RBX(B[0], B[1], B[2], 0.02), mc(L.bagColor != null ? L.bagColor : 0x8a5a3c), B[3], B[4], B[5], body); }
+    if (L.mustache && !(S && S.mask)) part(RBX(0.12, 0.028, 0.03, 0.012), mH, 0, -0.065, 0.185, head).userData.beard = true;
+    if (L.hoops && !(S && S.mask)) { const hm = M(0xd9b048, { roughness: 0.3, metalness: 0.7 }); xm.push(hm); [-1, 1].forEach(s => { const h = part(new THREE.TorusGeometry(0.022, 0.004, 6, 16), hm, s * 0.215, -0.08, 0.01, head); h.rotation.y = Math.PI / 2; h.userData.beard = true; }); }
     const outlines = [], mlist = [];
     root.traverse(o => { if (o.isMesh) mlist.push(o); });
     mlist.forEach(m => {
@@ -9194,7 +9346,7 @@ function main(){
       m.add(ol); outlines.push(ol);
     });
     const tall = L.santa || TALL_HAT[hat] || (hs === 'afro' && !capOn) || (HR && HR.tall && !capOn && !hairOff);
-    const __V = { outlines: outlines, root: root, body: body, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, head: head, cup: cup, eyes: eyes, smile: smile, cape: cape, brows: brows, tor: tor, bld: BLD, hg: hg, hk: hk, wchair: wc ? wc.g : null, wcWheels: wc ? wc.wheels : [], skate: sk ? sk.g : null, skWheels: sk ? sk.wheels : [], bubY: (VERY_TALL[hat] || (HR && HR.h > 0.5 && !capOn && !hairOff) ? 2.45 : tall ? 2.3 : BUB_Y) * (0.25 + 0.75 * hk), mats: [mS, mH, mT, mT2, mP, mA, mN].concat(xm) };
+    const __V = { outlines: outlines, root: root, body: body, legs: legs, knees: knees, arms: arms, elbows: elbows, hands: hands, head: head, cup: cup, carry: carryG, eyes: eyes, smile: smile, cape: cape, brows: brows, tor: tor, bld: BLD, hg: hg, hk: hk, wchair: wc ? wc.g : null, wcWheels: wc ? wc.wheels : [], skate: sk ? sk.g : null, skWheels: sk ? sk.wheels : [], bubY: (VERY_TALL[hat] || (HR && HR.h > 0.5 && !capOn && !hairOff) ? 2.45 : tall ? 2.3 : BUB_Y) * (0.25 + 0.75 * hk), mats: [mS, mH, mT, mT2, mP, mA, mN].concat(xm) };
     if (realUse(L)) { try { realAttach(__V, L, { mS: mS, mN: mN, mH: mH, head: head, eyes: eyes, brows: brows, smile: smile, hairOff: hairOff, capOn: capOn, helm: helm }); } catch (e) { console.warn('realistic people:', e); if (__V.real) { try { __V.real.sc.parent.remove(__V.real.sc); } catch (er) {} } __V.real = null; __V.root.traverse(o => { if (o.isMesh && !o.userData.real && o.userData.outline !== true) o.visible = true; }); } }
     return __V;
   }
@@ -11727,10 +11879,11 @@ function main(){
       eyes: pick(+L.eyes, EYEC, EYEC[0]), build: pick(L.build === 'broad' ? 'athletic' : L.build, ids(BUILDS), 'avg'),
       gender: L.gender === 'f' || L.gender === 'm' ? L.gender : undefined, height: isFinite(+L.height) && +L.height >= HEIGHT_MIN && +L.height <= HEIGHT_MAX ? Math.round(+L.height) : undefined,
       bottom: pick(L.bottom, ids(BOTTOMS), 'pants'), hat: pick(L.hat, ids(HATS), 'none'), suit: pick(L.suit, ids(SUITS), 'none'),
+      mustache: !!L.mustache, hoops: !!L.hoops, bag: L.bag && L.bag !== 'none' && BAGS.some(b => b[0] === L.bag) ? L.bag : undefined, carry: L.carry && L.carry !== 'none' && CARRIES.some(b => b[0] === L.carry) ? L.carry : undefined, bagColor: ACC.indexOf(+L.bagColor) > -1 ? +L.bagColor : undefined,
       shoes: L.shoes && L.shoes !== 'auto' && SHOE_R[L.shoes] ? L.shoes : undefined, shoeColor: L.shoes && SHOEC.indexOf(+L.shoeColor) > -1 ? +L.shoeColor : undefined };
   }
   function setLookField(L, f, v) {
-    if (['hair', 'top', 'bottom', 'hat', 'suit', 'shoes'].indexOf(f) > -1) L[f] = v; else L[f] = +v;
+    if (['hair', 'top', 'bottom', 'hat', 'suit', 'shoes', 'bag', 'carry'].indexOf(f) > -1) L[f] = v; else L[f] = +v;
     if (f === 'shoes' && v === 'auto') { delete L.shoes; delete L.shoeColor; }
     if (f === 'shoeColor' && !L.shoes) L.shoes = 'sneakers';
     if (f === 'hat' && v !== 'none') { L.cap = false; L.santa = false; }
@@ -13831,6 +13984,7 @@ function main(){
     try { simsTick(w, t); } catch (e) {}
     if (V.hg && V.hk !== 1) V.hg.position.y = V.body.position.y < -0.04 ? (1 - V.hk) * (V.body.position.y + HIP) : 0;   // sitting/lying: keep the hips on the seat whatever the height
     if (V.cape) V.cape.rotation.x = w.mode === 'walk' ? 0.38 + Math.sin(elapsed * 9 + w.i) * 0.08 : w.mode === 'sit' ? 0.15 : 0.06 + Math.sin(elapsed * 1.5 + w.i) * 0.03;
+    if (V.carry) V.carry.visible = w.mode !== 'sit' && !(w.emote && w.mode !== 'walk') && !w.carriedBy && !w.act && !w.flying && !w._lie && !w.drop && !w._skRide && V.body.position.y > -0.2;
     realPost(V, w.mode === 'sit', w);
   }
   function bubbleHTML(w) {
@@ -17418,8 +17572,8 @@ function main(){
 
   // ================= 👗 full-screen wardrobe with a live 3D preview =================
   const WD = { open: false, tab: 'hair', grp: 'all', q: '', start: null, pr: null, ps: null, pc: null, pv: null, yaw: 0.45, spin: true, drag: null, th: {}, thQ: [], tr: null, ts: null, tc: null, raf: 0, pose: 0 };
-  const WD_TABS = [['hair', '💇 Hair', HAIR_GROUPS, 'hairColor', HAIRC, 'Hair color'], ['top', '👕 Tops', TOP_GROUPS, 'topColor', TOPC, 'Top color'], ['bottom', '👖 Bottoms', BOTTOM_GROUPS, 'pants', PANTSC, 'Bottoms color'],
-    ['shoes', '👟 Footwear', SHOE_GROUPS, 'shoeColor', SHOEC, 'Footwear color'], ['hat', '🧢 Headwear', HAT_GROUPS, 'accent', ACC, 'Headwear color'], ['suit', '🦸 Costumes', [['Hero costumes', '🦸', SUITS.filter(s => !SUIT_GROUP[s[0]])], ['Mutant team (X-Men inspired)', '🧬', SUITS.filter(s => SUIT_GROUP[s[0]])]], null, null, ''], ['extra', '✨ Body, face & extras', null, null, null, '']];
+  const WD_TABS = [['preset', '🧑 Characters', PRESET_GROUPS, null, null, ''], ['hair', '💇 Hair', HAIR_GROUPS, 'hairColor', HAIRC, 'Hair color'], ['top', '👕 Tops', TOP_GROUPS, 'topColor', TOPC, 'Top color'], ['bottom', '👖 Bottoms', BOTTOM_GROUPS, 'pants', PANTSC, 'Bottoms color'],
+    ['shoes', '👟 Footwear', SHOE_GROUPS, 'shoeColor', SHOEC, 'Footwear color'], ['hat', '🧢 Headwear', HAT_GROUPS, 'accent', ACC, 'Headwear color'], ['acc', '👜 Bags & props', ACC_GROUPS, 'bagColor', ACC, 'Bag color'], ['suit', '🦸 Costumes', [['Hero costumes', '🦸', SUITS.filter(s => !SUIT_GROUP[s[0]])], ['Mutant team (X-Men inspired)', '🧬', SUITS.filter(s => SUIT_GROUP[s[0]])]], null, null, ''], ['extra', '✨ Body, face & extras', null, null, null, '']];
   const wardEl = document.createElement('div'); wardEl.id = 'ward'; wardEl.className = 'ward'; wardEl.hidden = true; document.body.appendChild(wardEl);
   function wdLights(sc) { sc.add(new THREE.HemisphereLight(0xffffff, 0xb9ab95, habbo ? 0.75 : 0.85)); const d = new THREE.DirectionalLight(0xfff1dc, habbo ? 0.75 : 1.0); d.position.set(2.5, 4, 3.5); sc.add(d); const f = new THREE.DirectionalLight(0xc9d6ff, 0.35); f.position.set(-3, 2, -2); sc.add(f); }
   function wdRenderer(cv, w, h, keep) {
@@ -17459,8 +17613,8 @@ function main(){
     for (let i = 0; i < 3 && WD.thQ.length; i++) wdThumbNext();
   }
   // thumbnails: render each item on your current look
-  const WD_FRAME = { hair: [1.58, 0.55, 1.75], hat: [1.65, 0.62, 2.15], top: [1.1, 0.85, 3.9], bottom: [0.62, 0.8, 4.1], shoes: [0.1, 0.5, 2.0], suit: [1.0, 1.15, 6.2] };
-  function wdThKey(f, id) { const L = me.look; return f + ':' + id + ':' + [L.skin, L.hairColor, L.topColor, L.pants, L.accent, L.eyes, L.build, f === 'hair' ? L.hat : L.hair, habbo ? 1 : 0, L.shoes || '', L.shoeColor || ''].join('.'); }
+  const WD_FRAME = { hair: [1.58, 0.55, 1.75], hat: [1.65, 0.62, 2.15], top: [1.1, 0.85, 3.9], bottom: [0.62, 0.8, 4.1], shoes: [0.1, 0.5, 2.0], acc: [0.95, 0.6, 4.6], preset: [1.0, 1.15, 6.2], suit: [1.0, 1.15, 6.2] };
+  function wdThKey(f, id) { const L = me.look; return f + ':' + id + ':' + [L.skin, L.hairColor, L.topColor, L.pants, L.accent, L.eyes, L.build, f === 'hair' ? L.hat : L.hair, habbo ? 1 : 0, L.shoes || '', L.shoeColor || '', L.bagColor || '', L.gender || '', f === 'preset' ? '' : [L.bag, L.carry, L.mustache ? 1 : 0, L.hoops ? 1 : 0].join('/')].join('.'); }
   function wdThumbNext() {
     const job = WD.thQ.shift(); if (!job) return;
     if (WD.th[job.key]) { wdPaintThumb(job); return; }
@@ -17476,6 +17630,8 @@ function main(){
   function wdPaintThumb(job) { const el = wardEl.querySelector('[data-thk="' + job.key + '"]'); const u = WD.th[job.key]; if (el && u && u !== 'x') { el.style.backgroundImage = 'url(' + u + ')'; el.classList.remove('ld'); } }
   // applying a choice
   function wdApplyTo(L, f, v) {
+    if (f === 'preset') { applyPreset(L, v); return; }
+    if (f === 'acc') { const k = v.split('.'), x = k[1]; if (x === 'none') delete L[k[0]]; else L[k[0]] = x; return; }
     if (f === 'suit') { L.suit = v; return; }
     setLookField(L, f, v);
     if (f === 'top' || f === 'bottom') { L.suit = 'none'; const rec = f === 'top' ? TOP_R[v] : BOT_R[v]; if (rec && rec.ac != null) { if (f === 'top' && TOPC.indexOf(rec.ac) > -1) L.topColor = rec.ac; if (f === 'bottom' && PANTSC.indexOf(rec.ac) > -1) L.pants = rec.ac; } }
@@ -17486,12 +17642,13 @@ function main(){
     if (!setupOpen) saveProfile(); else renderSetup();
     wdPreview(); if (rerender !== false) wdRender();
   }
-  function curOf(f) { return f === 'suit' ? me.look.suit || 'none' : me.look[f]; }
-  function nameOf(f, id) { const list = f === 'hair' ? HAIRS : f === 'top' ? TOPS : f === 'bottom' ? BOTTOMS : f === 'hat' ? HATS : SUITS; const o = list.find(o2 => o2[0] === id); return o ? o[1] : id; }
+  function wdOn(f, id, cur) { if (f === 'acc') { const k = id.split('.'); return (me.look[k[0]] || 'none') === k[1]; } return cur === id; }
+  function curOf(f) { return f === 'preset' ? '' : f === 'suit' ? me.look.suit || 'none' : f === 'shoes' ? me.look.shoes || 'auto' : me.look[f]; }
+  function nameOf(f, id) { const list = f === 'hair' ? HAIRS : f === 'top' ? TOPS : f === 'bottom' ? BOTTOMS : f === 'hat' ? HATS : f === 'shoes' ? SHOES : f === 'acc' ? ACC_ITEMS : f === 'preset' ? PRESET_ITEMS : SUITS; const o = list.find(o2 => o2[0] === id); return o ? o[1] : id; }
   function wdWearing() {
     const L = me.look, S = SUIT[L.suit];
     if (S) return '🦸 ' + esc(S.name) + (L.hat && L.hat !== 'none' && !S.mask ? ' · ' + esc(nameOf('hat', L.hat)) : '');
-    return esc(nameOf('hair', L.hair)) + ' · ' + esc(nameOf('top', L.top)) + ' · ' + esc(nameOf('bottom', L.bottom)) + (L.hat && L.hat !== 'none' ? ' · ' + esc(nameOf('hat', L.hat)) : '');
+    return esc(nameOf('hair', L.hair)) + ' · ' + esc(nameOf('top', L.top)) + ' · ' + esc(nameOf('bottom', L.bottom)) + (L.shoes ? ' · ' + esc(nameOf('shoes', L.shoes)) : '') + (L.hat && L.hat !== 'none' ? ' · ' + esc(nameOf('hat', L.hat)) : '');
   }
   function wdRender() {
     const T = WD_TABS.find(t => t[0] === WD.tab) || WD_TABS[0], L = me.look;
@@ -17520,7 +17677,7 @@ function main(){
         if (!items.length) return;
         grid += '<div class="wd-gh">' + g[1] + ' ' + esc(g[0]) + '</div>';
         items.forEach(o => { shown++; const key = wdThKey(T[0], o[0]), u = WD.th[key];
-          grid += '<button class="wd-it' + (cur === o[0] ? ' on' : '') + '" data-wf="' + T[0] + '" data-wv="' + o[0] + '" title="' + esc(o[1]) + '"><i data-thk="' + key + '" class="' + (u && u !== 'x' ? '' : 'ld') + '"' + (u && u !== 'x' ? ' style="background-image:url(' + u + ')"' : '') + '></i><span>' + esc(o[1]) + '</span></button>';
+          grid += '<button class="wd-it' + (wdOn(T[0], o[0], cur) ? ' on' : '') + '" data-wf="' + T[0] + '" data-wv="' + o[0] + '" title="' + esc(o[1]) + '"><i data-thk="' + key + '" class="' + (u && u !== 'x' ? '' : 'ld') + '"' + (u && u !== 'x' ? ' style="background-image:url(' + u + ')"' : '') + '></i><span>' + esc(o[1]) + '</span></button>';
           if (!u) WD.thQ.push({ key: key, f: T[0], id: o[0] }); });
       });
       if (!shown) grid = '<div class="wd-empty">Nothing matches “' + esc(WD.q) + '”.</div>';
