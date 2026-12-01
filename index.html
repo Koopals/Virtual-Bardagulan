@@ -10903,8 +10903,8 @@ function main(){
         const o = w._swk > 0.05 ? w._sm : null, lead = o ? String(w.id) < String(o.id) : true, q = (elapsed - (w._ps || 0)) * Math.PI * 0.55;
         const sw = Math.sin(q) * (lead ? 1 : -1), sw2 = Math.sin(q * 2), hug = o ? Math.min(1, w._swk) : 0;
         if (lead) { arm(0, -1.0 - hug * 0.15, -0.2); arm(1, -1.0 - hug * 0.15, 0.2); el = [-0.75, -0.75]; Hd.rotation.set(0.05, 0, -0.1 + sw * 0.04); }   // hands on the waist
-        else { arm(0, -1.75 - hug * 0.1, -0.24); arm(1, -1.75 - hug * 0.1, 0.24); el = [-0.65, -0.65]; Hd.rotation.set(0.12, 0.15 * hug, 0.2 + sw * 0.05); }   // arms round the shoulders, head on one side
-        side(sw * 0.04); B.rotation.z = sw * 0.06; B.rotation.x = (V.real ? 0.015 : 0.06) * hug; up(Math.abs(sw2) * 0.012);
+        else { arm(0, -1.75 - hug * 0.1, -0.24); arm(1, -1.75 - hug * 0.1, 0.24); el = [-0.65, -0.65]; if (V.legD) Hd.rotation.set(0.02, 0.1 * hug, 0.12 + sw * 0.05); else Hd.rotation.set(0.12, 0.15 * hug, 0.2 + sw * 0.05); }   // arms round the shoulders, head on one side
+        side(sw * 0.04); B.rotation.z = sw * 0.06; B.rotation.x = (V.real ? 0.015 : V.legD ? 0 : 0.06) * hug; up(Math.abs(sw2) * 0.012);
         legs(sw * 0.1, -sw * 0.1); kn = [0.1 + Math.max(0, sw) * 0.18, 0.1 + Math.max(0, -sw) * 0.18]; legz(-0.04, 0.04);
         if (!sit && lead && elapsed > (w._ht || 0)) { w._ht = elapsed + 1.8 + Math.random() * 1.4; try { if (!ZS.on || zoneAt(w.x, w.z) === zoneAt(me.x, me.z)) floatFx(w, rnd(['💕', '💖', '💗', '💞'])); } catch (er) {} }
         break; }
@@ -11002,13 +11002,55 @@ function main(){
     if (!o && w._swk <= 0) { w._smPrev = null; return; }
     w._swk = Math.max(0, Math.min(1, (w._swk || 0) + (o ? dt : -dt) * 1.4));
     if (o) {
-      const mx = (w.x + o.x) / 2, mz = (w.z + o.z) / 2, base = Math.atan2(w.x - o.x, w.z - o.z), ang = base + (elapsed - w._ps) * 0.4, R = w.v && w.v.real ? 0.2 : 0.27;
+      const mx = (w.x + o.x) / 2, mz = (w.z + o.z) / 2, base = Math.atan2(w.x - o.x, w.z - o.z), ang = base + (elapsed - w._ps) * 0.4, R = w.v && w.v.real ? 0.2 : (w.v && w.v.legD) || (o.v && o.v.legD) ? 0.305 : 0.27;
       w._swp = { x: mx + Math.sin(ang) * R, z: mz + Math.cos(ang) * R, yaw: ang + Math.PI };
     }
     const p = w._swp; if (!p) return;
     const k = w._swk * w._swk * (3 - 2 * w._swk);
     V.root.position.x += (p.x - V.root.position.x) * k; V.root.position.z += (p.z - V.root.position.z) * k;
     V.root.rotation.y = lerpAng(V.root.rotation.y, p.yaw, k);
+  }
+
+  // 💞 sweet dance hold for the classic / Habbo-style people: the lead's hands go on the partner's waist, the partner's hands rest on the lead's shoulders
+  function clsIK(V, i, T, pole) {
+    const sh = V.arms[i], el = V.elbows[i], hd = V.hands[i]; if (!sh || !el || !hd || !sh.parent) return;
+    sh.rotation.set(0, 0, 0); el.rotation.set(0, 0, 0); sh.updateMatrixWorld(true);
+    const S = sh.getWorldPosition(new THREE.Vector3()), E = el.getWorldPosition(new THREE.Vector3()), H = hd.getWorldPosition(new THREE.Vector3());
+    const a = S.distanceTo(E), b = E.distanceTo(H), D = T.clone().sub(S); let d = D.length(); if (a < 1e-4 || b < 1e-4 || d < 1e-4) return;
+    d = Math.max(Math.abs(a - b) + 1e-3, Math.min((a + b) * 0.995, d));
+    const ce = Math.max(-1, Math.min(1, (a * a + b * b - d * d) / (2 * a * b)));
+    el.rotation.x = -(Math.PI - Math.acos(ce)); el.updateMatrixWorld(true);   // bend the elbow just enough to reach
+    const turn = qw => { const pq = sh.parent.getWorldQuaternion(new THREE.Quaternion()), wq = sh.getWorldQuaternion(new THREE.Quaternion()); wq.premultiply(qw); sh.quaternion.copy(pq.invert().multiply(wq)); sh.updateMatrixWorld(true); };
+    const cur = hd.getWorldPosition(new THREE.Vector3()).sub(S).normalize(), want = D.clone().normalize();
+    turn(new THREE.Quaternion().setFromUnitVectors(cur, want));   // then point the arm at the target
+    if (pole) {   // and twist it so the elbow points toward 'pole' (out and down, like a real hold)
+      const e2 = el.getWorldPosition(new THREE.Vector3()).sub(S), p2 = pole.clone().sub(S);
+      e2.addScaledVector(want, -e2.dot(want)); p2.addScaledVector(want, -p2.dot(want));
+      if (e2.lengthSq() > 1e-8 && p2.lengthSq() > 1e-8) { e2.normalize(); p2.normalize(); turn(new THREE.Quaternion().setFromAxisAngle(want, Math.atan2(new THREE.Vector3().crossVectors(e2, p2).dot(want), e2.dot(p2)))); }
+    }
+  }
+  function clsHalfW(V) {
+    const inv = new THREE.Matrix4().copy(V.root.matrixWorld).invert(), b = new THREE.Box3(), bb = new THREE.Box3(), v = new THREE.Vector3();
+    V.body.traverse(c => { if (!c.isMesh || c.userData.outline || !(c.userData.pelvis || c.userData.torso)) return; const P = c.geometry.attributes.position; for (let k = 0; k < P.count; k += 3) { v.fromBufferAttribute(P, k).applyMatrix4(c.matrixWorld).applyMatrix4(inv); b.expandByPoint(v); } });
+    return b.isEmpty() ? 0.17 : Math.min(0.3, Math.max(0.1, (b.max.x - b.min.x) / 2));
+  }
+  function clsSweetHold(w) {
+    const V = w.v; if (!V || V.real || !(w.emote && w.emote.type === 'dance' && w.emote.style === 'sweet') || w.mode === 'walk' || w.path.length) return;
+    const o = w._sm; if (!o || !o.v || !(w._swk > 0.3)) return;
+    const OV = o.v, lead = String(w.id) < String(o.id), hk = OV.hk || 1;
+    V.root.updateMatrixWorld(true); OV.root.updateMatrixWorld(true);
+    const p0 = V.root.getWorldPosition(new THREE.Vector3()), op = OV.root.getWorldPosition(new THREE.Vector3()), toO = op.clone().sub(p0); toO.y = 0;
+    const dist = toO.length(); if (dist < 0.05 || dist > 1.6) return; toO.divideScalar(dist);
+    const side = new THREE.Vector3(toO.z, 0, -toO.x), k = Math.min(1, (w._swk - 0.3) / 0.4);
+    if (lead && OV._hw == null) OV._hw = clsHalfW(OV);
+    [0, 1].forEach(i => {
+      const S = V.arms[i].getWorldPosition(new THREE.Vector3()), sgn = Math.sign(side.dot(S.clone().sub(p0))) || (i ? 1 : -1);
+      let T;
+      if (lead) { const hy = OV.legs[0].getWorldPosition(new THREE.Vector3()).y; T = op.clone().addScaledVector(side, sgn * OV._hw * 0.92).addScaledVector(toO, -0.07); T.y = hy + 0.2 * hk; }   // on the partner's waist
+      else { const lsh = OV.arms.map(a => a.getWorldPosition(new THREE.Vector3())).sort((A, B) => sgn * (side.dot(B) - side.dot(A)))[0]; T = lsh.addScaledVector(toO, -0.06); T.y += 0.05 * hk; }   // on the lead's shoulder
+      if (k < 1) T = V.hands[i].getWorldPosition(new THREE.Vector3()).lerp(T, k);   // hands move in as the two come together
+      clsIK(V, i, T, S.clone().addScaledVector(side, sgn * 0.6).add(new THREE.Vector3(0, -0.5, 0)));
+    });
   }
   function sweetTick() {
     const p = me.pendSweet; if (!p) return;
@@ -14214,6 +14256,7 @@ function main(){
     carryPose(w);
     if (!w.act && w._acted !== false) { if (w._acted) { V.body.rotation.y = 0; if (!w._lie) V.body.rotation.x = 0; V.arms[0].rotation.z = 0; V.arms[1].rotation.z = 0; } w._acted = false; } else if (w.act) w._acted = true;
     ringPose(w); if (w.flying) flightPose(w); if (w.drop) dropPose(w); flatPose(w);
+    try { clsSweetHold(w); } catch (e) {}
     try { simsTick(w, t); } catch (e) {}
     if (V.hg && (V.hk !== 1 || V.legD)) { const up = !w._lie && !w._swim && !w.carriedBy && !w.flying && !w.drop && !(w.flatUntil > elapsed) && Math.abs(V.body.rotation.x) < 0.8; const sitting = w.mode === 'sit' || V.body.position.y < -0.04; V.hg.position.y = sitting ? (1 - V.hk) * (V.body.position.y + HIP) : up ? -(V.legD || 0) * V.hk : 0; }   // sitting/lying: keep the hips on the seat whatever the height
     if (V.cape) V.cape.rotation.x = w.mode === 'walk' ? 0.38 + Math.sin(elapsed * 9 + w.i) * 0.08 : w.mode === 'sit' ? 0.15 : 0.06 + Math.sin(elapsed * 1.5 + w.i) * 0.03;
@@ -14850,7 +14893,7 @@ function main(){
       const kind = (GYM.dls || []).indexOf(B) > -1 ? 'deadlift' : 'squat', w = B.spot.by && byId[B.spot.by], on = w && w._gym === kind && w.v.hands;
       if (on) {
         w.v.root.updateMatrixWorld(true);
-        if (kind === 'squat') { if (w.v.real) realW(w.v.real, 0, w.v.real.neckY - 0.05, w.v.real.neckZ - 0.075, gymV1); else { gymV1.set(0, 1.37, -0.13); w.v.body.localToWorld(gymV1); } B.g.position.copy(gymV1); }
+        if (kind === 'squat') { if (w.v.real) realW(w.v.real, 0, w.v.real.neckY - 0.05, w.v.real.neckZ - 0.075, gymV1); else { gymV1.set(0, w.v.legD ? w.v.arms[0].position.y + 0.05 : 1.37, -0.13); w.v.body.localToWorld(gymV1); } B.g.position.copy(gymV1); }   // Habbo style: on the (lower) shoulders
         else { w.v.hands[0].getWorldPosition(gymV1); w.v.hands[1].getWorldPosition(gymV2); B.g.position.set((gymV1.x + gymV2.x) / 2, Math.max(0.22, (gymV1.y + gymV2.y) / 2 - 0.03), (gymV1.z + gymV2.z) / 2); }
         B.g.rotation.y = w.yaw;
       } else { const r = B.rest, f = Math.min(1, dt * 6); B.g.position.x += (r[0] - B.g.position.x) * f; B.g.position.y += (r[1] - B.g.position.y) * f; B.g.position.z += (r[2] - B.g.position.z) * f; B.g.rotation.y *= 1 - f; }
@@ -16185,7 +16228,7 @@ function main(){
       const R = C.v.root, CV = C.v, k = elapsed * 2.2 + w.i, hk = V.hk || 1;
       let nx = R.position.x, ny = (1.42 - (CV.legD || 0) - (CV.torD || 0)) * (CV.hk || 1), nz = R.position.z;
       if (CV.real && CV.real.bones.neck_01) { CV.real.bones.neck_01.getWorldPosition(RL_TMP.v1); nx = RL_TMP.v1.x; ny = RL_TMP.v1.y; nz = RL_TMP.v1.z; }
-      const back = 0.05, yaw = R.rotation.y;
+      const back = CV.legD ? 0.2 : 0.05, yaw = R.rotation.y; if (CV.legD) ny += 0.2 * (CV.hk || 1);   // Habbo style: sit behind the big head, not inside it
       V.root.position.set(nx - Math.sin(yaw) * back, ny + 0.04 - HIP * hk, nz - Math.cos(yaw) * back); V.root.rotation.y = yaw;
       V.body.rotation.set(-0.08, 0, Math.sin(k) * 0.03); V.body.position.set(0, 0, 0);
       V.legs[0].rotation.set(-1.4, 0, -0.5); V.legs[1].rotation.set(-1.4, 0, 0.5); V.knees[0].rotation.x = 1.5; V.knees[1].rotation.x = 1.5;
@@ -18117,7 +18160,7 @@ function main(){
     const V = w.v, inP = WATER_IN(w.x, w.z) && !(w.mode === 'sit');
     if (inP) {
       const t = elapsed * (w.mode === 'walk' ? 3.2 : 1.6) + w.i;
-      V.body.position.y = -0.86 - (HEADY - 1.5) + Math.sin(elapsed * 2 + w.i) * 0.03;
+      V.body.position.y = -0.86 - (HEADY - 1.5) - (V.legD ? 0.16 : 0) + Math.sin(elapsed * 2 + w.i) * 0.03;   // Habbo style: the big head floats, shoulders just under the water
       V.arms[0].rotation.x = -1.2 + Math.sin(t) * 0.7; V.arms[1].rotation.x = -1.2 + Math.sin(t) * 0.7;
       V.arms[0].rotation.z = -0.6 - Math.cos(t) * 0.4; V.arms[1].rotation.z = 0.6 + Math.cos(t) * 0.4;
       V.legs[0].rotation.x = Math.sin(t * 2) * 0.4; V.legs[1].rotation.x = -Math.sin(t * 2) * 0.4;
