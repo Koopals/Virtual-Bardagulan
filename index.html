@@ -6856,17 +6856,17 @@ function main(){
   const mOutlineHair = (() => { try { if (!mOutline.uniforms) return mOutline; return new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { uRes: mOutline.uniforms.uRes, uPx: mOutline.uniforms.uPx, uBias: { value: 0.32 } },
       vertexShader: 'uniform vec2 uRes; uniform float uPx; uniform float uBias;\nvoid main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vec4 c = projectionMatrix * mv; vec4 c2 = projectionMatrix * modelViewMatrix * vec4(position + sign(position) * 0.01, 1.0);\n  vec2 d = (c2.xy / c2.w - c.xy / c.w) * uRes; float L = length(d); if (L > 1e-6) c.xy += (d / L) / uRes * 2.0 * uPx * c.w;\n  vec4 cb = projectionMatrix * (mv - vec4(0.0, 0.0, uBias, 0.0)); c.z = cb.z / cb.w * c.w; gl_Position = c; }',
       fragmentShader: 'void main() { gl_FragColor = vec4(0.09, 0.07, 0.12, 1.0); }' }); } catch (e) { return mOutline; } })();
-  const OLV = new THREE.Vector2();
+  const OLV = new THREE.Vector2(), OLG = new Map();
   function olRes(r) { try { if (mOutline.uniforms && r && r.getDrawingBufferSize) { r.getDrawingBufferSize(OLV); if (OLV.x > 0) mOutline.uniforms.uRes.value.copy(OLV); } } catch (e) {} }
   const mIris = M(0x2a1c14, { roughness: 0.25 }), mMouth = M(0x7a2e33, { roughness: 0.6 }), mHatR = M(0xd6262f, { roughness: 0.85 }), mHatW = M(0xffffff, { roughness: 1 }), mGlassF = M(0x1f2126, { roughness: 0.4, metalness: 0.3 }), mString = M(0xf2f2f2);
   function shade(c, k) { const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return (f(c >> 16 & 255) << 16) | (f(c >> 8 & 255) << 8) | f(c & 255); }
   function avColor(c) { const L = ((c >> 16 & 255) * 299 + (c >> 8 & 255) * 587 + (c & 255) * 114) / 1000; return hex(L > 205 ? 0x94a3b8 : L < 55 ? 0x64748b : c); }
-  const SKINS = [0xffe2cc, 0xf5cdaa, 0xe6b38d, 0xc78c60, 0x9b6542, 0x6b4328];
+  const SKINS = [0xffe2cc, 0xf5cdaa, 0xe6b38d, 0xc78c60, 0x9b6542, 0x6b4328, 0x7ac854];   // the last one is the green of the pixel pack's mannequin
   const HAIRC = [0x1d1a1a, 0x3b2418, 0x6b4226, 0xa8703f, 0xe0b46a, 0xb8462f, 0x9aa0a8, 0x7a5cc9, 0xf2e6c8, 0xe36f9a, 0x3a8fd6, 0x2f8a6a, 0xffffff, 0xd6262f];
   const TOPC = [0xff7a6b, 0x8f6fe0, 0x4f9a5a, 0x3d63b8, 0x2b2d33, 0xd9a440, 0x3aa7a0, 0xe36f9a, 0xeeeeee, 0x8a5a3c, 0xffb6c8, 0xc9a6ff, 0xffe27a, 0xb8e3ff, 0xa3243f, 0x9ed9a0,
-    0x5b6b3a, 0xc8b08a, 0x24305e, 0x4a6fa5, 0x1c1c22, 0x24407a, 0x5a2f82, 0xf28c28, 0x6b4226, 0xf4f4f4, 0xa9d6c9, 0x6f7378, 0x7d8a3a];
+    0x5b6b3a, 0xc8b08a, 0x24305e, 0x4a6fa5, 0x1c1c22, 0x24407a, 0x5a2f82, 0xf28c28, 0x6b4226, 0xf4f4f4, 0xa9d6c9, 0x6f7378, 0x7d8a3a, 0xd6262f, 0x1f9a8c, 0x6a48b2, 0x22884a];
   const PANTSC = [0x2d3340, 0x3b4f7a, 0x5b5f66, 0x6b5440, 0x1c1c22, 0xe36f9a, 0x8f6fe0, 0xeeeeee, 0x3aa7a0, 0xd6262f, 0xffb6c8, 0xd9a440,
-    0x4a6fa5, 0x7a9cc6, 0xc8b08a, 0x5b6b3a, 0x9aa0a8, 0x2b2d33, 0xa3243f, 0xa9d6c9];
+    0x4a6fa5, 0x7a9cc6, 0xc8b08a, 0x5b6b3a, 0x9aa0a8, 0x2b2d33, 0xa3243f, 0xa9d6c9, 0x22884a, 0x6a48b2];
   const ACC = [0x8c9096, 0x2b2d33, 0xff7a6b, 0x3d63b8, 0xd9a440, 0x4f9a5a, 0xe36f9a, 0xffffff, 0x8f6fe0, 0xffd23f, 0x8a5a3c, 0xd6262f, 0x5b6b3a, 0x24305e, 0x1c1c22, 0xc8b08a, 0xf28c28];
   // ---- wardrobe catalog: [group, icon, [[id, name, recipe?], ...]] (no recipe = an original style) ----
   const HAIR_GROUPS = [
@@ -7022,7 +7022,9 @@ function main(){
       ['hawaiiopen', 'Open Hawaiian Shirt', { sl: 'short', coll: 'shirt', open: 0xf4f4f4, det: { floral: 1 }, ac: 0xf28c28 }],
       ['leopardcoat', 'Faux Fur Leopard Coat', { sl: 'long', coll: 'lapel', len: 'coat', pat: 'leopard', open: 0x5b5f66, det: { fur: 'shade' }, ac: 0xc8b08a }],
       ['furcollarcoat', 'Long Coat with Fur Collar', { sl: 'long', coll: 'lapel', len: 'long', open: 0x6b5440, det: { fur: 0xd8c6a8, buttons2: 1, furcuff: 1 }, ac: 0x6b4226 }],
-      ['maxidress', 'Striped Maxi Dress', { sl: 'none', coll: 'v', len: 'robe', dress: 1, hlen: 0.64, slit: 1, pat: 'pinstripe', det: { waistband: 1 }, ac: 0x24407a }]]],
+      ['maxidress', 'Striped Maxi Dress', { sl: 'none', coll: 'v', len: 'robe', dress: 1, hlen: 0.64, slit: 1, pat: 'pinstripe', det: { waistband: 1 }, ac: 0x24407a }],
+      ['sundress', 'Floral Sundress', { sl: 'puff', coll: 'crew', len: 'coat', dress: 1, hlen: 0.4, pat: 'floral', det: { waistband: 1 }, ac: 0xffe27a }],
+      ['slipdress', 'Strappy Party Dress', { sl: 'none', coll: 'v', len: 'coat', dress: 1, hlen: 0.42, det: { waistband: 1 }, ac: 0x6a48b2 }]]],
     ['More', '⭐', [['sweater', 'Sweater'], ['blouse', 'Blouse'], ['dress', 'Dress'], ['cardigan', 'Cardigan'], ['jacket', 'Zip Jacket'], ['overalls', 'Overall Top'], ['hawaii', 'Hawaiian Shirt'], ['swim', 'Swimsuit']]]];
   const BOTTOM_GROUPS = [
     ['Pants', '👖', [
@@ -7058,6 +7060,7 @@ function main(){
       ['denimskirt', 'Denim Skirt', { k: 'skirt', len: 0.26, pat: 'denim', ac: 0x4a6fa5 }],
       ['long', 'Long Skirt'],
       ['kilt', 'Kilt', { k: 'skirt', len: 0.34, pat: 'plaid', ac: 0xa3243f }],
+      ['plaidskirt', 'Plaid Mini Skirt', { k: 'skirt', len: 0.24, pat: 'plaid', ac: 0xa3243f }],
       ['hakama', 'Hakama', { k: 'skirt', len: 0.62, wide: 1, pat: 'pleat', ac: 0x2b2d33 }]]],
     ['Office originals', '⭐', [['pants', 'Classic Pants'], ['shorts', 'Classic Shorts'], ['skirt', 'Skirt']]]];
   const HAT_GROUPS = [
@@ -7082,6 +7085,7 @@ function main(){
     thunder: { name: '⚡ Thunder God', t: 0x2b2d38, t2: 0xaab2bf, arm: 0x2b2d38, leg: 0x23252e, shoe: 0x2b2d38, glove: 0x2b2d38, cape: 0xc01f2a, discs: true, hammer: true },
     smash: { name: '💚 Green Smash', skin: 0x5fae3e, t: 0x5a2f82, t2: 0x3f1f5e, sleeve: 'none', leg: 0x5a2f82, shorts: true, shoe: 0x5fae3e, torn: true },
     spider: { name: '🕸️ Web Slinger', t: 0xd21f2b, t2: 0x1f3d9e, arm: 0xd21f2b, leg: 0x1f3d9e, shoe: 0xd21f2b, glove: 0xd21f2b, mask: 'helm', mc: 0xd21f2b, eye: 'big', web: true },
+    ninja: { name: '🗡️ Crimson Ninja', t: 0xbe1c24, t2: 0x1c1c22, arm: 0xbe1c24, leg: 0xbe1c24, shoe: 0x1c1c22, glove: 0x1c1c22, mask: 'helm', mc: 0xbe1c24, band: 0x1c1c22, belt: true, swords: true },
     spy: { name: '🕷️ Shadow Spy', t: 0x18181e, t2: 0xc81e2a, arm: 0x18181e, leg: 0x18181e, shoe: 0x18181e, glove: 0x18181e, belt: true },
     panther: { name: '🐾 Night Panther', t: 0x15151c, t2: 0xb8bcc8, arm: 0x15151c, leg: 0x15151c, shoe: 0x15151c, glove: 0x15151c, mask: 'helm', mc: 0x15151c, eye: 'silver', ears: true, necklace: true },
     mystic: { name: '🌀 Mystic Doctor', t: 0x24407a, t2: 0xe3b23c, arm: 0x24407a, leg: 0x1c1e2a, shoe: 0x3a2a1c, glove: 0x8a5a3c, cape: 0xb81f2a, collar: true, amulet: true },
@@ -7121,6 +7125,7 @@ function main(){
       else if (kind === 'camo') { const cs = [shade(c, 0.62), shade(c, 1.3), 0x3a3022, shade(c, 0.85)]; for (let i = 0; i < 20; i++) { x.fillStyle = hx(cs[i % 4]); x.beginPath(); x.ellipse(rr() * 64, rr() * 64, 5 + rr() * 9, 3 + rr() * 6, rr() * 3, 0, Math.PI * 2); x.fill(); } }
       else if (kind === 'chain') { x.strokeStyle = hx(shade(c, 0.55)); x.lineWidth = 1.5; for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(i * 8 + (j % 2) * 4, j * 8 + 4, 3, 0, Math.PI * 2); x.stroke(); } }
       else if (kind === 'leopard') { for (let i = 0; i < 14; i++) { const cx = rr() * 64, cy = rr() * 64, r = 3 + rr() * 3; x.fillStyle = hx(shade(c, 1.12)); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#2a1a10'; x.lineWidth = 1.6; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(cx, cy, r + 0.8, k * 1.6, k * 1.6 + 1.1); x.stroke(); } } }
+      else if (kind === 'floral') { for (let i = 0; i < 11; i++) { const cx = rr() * 60 + 2, cy = rr() * 60 + 2; x.fillStyle = '#ff86a8'; [[0, -3], [3, 0], [0, 3], [-3, 0]].forEach(d => { x.beginPath(); x.arc(cx + d[0], cy + d[1], 2.1, 0, Math.PI * 2); x.fill(); }); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx, cy, 1.7, 0, Math.PI * 2); x.fill(); } }
       else if (kind === 'pinstripe') { x.fillStyle = hx(shade(c, 1.9)); for (let i = 0; i < 64; i += 8) x.fillRect(i, 0, 2, 64); }
       else if (kind === 'denim') { x.strokeStyle = hx(shade(c, 1.25)); x.globalAlpha = 0.45; x.lineWidth = 1; for (let i = -64; i < 64; i += 4) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); } x.globalAlpha = 1; }
       else if (kind === 'stars') { x.fillStyle = '#ffd23f'; for (let i = 0; i < 9; i++) { const px = rr() * 58 + 3, py = rr() * 58 + 3; x.fillRect(px, py - 3, 2, 7); x.fillRect(px - 3, py, 7, 2); } }
@@ -7910,7 +7915,7 @@ function main(){
     // the old flat add-ons (zips, buttons, ties, prints, stripes) are painted on now, so hide them
     const used = new Set(list.map(e => e.m));
     body.traverse(o => {
-      if (!o.isMesh || used.has(o) || o.userData.outline || inSub(o, head) || hands.some(h => inSub(o, h)) || !o.geometry || o.material.isMeshBasicMaterial) return;
+      if (!o.isMesh || used.has(o) || o.userData.outline || o.userData.keep || inSub(o, head) || hands.some(h => inSub(o, h)) || !o.geometry || o.material.isMeshBasicMaterial) return;
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox; if (!bb) return;
       const s = new THREE.Vector3(); new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld).decompose(new THREE.Vector3(), new THREE.Quaternion(), s);
       const d = Math.min((bb.max.x - bb.min.x) * Math.abs(s.x), (bb.max.y - bb.min.y) * Math.abs(s.y), (bb.max.z - bb.min.z) * Math.abs(s.z));
@@ -7933,9 +7938,23 @@ function main(){
     schoolgirl: { name: 'Student (skirt)', gender: 'f', skin: 0xffe2cc, hair: 'longstraight', hairColor: 0x3b2418, top: 'leatherjacket', bottom: 'kilt', pants: 0x6b5440, shoes: 'kneesocks', shoeColor: 0x8a5a3c, bag: 'backpack', bagColor: 0x8a5a3c, build: 'slim', height: 160 },
     grandma: { name: 'Grandma', gender: 'f', skin: 0xf5cdaa, hair: 'bun', hairColor: 0xffffff, glasses: true, top: 'furcollarcoat', topColor: 0x6b4226, bottom: 'pants', pants: 0x6b5440, shoes: 'kneeboots', shoeColor: 0x8a5a3c, bag: 'shoulder', bagColor: 0x2b2d33, carry: 'cane', height: 158 },
     chill: { name: 'Chill Guy', gender: 'm', skin: 0x6b4328, hair: 'dreads', hairColor: 0x1d1a1a, beard: true, top: 'hawaiiopen', topColor: 0xf28c28, bottom: 'chinos', pants: 0x8f6fe0, shoes: 'sneakers', shoeColor: 0xf2f2f0, build: 'slim' },
+    // 🎨 the Pixel pack: ready-made outfits matching the pixel-art pack
+    ppTee: { name: 'Red Tee & Cap', gender: 'm', skin: 0xe6b38d, hair: 'messy', hairColor: 0x3b2418, top: 'tee', topColor: 0xd6262f, bottom: 'jeans', pants: 0x4a6fa5, shoes: 'sneakers', shoeColor: 0xf2f2f0, hat: 'bcap', accent: 0xd6262f, carry: 'phone' },
+    ppHoodie: { name: 'Teal Hoodie', gender: 'm', skin: 0x9b6542, hair: 'curly', hairColor: 0x3b2418, top: 'hoodie', topColor: 0x1f9a8c, bottom: 'cargoshorts', pants: 0xc8b08a, shoes: 'hiking', shoeColor: 0x8a5a3c, hat: 'beanie', accent: 0xffd23f },
+    ppDenim: { name: 'Denim & Plaid', gender: 'f', skin: 0xffe2cc, hair: 'wavy', hairColor: 0xe0b46a, top: 'denimjacket', topColor: 0x4a6fa5, bottom: 'plaidskirt', pants: 0xa3243f, shoes: 'heels', shoeColor: 0xd6262f, bag: 'messenger', bagColor: 0x8a5a3c },
+    ppSun: { name: 'Floral Sundress', gender: 'f', skin: 0xf5cdaa, hair: 'ponytail', hairColor: 0xb8462f, accent: 0x4f9a5a, top: 'sundress', topColor: 0xffe27a, bottom: 'skirt', shoes: 'sandals', shoeColor: 0xc8b08a, carry: 'phone' },
+    ppParty: { name: 'Purple Party Dress', gender: 'f', skin: 0xc78c60, hair: 'bob', hairColor: 0x1d1a1a, top: 'slipdress', topColor: 0x6a48b2, bottom: 'skirt', shoes: 'heels', shoeColor: 0xd6262f },
+    ppOveralls: { name: 'Denim Overalls', gender: 'f', skin: 0xe6b38d, hair: 'bob', hairColor: 0x1d1a1a, top: 'overalls', topColor: 0xf4f4f4, bottom: 'jeans', pants: 0x4a6fa5, shoes: 'hightops', shoeColor: 0x3d63b8, headphones: true, accent: 0x4f9a5a },
+    ppTrack: { name: 'Green Tracksuit', gender: 'm', skin: 0x6b4328, hair: 'dreads', hairColor: 0x3b2418, top: 'trackjacket', topColor: 0x22884a, bottom: 'trackpants', pants: 0x22884a, shoes: 'sneakers', shoeColor: 0xf2f2f0, bag: 'backpack', bagColor: 0xf28c28 },
+    ppGreen: { name: 'Green Mannequin', gender: 'm', skin: 0x7ac854, hair: 'bald', hairColor: 0x1d1a1a, top: 'tee', topColor: 0xf4f4f4, bottom: 'shorts', pants: 0xeeeeee, shoes: 'barefoot', shoeColor: 0xf2f2f0 },
+    ppArmor: { name: 'Hero: Red-Gold Armor', gender: 'm', suit: 'armor' },
+    ppCaptain: { name: 'Hero: Star Captain', gender: 'm', suit: 'captain' },
+    ppGiant: { name: 'Hero: Green Giant', gender: 'm', hair: 'messy', hairColor: 0x1d1a1a, suit: 'smash' },
+    ppClaws: { name: 'Hero: Clawed Wildcat', gender: 'm', suit: 'claws' },
+    ppNinja: { name: 'Hero: Crimson Ninja', gender: 'm', suit: 'ninja' },
     summer: { name: 'Summer Style', gender: 'f', skin: 0x6b4328, hair: 'bun', hairColor: 0x1d1a1a, hoops: true, top: 'maxidress', topColor: 0x24407a, bottom: 'skirt', shoes: 'sandals', shoeColor: 0x8a5a3c, bag: 'shoulder', bagColor: 0xffd23f } };
-  const PRESET_GROUPS = [['Townsfolk', '🧑', Object.keys(CHAR_LOOKS).map(k => [k, CHAR_LOOKS[k].name])]];
-  const PRESET_ITEMS = PRESET_GROUPS[0][2];
+  const PRESET_GROUPS = [['Townsfolk', '🧑', Object.keys(CHAR_LOOKS).filter(k => !/^pp/.test(k)).map(k => [k, CHAR_LOOKS[k].name])], ['Pixel pack', '🎨', Object.keys(CHAR_LOOKS).filter(k => /^pp/.test(k)).map(k => [k, CHAR_LOOKS[k].name])]];
+  const PRESET_ITEMS = [].concat(...PRESET_GROUPS.map(g => g[2]));
   function applyPreset(L, id) { const P = CHAR_LOOKS[id]; if (!P) return; Object.assign(L, PRESET_RESET); Object.keys(P).forEach(k => { if (k !== 'name') L[k] = P[k]; }); Object.keys(L).forEach(k => { if (L[k] === undefined) delete L[k]; }); }
   // something held in the left hand (shown when standing or walking)
   function makeCarry(kind, L) {
@@ -9113,6 +9132,8 @@ function main(){
         const st = mString; for (let k = 0; k < 5; k++) { const b2 = part(BX(0.02, 0.012, 0.055), st, Math.sin(k * 1.2566) * 0.022, -0.028, Math.cos(k * 1.2566) * 0.022, sg); b2.rotation.y = k * 1.2566; }
       }
       if (S.hammer) { const hg = new THREE.Group(); hg.position.set(0.21, 0.72, 0.03); hg.rotation.z = 0.15; body.add(hg); bx(0.03, 0.24, 0.03, mc(0x6b4a2a), 0, -0.1, 0, hg); bx(0.15, 0.09, 0.1, mc(0x9aa2ae), 0, -0.25, 0, hg); }
+      if (S.swords) { const mBl = mc(0xd8dce6), mHi = mc(0x1c1c22); mBl.metalness = 0.8; mBl.roughness = 0.25;
+        [-1, 1].forEach(s => { const sg = new THREE.Group(); sg.position.set(0, 1.0, -0.14); sg.rotation.z = s * 0.55; body.add(sg); bx(0.026, 0.5, 0.016, mBl, 0, -0.05, 0, sg).userData.keep = true; bx(0.07, 0.018, 0.03, mHi, 0, 0.21, 0, sg).userData.keep = true; bx(0.026, 0.12, 0.026, mHi, 0, 0.28, 0, sg).userData.keep = true; }); }
       if (S.quiver) { const qg = new THREE.Group(); qg.position.set(-0.06, 0.98, -0.14); qg.rotation.z = -0.35; body.add(qg); bx(0.1, 0.36, 0.09, mc(0x6b4a2a), 0, 0, 0, qg); [-0.03, 0, 0.03].forEach(xx => bx(0.02, 0.08, 0.02, mT, xx, 0.21, 0, qg)); }
     }
     bx(0.1, 0.18, 0.1, (S && S.mask === 'helm') ? mc(S.mc) : mS, 0, 1.25, 0, body).userData.neck = true;
@@ -9170,7 +9191,7 @@ function main(){
     const helm = S && S.mask === 'helm';
     if (helm) {
       const mM = mc(S.mc);
-      bx(0.405, 0.405, 0.385, mM, 0, 0.02, 0, head);
+      bx(0.405, 0.405, 0.405, mM, 0, 0.02, -0.01, head);   // a little deeper at the back, so the head inside never pokes through
       [-1, 1].forEach(s => bx(0.04, 0.09, 0.08, mM, s * 0.21, -0.01, 0, head));
       eyes = [];
       if (S.face) { bx(0.3, 0.3, 0.02, mc(S.face), 0, -0.01, 0.196, head); bx(0.12, 0.012, 0.012, mGlassF, 0, -0.1, 0.207, head); }
@@ -9182,6 +9203,7 @@ function main(){
         eyes.push(eg);
       });
       if (S.ears) [-1, 1].forEach(s => { const ea = part(pyrG, mM, s * 0.12, 0.27, 0, head); ea.scale.set(0.28, 0.32, 0.22); ea.rotation.y = Math.PI / 4; });
+      if (S.band != null) bx(0.414, 0.085, 0.425, mc(S.band), 0, 0.045, -0.01, head);   // a band across the eyes, all the way round
     }
     const cowl = S && S.mask === 'cowl';
     // hair
@@ -9568,7 +9590,10 @@ function main(){
       const mx = Math.max(ex, ey, ez), mn = Math.min(ex, ey, ez);
       if (!(mx >= 0.045) || !(mn >= 0.004)) return;
       const t = Math.min(0.016, Math.max(0.005, mn * 0.4));
-      const ol = new THREE.Mesh(g, m.material === mH ? mOutlineHair : mOutline); ol.scale.set((ex + t) / ex, (ey + t) / ey, (ez + t) / ez);
+      const ocx = (bb.min.x + bb.max.x) / 2, ocy = (bb.min.y + bb.max.y) / 2, ocz = (bb.min.z + bb.max.z) / 2;
+      let og = g;   // a piece built off-centre gets a centred copy, so its outline grows evenly all round instead of sliding sideways
+      if (Math.abs(ocx) + Math.abs(ocy) + Math.abs(ocz) > 1e-4) { og = OLG.get(g.uuid); if (!og) { og = g.clone(); og.translate(-ocx, -ocy, -ocz); OLG.set(g.uuid, og); if (OLG.size > 800) OLG.delete(OLG.keys().next().value); } }
+      const ol = new THREE.Mesh(og, m.material === mH ? mOutlineHair : mOutline); ol.position.set(ocx, ocy, ocz); ol.scale.set((ex + t) / ex, (ey + t) / ey, (ez + t) / ez);
       ol.userData.outline = true; ol.castShadow = false; ol.visible = habbo; ol.raycast = () => {};
       m.add(ol); outlines.push(ol);
     });
@@ -10963,6 +10988,7 @@ function main(){
     if (!w || w === me) return;
     if (inRoom(w) !== inRoom(me) || (ZS.on && zoneAt(w.x, w.z) !== zoneAt(me.x, me.z))) { toast(w.name + ' is in another room. Go over there first 💞'); return; }
     if (!w.remote && w.path.length) { toast(w.name + ' is walking somewhere. Try again in a moment.'); return; }
+    if (w.mode === 'sit' && !w.remote && w.at && w.at.lie) { toast(w.name + ' is lying down. Try again when they’re up.'); return; }
     if (!w.remote && stInfo(w).key === 'meeting') { toast(w.name + ' is in a meeting right now.'); return; }
     if (w.carriedBy || me.carrying === w) { toast('Put them down first 😅'); return; }
     if (w.remote && !NET.on) { toast('Reconnecting to the server… try again in a moment.'); return; }
@@ -10986,9 +11012,9 @@ function main(){
     w.tyaw = Math.atan2(me.x - w.x, me.z - w.z);
     setTimeout(() => {
       if (w.path.length) return;
-      w.tyaw = Math.atan2(me.x - w.x, me.z - w.z);
-      if (w.emote && w.emote.type !== 'dance') setEmote(w, null);
-      startDance(w, 'sweet', 40);
+      if (w.mode === 'sit' || (w.at && w.at.lie) || Math.hypot(w.x - me.x, w.z - me.z) > 0.95) {   // get up from the desk (or sofa) and step over first
+        const p = sweetSpot(me, w); goTo(w, { area: 'free', pos: p, anchor: p.slice(), via: [], face: Math.atan2(me.x - p[0], me.z - p[1]), sit: 0, by: null }); w._swGo = { to: me, t: elapsed };
+      } else { w.tyaw = Math.atan2(me.x - w.x, me.z - w.z); if (w.emote && w.emote.type !== 'dance') setEmote(w, null); startDance(w, 'sweet', 40); }
       if (Math.random() < 0.8) post(w.id, rnd(['Aww, I’d love to 💞', 'Okay, just one slow song 😊', 'You’re sweet 💕', 'Don’t step on my toes! 😄', 'This is nice 🥰']));
     }, 600);
   }
@@ -11057,12 +11083,37 @@ function main(){
       clsIK(V, i, T, S.clone().addScaledVector(side, sgn * 0.6).add(new THREE.Vector3(0, -0.5, 0)));
     });
   }
+  // a spot facing someone, about half a metre away (on their side nearest to 'from')
+  function sweetSpot(w, from) {
+    const a = Math.atan2(from.x - w.x, from.z - w.z);
+    for (const da of [0, 0.7, -0.7, 1.4, -1.4, Math.PI]) { const p = NAVG.snap(w.x + Math.sin(a + da) * 0.55, w.z + Math.cos(a + da) * 0.55); if (p && Math.hypot(p[0] - w.x, p[1] - w.z) < 0.9) return p; }
+    return NAVG.snap(w.x, w.z) || [w.x, w.z];
+  }
+  // someone asked me for a sweet dance: get up (from a desk, sofa or bed) and step over to them, then dance
+  function acceptSweet(w) {
+    me.pendAtk = null; me.pendSweet = null;
+    const far = Math.hypot(w.x - me.x, w.z - me.z) > 0.95;
+    if (me.mode === 'sit' || (me.at && me.at.lie) || far) {
+      const p = sweetSpot(w, me);
+      sendMeTo({ area: 'free', pos: p, anchor: p.slice(), via: [], face: Math.atan2(w.x - p[0], w.z - p[1]), sit: 0, by: null });
+      me.pendSweet = { tgt: w, t: elapsed, accept: true };
+      return;
+    }
+    me.path = []; me.tyaw = Math.atan2(w.x - me.x, w.z - me.z);
+    if (me.emote && me.emote.type !== 'dance') setEmote(me, null);
+    startDance(me, 'sweet', 40);
+  }
   function sweetTick() {
+    // coworkers (offline practice office) who said yes: start once they've walked over
+    workers.forEach(w => { const q = w._swGo; if (!q || w === me || w.remote) return; if (elapsed - q.t > 12) { w._swGo = null; return; } if (w.path.length) return; w._swGo = null;
+      w.tyaw = Math.atan2(q.to.x - w.x, q.to.z - w.z); if (w.emote && w.emote.type !== 'dance') setEmote(w, null); startDance(w, 'sweet', 40); });
     const p = me.pendSweet; if (!p) return;
     if (elapsed - p.t > 12) { me.pendSweet = null; return; }
     if (me.path.length || me.travel || me.travelDoor) return;
     me.pendSweet = null;
-    if (Math.hypot(p.tgt.x - me.x, p.tgt.z - me.z) < 1.6) beginSweet(p.tgt); else toast('They moved away before you got there!');
+    if (Math.hypot(p.tgt.x - me.x, p.tgt.z - me.z) >= 1.6) { toast('They moved away before you got there!'); return; }
+    if (p.accept) { me.tyaw = Math.atan2(p.tgt.x - me.x, p.tgt.z - me.z); if (me.emote && me.emote.type !== 'dance') setEmote(me, null); startDance(me, 'sweet', 40); }
+    else beginSweet(p.tgt);
   }
   function renderDancePicker() {
     const el = document.getElementById('dpick'); if (!el || el.hidden) return;
@@ -12375,7 +12426,7 @@ function main(){
       if (m.k === 'react' && RX[m.type]) react(w, m.type, true);
       else if (m.k === 'slap') { const tgt = m.to === NET.id ? me : peerW(m.to); if (tgt && tgt !== w) doMelee(w, tgt, 'slap'); }
       else if (m.k === 'call') callNet(w, m);
-      else if (m.k === 'dance' && m.style === 'sweet') { if (!me.carriedBy && !me.flying) { me.path = []; me.pendAtk = null; me.tyaw = Math.atan2(w.x - me.x, w.z - me.z); if (me.emote && me.emote.type !== 'dance') setEmote(me, null); toast('💞 ' + w.name + ' asked you for a sweet dance!'); startDance(me, 'sweet', 40); } }
+      else if (m.k === 'dance' && m.style === 'sweet') { if (!me.carriedBy && !me.flying) { toast('💞 ' + w.name + ' asked you for a sweet dance!'); acceptSweet(w); } }
       else if (m.k === 'dance' && DN[m.style]) { toast('💃 ' + w.name + ' pulled you into the ' + DN[m.style].name + '!'); startDance(me, m.style); }
       else if (m.k === 'touch') {
         const tg = m.laptop ? { laptop: desks.find(d => d.id === m.laptop) } : { it: ITEMS_T[+m.item] };
