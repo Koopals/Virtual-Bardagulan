@@ -86,6 +86,17 @@ A pixel-hotel style virtual office that runs in the browser. Real people open th
 
 
 ## Latest changes
+- **🎵 Music plays in sync for everyone:**
+  - Songs now start from the server's clock, so a computer whose clock is off no longer starts in a different place.
+  - Whoever started the song sends where it's up to every few seconds. Everyone else jumps back in line if they drift more than 1.5 seconds, and follows pauses and the next song in playlists and mixes.
+  - People who come in late, or whose browser blocked autoplay, catch up as soon as their player starts.
+  - The office radio stations play the same bar on every computer.
+- **🎙️ Smoother voice (less cutting in and out):**
+  - Voice is now captured on the browser's audio thread, so a busy 3D scene can't make it skip.
+  - The voice gate is softer, keeps going through short pauses, and keeps a short lead-in so the start of a word isn't clipped.
+  - Voice sent through the server has a buffer that grows when the connection is bumpy and shrinks again when it's smooth.
+  - The switch between direct and server voice now waits until the direct link is steady, and happens without a gap.
+  - The town hall sound stream uses the same adaptive buffer.
 - **🌐 Servers:** the new 🌐 button at the top shows every server with how many people are online. Switch between the 🏢 **Virtual Office** and the 🏠 **PBB House**, or press ➕ **Add server** to make your own copy of either one, with its own name, people, chat and furniture. Everyone sees the servers you add. Only the person who added a server can remove it. Each server is a room on the same Render server, so nothing extra is needed on Render.
 - **🏠 PBB House:** a Pinoy Big Brother–style house with ten rooms, each opening off the living room:
   - **Living room:** big sofas, the house TV, a live house clock and "BAHAY NI KUYA" on the wall.
@@ -95,6 +106,10 @@ A pixel-hotel style virtual office that runs in the browser. Real people open th
   - **Confession room:** sit in the big chair and Kuya greets you. Only people inside hear you.
   - **Garden:** a pool you can swim in, loungers, a hammock, a fire pit, picnic tables and a half-court.
   - **The rest:** an activity area with a scoreboard, a gym, a storage room, and the eviction stage with audience seats outside the front door.
+- **💼 Office furniture and 🧱 walls in Arrange:** two new groups (34 pieces) to build offices and meeting rooms anywhere:
+  - **Office:** workstations (monitor or laptop), a 4-desk pod, a standing desk, a cubicle, office chairs, meeting tables for 6 and 10, a huddle table, a reception desk, a phone booth, a whiteboard, a projector screen, a meeting TV, filing cabinets, a printer, a water cooler, a coffee station, a server rack, a notice board, a coat rack, a bin and a planter box.
+  - **Walls & floors:** walls (1, 2 and 4 m), a half wall, a glass wall, a window wall, a doorway and a glass door that people walk through, a pillar, a railing and carpet tiles.
+  - Every desk, pod, meeting table and booth has working seats, and walls block walking.
 - **🛋️ Arrange furniture:** press the 🛋️ button (or F) to rearrange any room:
   - Pick from about 60 pieces in 9 groups, then click the floor. A green outline means it fits.
   - Drag a piece to move it, R turns it, C or the swatches change its colour, Del removes it, and you can also copy a piece.

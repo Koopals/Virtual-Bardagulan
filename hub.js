@@ -226,6 +226,13 @@ function createHub(opts) {
       if (!m || typeof m !== 'object') return;
       const t = now();
 
+      if (m.t === 'tp') {   // 🕒 clock check: every page measures how far its clock is from the server's, so music starts at the same moment everywhere
+        c.ptok = Math.min(8, (c.ptok == null ? 8 : c.ptok) + (t - (c.plast || t)) / 400); c.plast = t;
+        if (c.ptok < 1) return; c.ptok -= 1;
+        send(c, { t: 'tp', c: typeof m.c === 'number' && isFinite(m.c) ? m.c : 0, s: t });
+        return;
+      }
+
       if (m.t === 'va') {   // voice carried by the server, for people whose networks block direct voice
         c.vtok = Math.min(40, (c.vtok == null ? 40 : c.vtok) + (t - (c.vlast || t)) / 50); c.vlast = t;   // about 20 packets a second
         if (c.vtok < 1 || !c.room) return;
@@ -319,7 +326,7 @@ function createHub(opts) {
         c.state = cleanState(m.state);
         const peers = [...room.clients.values()].map(p => ({ id: p.id, state: p.state }));
         room.clients.set(c.id, c);
-        send(c, { t: 'welcome', id: c.id, room: name, peers: peers, music: room.music, movie: room.movie || null, games: room.games, bill: room.bill || null, arc: arcView(room), th: room.th && room.th.by ? { by: room.th.by, title: room.th.title } : null, hall: hallView(room.hall || (room.hall = newHall())), token: issueToken(c, name), locked: !!need, admin: !!passFor(name), histCut: HIST_CUT, furn: (() => { const f = FURN.get(name); return f ? { rev: f.rev, ov: f.ov } : { rev: 0, ov: {} }; })(), servers: srvView() });
+        send(c, { t: 'welcome', id: c.id, room: name, peers: peers, music: room.music, mpos: room.mpos || null, now: t, movie: room.movie || null, games: room.games, bill: room.bill || null, arc: arcView(room), th: room.th && room.th.by ? { by: room.th.by, title: room.th.title } : null, hall: hallView(room.hall || (room.hall = newHall())), token: issueToken(c, name), locked: !!need, admin: !!passFor(name), histCut: HIST_CUT, furn: (() => { const f = FURN.get(name); return f ? { rev: f.rev, ov: f.ov } : { rev: 0, ov: {} }; })(), servers: srvView() });
         send(c, { t: 'hist', items: histView(name) });
         broadcast(room, { t: 'join', id: c.id, state: c.state }, c.id);
         return;
@@ -425,6 +432,7 @@ function createHub(opts) {
           const v = m[k];
           ev[k] = (typeof v === 'number' && isFinite(v)) || typeof v === 'boolean' ? v : str(v, k === 'url' ? (m.k === 'arc' ? 6000 : 1000) : 120);
         }
+        if (ev.k === 'music' || ev.k === 'mpos') ev.st = t;   // 🎵 the server's clock: when the song started / when this position was read
         if (ev.k === 'hall') {   // 🏛️ town hall Q&A
           const hl = room.hall || (room.hall = newHall()), th = room.th || (room.th = newTh());
           const host = th.by ? th.by === c.id : true, id = typeof ev.id === 'string' ? ev.id : '';
@@ -524,7 +532,8 @@ function createHub(opts) {
           broadcast(room, ev);
           return;
         }
-        if (ev.k === 'music') room.music = ev.kind === 'stop' ? null : Object.assign({}, ev, { by: c.id });
+        if (ev.k === 'music') { room.music = ev.kind === 'stop' ? null : Object.assign({}, ev, { by: c.id }); room.mpos = null; }
+        if (ev.k === 'mpos') { if (!room.music) return; room.mpos = Object.assign({}, ev, { by: c.id }); }   // where the song is right now, for people who come in later
         if (ev.k === 'movie') room.movie = ev.kind === 'stop' ? null : Object.assign({}, ev, { by: c.id });
         if (ev.k === 'mrx' && !ev.to) histRx(c.room, str(ev.id, 24), String(ev.type || ''), str(c.state.name, 20) || 'Someone', !!ev.on);
         if ((ev.k === 'dance' || ev.k === 'call' || ev.k === 'mrx') && ev.to) {   // dance invites, 📞 talk requests and reactions to whispers go to one person

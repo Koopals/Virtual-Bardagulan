@@ -4758,7 +4758,7 @@ body.habbo .hudtog:hover{background:rgba(255,255,255,.28)}
 .arrbox{position:fixed;left:12px;top:64px;z-index:95;width:304px;max-height:calc(100vh - 150px);display:flex;flex-direction:column;background:#2b2d33;color:#f2f3f5;border:3px solid #111;border-radius:10px;box-shadow:0 0 0 2px #4a4d55 inset,0 10px 30px rgba(0,0,0,.45);overflow:hidden;font-size:12.5px}
 .arrbox[hidden]{display:none}
 .arrh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#3a3d45;border-bottom:3px solid #111}.arrh b{font-size:14.5px}.arrh span{flex:1;min-width:0;color:#c7cad1;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arrh button{border:0;background:transparent;color:#c7cad1;font-size:18px;padding:0 4px;box-shadow:none}
-.arrtabs{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:7px 8px 0}.arrtabs button{padding:5px 0;font-size:16px;line-height:1;background:#33363d;border:2px solid #1b1c20;border-radius:6px;color:#fff;box-shadow:none;min-width:0}.arrtabs button.on{background:#3c8527;border-color:#5fc23f}
+.arrtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:7px 8px 0}.arrtabs button{padding:5px 0;font-size:16px;line-height:1;background:#33363d;border:2px solid #1b1c20;border-radius:6px;color:#fff;box-shadow:none;min-width:0}.arrtabs button.on{background:#3c8527;border-color:#5fc23f}
 .arrcat{padding:6px 10px 2px;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9a9ea8}
 .arrgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 8px 8px;overflow:auto;min-height:72px}
 .arrgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;background:#33363d;border:2px solid #1b1c20;border-radius:7px;color:#f2f3f5;min-width:0;box-shadow:none}
@@ -6518,8 +6518,8 @@ function main(){
   // Every piece is built facing +z (its front), centred on its spot. A layout is the world's default pieces plus the changes
   // people made (kept by the server per room, so everyone sees the same room); pieces people add have ids starting with "u".
   const FUR = { items: new Map(), defs: new Map(), ov: {}, rev: 0, navOk: false, init: false, n: 0, anchT: 0 };
-  const FARR = { on: false, cat: 'seat', ghost: null, gk: null, gr: 0, gc: 0, sel: null, drag: null, hi: null, undo: [], resetT: 0, sig: '' };   // 🛋️ Arrange mode state
-  const FCAT = [['seat', '🛋️', 'Seating'], ['table', '🍽️', 'Tables'], ['bed', '🛏️', 'Beds'], ['store', '🗄️', 'Storage'], ['kitchen', '🍳', 'Kitchen'], ['bath', '🚿', 'Bathroom'], ['decor', '🪴', 'Decor'], ['fun', '🎯', 'Fun & gym'], ['out', '🌴', 'Outdoor']];
+  const FARR = { on: false, cat: 'office', ghost: null, gk: null, gr: 0, gc: 0, sel: null, drag: null, hi: null, undo: [], resetT: 0, sig: '' };   // 🛋️ Arrange mode state
+  const FCAT = [['office', '💼', 'Office'], ['wall', '🧱', 'Walls & floors'], ['seat', '🛋️', 'Seating'], ['table', '🍽️', 'Tables'], ['bed', '🛏️', 'Beds'], ['store', '🗄️', 'Storage'], ['kitchen', '🍳', 'Kitchen'], ['bath', '🚿', 'Bathroom'], ['decor', '🪴', 'Decor'], ['fun', '🎯', 'Fun & gym'], ['out', '🌴', 'Outdoor']];
   const FC = {};
   const fcP = (g, w, h, d, c, x, y, z) => fp(g, w, h, d, MC(c), x, y, z);
   const fcC = (g, r1, r2, h, c, x, y, z, seg) => fc(g, r1, r2, h, MC(c), x, y, z, seg);
@@ -6632,6 +6632,68 @@ function main(){
   fcDef('palm', 'out', '🌴', 'Palm tree', 1.0, 1.0, [0x2f8f4a, 0x3fae4a], (g, c) => { for (let k = 0; k < 6; k++) fcC(g, 0.13 - k * 0.01, 0.14 - k * 0.01, 0.62, 0x8a6a42, Math.sin(k * 0.3) * 0.12, 0.31 + k * 0.6, 0, 8); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, l = fp(g, 0.35, 0.04, 1.7, MC(k % 2 ? c : shade(c, 1.15), { roughness: 0.9 }), Math.sin(a) * 0.75 + 0.15, 3.55, Math.cos(a) * 0.75); l.rotation.set(Math.cos(a) * 0.5, a, 0); } [[0.2, 0.1], [0.05, -0.15], [-0.1, 0.12]].forEach(p => fcS(g, 0.1, 0x6b4a2a, p[0] + 0.15, 3.45, p[1])); });
   fcDef('pool8', 'out', '🛟', 'Pool float', 1.0, 1.0, [0xff7ab8, 0xffd23f, 0x3fd0ff], (g, c) => { const r = add(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.15, 10, 22), MC(c)), 0, 0.15, 0, g); r.rotation.x = Math.PI / 2; r.castShadow = true; }, { block: false });
 
+  // ---- office ----
+  const C_OFF = [0x34404f, 0x2b2d33, 0x3d63b8, 0xd6262f, 0x4f9a5a, 0xe8a33d, 0x6a48b2, 0xf4f4f0];   // chairs and fabric
+  const C_DESK = [0xf6f3ee, 0xc8a070, 0x8a5a32, 0x2b2d33, 0xd9dde2];                              // desk tops
+  const ochair = (g, x, z, r, c) => { const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = r; g.add(h);
+    fcP(h, 0.5, 0.07, 0.48, c, 0, 0.47, 0); fcP(h, 0.48, 0.55, 0.06, c, 0, 0.8, -0.24); fcP(h, 0.05, 0.05, 0.3, BLK, -0.24, 0.6, 0); fcP(h, 0.05, 0.05, 0.3, BLK, 0.24, 0.6, 0);
+    fcC(h, 0.03, 0.03, 0.4, 0x3b3f45, 0, 0.25, 0, 8); for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5, l = fcP(h, 0.3, 0.03, 0.04, 0x3b3f45, Math.cos(a) * 0.15, 0.04, Math.sin(a) * 0.15); l.rotation.y = -a; } return h; };
+  const laptopOn = (g, x, z, lit) => { fcP(g, 0.36, 0.018, 0.25, 0x2b2d33, x, 0.774, z + 0.03); fcP(g, 0.3, 0.004, 0.1, 0x15161a, x, 0.785, z); const lid = new THREE.Group(); lid.position.set(x, 0.783, z - 0.095); lid.rotation.x = -0.3; g.add(lid); fp(lid, 0.36, 0.24, 0.012, MC(0x2b2d33), 0, 0.12, 0); const sc = fp(lid, 0.33, 0.21, 0.004, fcGlow(lit || 0x3fa9ff), 0, 0.12, 0.008); sc.castShadow = false; };
+  const monitorOn = (g, x, z, lit) => { fcP(g, 0.22, 0.02, 0.16, 0x2b2d33, x, 0.765, z); fcP(g, 0.04, 0.3, 0.04, 0x2b2d33, x, 0.92, z); fcP(g, 0.62, 0.38, 0.04, 0x15161a, x, 1.15, z + 0.02); const sc = fp(g, 0.57, 0.33, 0.004, fcGlow(lit || 0x3fa9ff), x, 1.15, z + 0.043); sc.castShadow = false; fcP(g, 0.42, 0.015, 0.14, 0x2b2d33, x, 0.76, z + 0.28); };
+  const deskTop = (g, w, d, c, x, z) => { fcP(g, w, 0.05, d, c, x, 0.74, z); [-1, 1].forEach(s => fcP(g, 0.04, 0.72, d - 0.06, 0x3b3f45, x + s * (w / 2 - 0.05), 0.36, z)); fcP(g, w - 0.1, 0.3, 0.02, 0x3b3f45, x, 0.55, z - d / 2 + 0.04); };
+  fcDef('workst', 'office', '🖥️', 'Workstation', 1.4, 1.35, C_DESK, (g, c, n) => { deskTop(g, 1.4, 0.75, c, 0, -0.3); monitorOn(g, 0, -0.5); fcC(g, 0.045, 0.04, 0.1, WHT, -0.5, 0.815, -0.2, 10); fcP(g, 0.07, 0.015, 0.1, 0x2b2d33, 0.34, 0.775, -0.05); ochair(g, 0, 0.35, Math.PI, C_OFF[n % C_OFF.length]); }, { seats: [[0, 0.35, Math.PI, 0.2]], table: 0.77 });
+  fcDef('laptopdesk', 'office', '💻', 'Laptop desk', 1.4, 1.35, C_DESK, (g, c, n) => { deskTop(g, 1.4, 0.75, c, 0, -0.3); laptopOn(g, 0, -0.3); fcP(g, 0.16, 0.025, 0.22, 0xd6262f, 0.45, 0.777, -0.45); fcP(g, 0.15, 0.02, 0.2, 0x3d63b8, 0.45, 0.8, -0.45); ochair(g, 0, 0.35, Math.PI, C_OFF[(n + 2) % C_OFF.length]); }, { seats: [[0, 0.35, Math.PI, 0.2]], table: 0.77 });
+  fcDef('pod4', 'office', '🧩', 'Desk pod (4)', 2.9, 2.7, C_DESK, (g, c, n) => { [[-0.72, -0.4, 0], [0.72, -0.4, 0], [-0.72, 0.4, Math.PI], [0.72, 0.4, Math.PI]].forEach((p, k) => { const h = new THREE.Group(); h.position.set(p[0], 0, p[1]); h.rotation.y = p[2]; g.add(h); deskTop(h, 1.4, 0.75, c, 0, 0); monitorOn(h, 0, -0.2, [0x3fa9ff, 0x7cff6b, 0xffd23f, 0xff7ab8][k]); ochair(h, 0, 0.7, Math.PI, C_OFF[(n + k) % C_OFF.length]); }); fcP(g, 2.9, 0.34, 0.03, 0x7fa58a, 0, 0.93, 0); },
+    { seats: [[-0.72, -1.1, 0, 0.2], [0.72, -1.1, 0, 0.2], [-0.72, 1.1, Math.PI, 0.2], [0.72, 1.1, Math.PI, 0.2]] });
+  fcDef('standdesk', 'office', '🧍', 'Standing desk', 1.4, 0.75, C_DESK, (g, c) => { fcP(g, 1.4, 0.05, 0.75, c, 0, 1.08, 0); [-1, 1].forEach(s => { fcP(g, 0.08, 1.06, 0.08, 0x3b3f45, s * 0.6, 0.53, 0); fcP(g, 0.08, 0.04, 0.7, 0x3b3f45, s * 0.6, 0.02, 0); }); fcP(g, 0.22, 0.02, 0.16, 0x2b2d33, 0, 1.11, -0.2); fcP(g, 0.04, 0.25, 0.04, 0x2b2d33, 0, 1.24, -0.2); fcP(g, 0.62, 0.38, 0.04, 0x15161a, 0, 1.45, -0.18); const sc = fp(g, 0.57, 0.33, 0.004, fcGlow(0x7cff6b), 0, 1.45, -0.157); sc.castShadow = false; }, { table: 1.1 });
+  fcDef('cubicle', 'office', '🗂️', 'Cubicle', 1.8, 1.8, C_OFF, (g, c, n) => { const pc = MC(c, { roughness: 1 }); fp(g, 1.8, 1.3, 0.06, pc, 0, 0.65, -0.87); [-1, 1].forEach(s => fp(g, 0.06, 1.3, 1.6, pc, s * 0.87, 0.65, -0.07)); [-0.87].forEach(z => fcP(g, 1.82, 0.04, 0.08, 0x3b3f45, 0, 1.32, z)); [-1, 1].forEach(s => fcP(g, 0.08, 0.04, 1.62, 0x3b3f45, s * 0.87, 1.32, -0.07));
+    deskTop(g, 1.6, 0.7, C_DESK[0], 0, -0.48); monitorOn(g, 0, -0.62); fcP(g, 0.3, 0.22, 0.01, 0xfff3a0, -0.55, 1.05, -0.83); fcP(g, 0.22, 0.18, 0.01, 0xa0e7ff, -0.3, 1.1, -0.83); ochair(g, 0, 0.25, Math.PI, C_OFF[(n + 1) % C_OFF.length]); },
+    { seats: [[0, 0.25, Math.PI, 0.2]], blk: [[-0.9, 0.9, -0.9, -0.12], [-0.9, -0.82, -0.9, 0.73], [0.82, 0.9, -0.9, 0.73]] });
+  fcDef('ochair', 'office', '💺', 'Office chair', 0.55, 0.55, C_OFF, (g, c) => { ochair(g, 0, 0, 0, c); }, { seats: [[0, 0.02, 0, 0.2]] });
+  const meetB = (L, n2) => (g, c, n) => { const tc = c, ch = C_OFF[n % C_OFF.length]; fcP(g, L, 0.06, 1.2, tc, 0, 0.75, 0); [-1, 1].forEach(s => fcP(g, 0.5, 0.72, 0.5, 0x3b3f45, s * (L / 2 - 0.6), 0.36, 0)); fcP(g, 0.3, 0.04, 0.3, 0x15161a, 0, 0.8, 0);
+    for (let k = 0; k < n2; k++) { const x = -L / 2 + 0.55 + k * ((L - 1.1) / Math.max(1, n2 - 1)); ochair(g, x, -0.95, 0, ch); ochair(g, x, 0.95, Math.PI, ch); } ochair(g, -L / 2 - 0.5, 0, Math.PI / 2, ch); ochair(g, L / 2 + 0.5, 0, -Math.PI / 2, ch); };
+  const meetSeats = (L, n2) => { const out = []; for (let k = 0; k < n2; k++) { const x = -L / 2 + 0.55 + k * ((L - 1.1) / Math.max(1, n2 - 1)); out.push([x, -0.95, 0, 0.2], [x, 0.95, Math.PI, 0.2]); } out.push([-L / 2 - 0.5, 0, Math.PI / 2, 0.2], [L / 2 + 0.5, 0, -Math.PI / 2, 0.2]); return out; };
+  fcDef('meet6', 'office', '🤝', 'Meeting table (6)', 3.2, 2.5, C_DESK, meetB(2.2, 2), { seats: meetSeats(2.2, 2), table: 0.78 });
+  fcDef('meet10', 'office', '👥', 'Meeting table (10)', 5.0, 2.5, C_DESK, meetB(4.0, 4), { seats: meetSeats(4.0, 4), table: 0.78 });
+  fcDef('huddle', 'office', '☕', 'Huddle table (4)', 2.2, 2.2, C_DESK, (g, c, n) => { fcC(g, 0.55, 0.55, 0.05, c, 0, 0.74, 0, 24); fcC(g, 0.05, 0.07, 0.72, 0x3b3f45, 0, 0.36, 0, 10); fcC(g, 0.3, 0.32, 0.03, 0x3b3f45, 0, 0.015, 0, 16); [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2; ochair(g, Math.sin(a) * 0.85, Math.cos(a) * 0.85, a + Math.PI, C_OFF[(n + k) % C_OFF.length]); }); },
+    { seats: [0, 1, 2, 3].map(k => { const a = k * Math.PI / 2; return [Math.sin(a) * 0.85, Math.cos(a) * 0.85, a + Math.PI, 0.2]; }), table: 0.77 });
+  fcDef('reception', 'office', '🛎️', 'Reception desk', 2.6, 1.6, [0xf6f3ee, 0x2f7d8a, 0x8a5a32, 0x2b2d33, 0xd6262f], (g, c, n) => { fcP(g, 2.6, 1.1, 0.12, c, 0, 0.55, 0.3); [-1, 1].forEach(s => { const w = fcP(g, 0.12, 1.1, 0.7, c, s * 1.24, 0.55, -0.0); }); fcP(g, 2.7, 0.05, 0.4, 0xe6e2da, 0, 1.13, 0.3); fcP(g, 2.4, 0.04, 0.6, C_DESK[0], 0, 0.76, -0.05);
+    monitorOn(g, -0.5, -0.15); fcP(g, 0.2, 0.08, 0.15, 0x2b2d33, 0.6, 0.8, -0.1); const s2 = fp(g, 1.2, 0.18, 0.01, fcGlow(0xffd23f), 0, 0.85, 0.37); s2.castShadow = false; ochair(g, 0, -0.62, 0, C_OFF[n % C_OFF.length]); }, { seats: [[0, -0.62, 0, 0.2]] });
+  fcDef('booth', 'office', '📞', 'Phone booth', 1.2, 1.2, [0x2f7d8a, 0xd6262f, 0x2b2d33, 0xe8a33d, 0x6a48b2], (g, c) => { const gm = MC(0xbfe3f2, { transparent: true, opacity: 0.3, roughness: 0.1 }); fcP(g, 1.2, 2.2, 0.08, c, 0, 1.1, -0.56); [-1, 1].forEach(s => fcP(g, 0.08, 2.2, 1.2, c, s * 0.56, 1.1, 0)); fcP(g, 1.2, 0.08, 1.2, c, 0, 2.24, 0); fp(g, 1.04, 2.0, 0.02, gm, 0, 1.08, 0.58).castShadow = false; fcP(g, 0.04, 0.5, 0.04, STEEL, 0.4, 1.1, 0.6);
+    fcP(g, 0.9, 0.42, 0.5, shade(c, 0.75), 0, 0.21, -0.25); fcP(g, 0.9, 0.1, 0.5, shade(c, 1.2), 0, 0.47, -0.25); fcP(g, 0.6, 0.04, 0.3, C_DESK[0], 0, 0.95, -0.35); const l = fp(g, 0.4, 0.04, 0.4, fcGlow(0xfff1d6), 0, 2.18, 0); l.castShadow = false; }, { seats: [[0, -0.2, 0, 0.26]], blk: [[-0.6, 0.6, -0.6, -0.45], [-0.6, -0.5, -0.6, 0.6], [0.5, 0.6, -0.6, 0.6]] });
+  fcDef('whiteboard', 'office', '📋', 'Whiteboard', 1.8, 0.6, [0xf4f4f0, 0x2b2d33, 0x3d63b8], (g, c) => { [-0.8, 0.8].forEach(x => { fcP(g, 0.05, 1.9, 0.05, c, x, 0.95, 0); fcP(g, 0.05, 0.04, 0.55, c, x, 0.02, 0); }); fcP(g, 1.7, 1.0, 0.05, 0xd9dde2, 0, 1.4, 0); const b = fp(g, 1.6, 0.9, 0.01, MC(0xffffff, { roughness: 0.3 }), 0, 1.4, 0.03); b.castShadow = false;
+    [[-0.45, 1.6, 0.6, 0x3d63b8], [-0.35, 1.48, 0.45, 0x3d63b8], [0.3, 1.5, 0.5, 0xd6262f], [-0.2, 1.25, 0.9, 0x4f9a5a]].forEach(l => fcP(g, l[2], 0.025, 0.005, l[3], l[0] + l[2] / 2 - 0.2, l[1], 0.04)); fcP(g, 1.4, 0.03, 0.06, 0x9aa0a8, 0, 0.92, 0.05); [0xd6262f, 0x3d63b8, 0x15161a].forEach((m, k) => fcP(g, 0.1, 0.02, 0.02, m, -0.3 + k * 0.15, 0.95, 0.06)); });
+  fcDef('screen', 'office', '📽️', 'Projector screen', 2.4, 0.5, [0x2b2d33, 0xf4f4f0], (g, c) => { [-1.15, 1.15].forEach(x => { fcP(g, 0.05, 2.5, 0.05, c, x, 1.25, 0); fcP(g, 0.05, 0.04, 0.5, c, x, 0.02, 0); }); fcP(g, 2.36, 0.08, 0.1, c, 0, 2.45, 0); const s2 = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshBasicMaterial({ map: pbSlideTex(), toneMapped: false })); s2.position.set(0, 1.65, 0.03); g.add(s2); });
+  fcDef('tvwall', 'office', '📺', 'Meeting TV', 1.8, 0.5, [0x2b2d33, 0x9aa0a8, 0x8a5a32], (g, c) => { fcP(g, 1.2, 0.6, 0.45, c, 0, 0.3, 0); fcP(g, 0.08, 1.0, 0.08, 0x3b3f45, 0, 1.05, -0.1); fcP(g, 1.7, 0.98, 0.06, 0x15161a, 0, 1.55, -0.05); const s2 = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshBasicMaterial({ map: pbSlideTex(), toneMapped: false })); s2.position.set(0, 1.55, -0.015); g.add(s2); fcP(g, 0.3, 0.08, 0.1, 0x15161a, 0, 2.1, -0.02); });
+  fcDef('filing', 'office', '🗃️', 'Filing cabinet', 0.5, 0.6, [0x9aa0a8, 0x2b2d33, 0xf4f4f0, 0x3d63b8, 0x4f9a5a], (g, c) => { fcP(g, 0.5, 1.3, 0.6, c, 0, 0.65, 0); [0.25, 0.6, 0.95].forEach(y => { fcP(g, 0.44, 0.01, 0.01, shade(c, 0.6), 0, y + 0.15, 0.301); fcP(g, 0.16, 0.03, 0.03, STEEL, 0, y, 0.31); }); fcC(g, 0.05, 0.04, 0.1, 0x3aa7a0, 0.12, 1.35, 0.05, 10); });
+  fcDef('printer', 'office', '🖨️', 'Printer / copier', 0.9, 0.7, [0xf4f4f0, 0x9aa0a8, 0x2b2d33], (g, c) => { fcP(g, 0.9, 0.85, 0.7, c, 0, 0.425, 0); fcP(g, 0.9, 0.2, 0.6, shade(c, 0.9), 0, 0.95, -0.05); fcP(g, 0.7, 0.02, 0.4, 0xd9dde2, 0, 1.06, -0.05); fcP(g, 0.5, 0.03, 0.25, WHT, 0, 0.88, 0.32); const p = fp(g, 0.18, 0.08, 0.01, fcGlow(0x7cff6b), 0.25, 0.98, 0.26); p.castShadow = false; [0.25, 0.5].forEach(y => fcP(g, 0.8, 0.01, 0.01, shade(c, 0.6), 0, y, 0.351)); });
+  fcDef('cooler', 'office', '🚰', 'Water cooler', 0.4, 0.4, [0xf4f4f0, 0x9aa0a8, 0x2b2d33], (g, c) => { fcP(g, 0.36, 1.0, 0.36, c, 0, 0.5, 0); fcC(g, 0.16, 0.16, 0.45, 0x8fd3f2, 0, 1.25, 0, 14).material = MC(0x8fd3f2, { transparent: true, opacity: 0.7, roughness: 0.1 }); [-0.07, 0.07].forEach((x, k) => fcP(g, 0.04, 0.05, 0.04, k ? 0xd6262f : 0x3d63b8, x, 0.78, 0.19)); });
+  fcDef('coffeem', 'office', '☕', 'Coffee station', 1.2, 0.6, [0x2b2d33, 0x8a5a32, 0xf4f4f0], (g, c) => { fcP(g, 1.2, 0.9, 0.6, c, 0, 0.45, 0); fcP(g, 1.24, 0.05, 0.64, 0xe6e2da, 0, 0.92, 0); fcP(g, 0.35, 0.45, 0.35, 0x15161a, -0.3, 1.17, -0.05); fcC(g, 0.04, 0.035, 0.08, WHT, -0.3, 1.0, 0.08, 10); const l = fp(g, 0.06, 0.06, 0.01, fcGlow(0xff3b30), -0.2, 1.3, 0.13); l.castShadow = false; for (let k = 0; k < 4; k++) fcC(g, 0.04, 0.035, 0.09, [0xd6262f, WHT, 0x3d63b8, WHT][k], 0.15 + k * 0.1, 0.99, 0.05, 10); });
+  fcDef('server', 'office', '🗄️', 'Server rack', 0.7, 0.9, [0x15161a, 0x2b2d33], (g, c) => { fcP(g, 0.7, 2.0, 0.9, c, 0, 1.0, 0); for (let k = 0; k < 10; k++) { fcP(g, 0.6, 0.12, 0.01, 0x2b2d33, 0, 0.3 + k * 0.16, 0.451); const l = fp(g, 0.04, 0.03, 0.01, fcGlow(k % 3 ? 0x7cff6b : 0x3fa9ff), 0.24, 0.3 + k * 0.16, 0.456); l.castShadow = false; } });
+  fcDef('noticeb', 'office', '📌', 'Notice board', 1.4, 0.45, [0xc8955a, 0x2b2d33, 0x3d63b8], (g, c) => { [-0.62, 0.62].forEach(x => { fcP(g, 0.05, 1.8, 0.05, 0x3b3f45, x, 0.9, 0); fcP(g, 0.05, 0.04, 0.45, 0x3b3f45, x, 0.02, 0); }); fcP(g, 1.3, 0.9, 0.05, c === 0xc8955a ? 0x8a5a32 : c, 0, 1.35, 0); fcP(g, 1.2, 0.8, 0.01, 0xc8955a, 0, 1.35, 0.03);
+    [[-0.35, 1.55, 0xfff3a0], [0.1, 1.5, 0xa0e7ff], [0.4, 1.6, 0xffc2d1], [-0.2, 1.2, 0xffffff], [0.3, 1.2, 0xc8f7c5]].forEach(p => fcP(g, 0.25, 0.22, 0.005, p[2], p[0], p[1], 0.04)); });
+  fcDef('coatrack', 'office', '🧥', 'Coat rack', 0.5, 0.5, [0x8a5a32, 0x2b2d33, 0xf4f4f0], (g, c) => { fcC(g, 0.22, 0.25, 0.04, c, 0, 0.02, 0, 14); fcC(g, 0.025, 0.025, 1.8, c, 0, 0.9, 0, 8); for (let k = 0; k < 4; k++) { const h = fcP(g, 0.03, 0.03, 0.22, c, Math.sin(k * 1.57) * 0.08, 1.7, Math.cos(k * 1.57) * 0.08); h.rotation.y = k * 1.57; h.rotation.x = 0.6; } fcP(g, 0.3, 0.6, 0.12, 0x3d63b8, 0.12, 1.35, 0.05).rotation.z = 0.1; });
+  fcDef('bin', 'office', '🗑️', 'Bin', 0.35, 0.35, [0x9aa0a8, 0x2b2d33, 0x4f9a5a, 0x3d63b8], (g, c) => { fcC(g, 0.16, 0.13, 0.38, c, 0, 0.19, 0, 14); fcC(g, 0.17, 0.17, 0.02, shade(c, 0.7), 0, 0.38, 0, 14); }, { block: false });
+  fcDef('planter', 'office', '🌱', 'Planter box', 1.6, 0.45, [0x2b2d33, 0xf4f4f0, 0x8a5a32], (g, c) => { fcP(g, 1.6, 0.5, 0.45, c, 0, 0.25, 0); for (let k = 0; k < 6; k++) add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), MC(k % 2 ? 0x2a7d45 : 0x3fae4a, { roughness: 0.9, flatShading: true })), -0.65 + k * 0.26, 0.62 + (k % 2) * 0.08, 0, g).castShadow = true; });
+  // ---- walls (build your own rooms) ----
+  const C_WALL = [0xf3f0ea, 0xe9e1f2, 0xffd166, 0x9be7c4, 0xbfe6ff, 0xd8c7f2, 0x2b2d33, 0xc9b79c];
+  const wallB = (L, H) => (g, c) => { fcP(g, L, H, 0.15, c, 0, H / 2, 0); fcP(g, L + 0.01, 0.1, 0.17, shade(c, 0.75), 0, 0.05, 0); fcP(g, L + 0.01, 0.05, 0.17, shade(c, 0.85), 0, H - 0.025, 0); };
+  fcDef('wall2', 'wall', '🧱', 'Wall', 2.0, 0.15, C_WALL, wallB(2.0, 2.6));
+  fcDef('wall4', 'wall', '🧱', 'Long wall', 4.0, 0.15, C_WALL, wallB(4.0, 2.6));
+  fcDef('wall1', 'wall', '▫️', 'Short wall', 1.0, 0.15, C_WALL, wallB(1.0, 2.6));
+  fcDef('halfwall', 'wall', '▭', 'Half wall', 2.0, 0.15, C_WALL, (g, c) => { fcP(g, 2.0, 1.0, 0.15, c, 0, 0.5, 0); fcP(g, 2.04, 0.06, 0.22, shade(c, 0.75), 0, 1.03, 0); });
+  fcDef('glasswall', 'wall', '🪟', 'Glass wall', 2.0, 0.1, [0xcfe3ef, 0xd9f0e5, 0xf2dcef, 0xf4f4f0], (g, c) => { const gm = MC(c, { transparent: true, opacity: 0.35, roughness: 0.05 }); const p = fp(g, 2.0, 2.5, 0.02, gm, 0, 1.3, 0); p.castShadow = false; [[0, 2.56], [0, 0.03]].forEach(q => fcP(g, 2.0, 0.06, 0.07, 0x5a6270, 0, q[1], 0)); [-0.97, 0.97].forEach(x => fcP(g, 0.06, 2.6, 0.07, 0x5a6270, x, 1.3, 0)); fcP(g, 2.0, 0.08, 0.025, 0xffffff, 0, 1.1, 0.0); });
+  fcDef('windowwall', 'wall', '🏙️', 'Window wall', 2.0, 0.15, C_WALL, (g, c) => { fcP(g, 2.0, 0.9, 0.15, c, 0, 0.45, 0); fcP(g, 2.0, 0.5, 0.15, c, 0, 2.35, 0); [-0.95, 0.95].forEach(x => fcP(g, 0.1, 1.2, 0.15, c, x, 1.5, 0)); const gm = MC(0xbfe3f2, { transparent: true, opacity: 0.4, roughness: 0.05 }); const p = fp(g, 1.8, 1.2, 0.02, gm, 0, 1.5, 0); p.castShadow = false; fcP(g, 0.04, 1.2, 0.05, 0xffffff, 0, 1.5, 0); fcP(g, 1.9, 0.05, 0.25, shade(c, 0.8), 0, 0.92, 0.05); fcP(g, 2.01, 0.1, 0.17, shade(c, 0.75), 0, 0.05, 0); });
+  fcDef('doorway', 'wall', '🚪', 'Doorway', 2.0, 0.15, C_WALL, (g, c) => { [-0.78, 0.78].forEach(x => fcP(g, 0.44, 2.6, 0.15, c, x, 1.3, 0)); fcP(g, 1.12, 0.4, 0.15, c, 0, 2.4, 0); [-0.55, 0.55].forEach(x => fcP(g, 0.06, 2.2, 0.19, 0x5a4a3a, x, 1.1, 0)); fcP(g, 1.16, 0.08, 0.19, 0x5a4a3a, 0, 2.2, 0); fcP(g, 2.01, 0.1, 0.17, shade(c, 0.75), 0, 0.05, 0); },
+    { blk: [[-1.0, -0.56, -0.08, 0.08], [0.56, 1.0, -0.08, 0.08]] });
+  fcDef('doorglass', 'wall', '🚪', 'Glass door', 2.0, 0.1, [0xcfe3ef, 0xd9f0e5, 0xf2dcef], (g, c) => { const gm = MC(c, { transparent: true, opacity: 0.35, roughness: 0.05 }); [-0.78, 0.78].forEach(x => { const p = fp(g, 0.44, 2.5, 0.02, gm, x, 1.3, 0); p.castShadow = false; }); fcP(g, 2.0, 0.06, 0.07, 0x5a6270, 0, 2.56, 0); [-0.97, -0.55, 0.55, 0.97].forEach(x => fcP(g, 0.06, 2.6, 0.07, 0x5a6270, x, 1.3, 0)); [-0.97, 0.97].forEach(x => fcP(g, 0.42, 0.06, 0.07, 0x5a6270, x * 0.8, 0.03, 0)); },
+    { blk: [[-1.0, -0.56, -0.06, 0.06], [0.56, 1.0, -0.06, 0.06]] });
+  fcDef('pillar', 'wall', '🏛️', 'Pillar', 0.5, 0.5, C_WALL, (g, c) => { fcP(g, 0.45, 2.7, 0.45, c, 0, 1.35, 0); fcP(g, 0.55, 0.12, 0.55, shade(c, 0.8), 0, 0.06, 0); fcP(g, 0.55, 0.12, 0.55, shade(c, 0.8), 0, 2.66, 0); });
+  fcDef('railing', 'wall', '🚧', 'Railing', 2.0, 0.1, [0x5a6270, 0xd9b46a, 0x2b2d33], (g, c) => { fcP(g, 2.0, 0.05, 0.06, c, 0, 1.0, 0); [-0.95, 0, 0.95].forEach(x => fcP(g, 0.05, 1.0, 0.05, c, x, 0.5, 0)); const gm = MC(0xbfe3f2, { transparent: true, opacity: 0.3, roughness: 0.1 }); const p = fp(g, 1.85, 0.75, 0.015, gm, 0, 0.55, 0); p.castShadow = false; });
+  fcDef('carpet', 'wall', '🟦', 'Carpet tile (2×2)', 2.0, 2.0, [0x9aa7b4, 0x7a2f45, 0x2c3550, 0x4f6f52, 0xc8b08a, 0x5a4a7a], (g, c) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 1 }); fcPlane(g, 2.0, 2.0, m, 0, 0.012, 0); }, { block: false, flat: true });
+  let _pbSl = null;
+  function pbSlideTex() { return _pbSl || (_pbSl = canvasTex(320, 180, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d2a6b'; x.fillRect(0, 0, w, 34); x.fillStyle = '#ffffff'; x.font = 'bold 18px Segoe UI, Arial, sans-serif'; x.fillText('Q4 Plans', 14, 23); [[40, 60, 0x3d63b8], [90, 90, 0x4f9a5a], [140, 45, 0xe8a33d], [190, 110, 0xd6262f]].forEach(b => { x.fillStyle = '#' + b[2].toString(16).padStart(6, '0'); x.fillRect(b[0], 160 - b[1], 34, b[1]); }); x.fillStyle = '#2b2d33'; x.fillRect(30, 160, 210, 2); x.font = '13px Segoe UI, Arial, sans-serif'; x.fillText('• Goals', 248, 70); x.fillText('• Wins', 248, 95); x.fillText('• Next', 248, 120); })); }
+
   // a small picture for the TV and the scoreboard
   let _pbTv = null, _pbSc = null;
   function pbTvTex() { return _pbTv || (_pbTv = canvasTex(256, 144, (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1b2a6b'); gr.addColorStop(1, '#6a1b5e'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd23f'; x.font = 'bold 30px Segoe UI, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('LIVE 24/7', w / 2, 62); x.fillStyle = '#ffffff'; x.font = '18px Segoe UI, Arial, sans-serif'; x.fillText('📺 House TV', w / 2, 96); x.fillStyle = '#ff3b30'; x.beginPath(); x.arc(28, 24, 8, 0, Math.PI * 2); x.fill(); })); }
@@ -6654,7 +6716,9 @@ function main(){
       if (typeof workers !== 'undefined') workers.forEach(w => { if (w.at === o && !w.remote) { const a = NAVG.snap(o.anchor[0], o.anchor[1]); placeAt(w, { area: 'free', pos: a, anchor: a.slice(), via: [], face: o.face, sit: 0, by: null }); } }); });
     it.spots = [];
   }
-  function furNav(it, d) { const D = FC[it.k]; if (!D.block || !FUR.navOk) return; const r = furRect(it, 0.05); NAVG.dyn(r[0], r[1], r[2], r[3], d); }
+  function furNav(it, d) { const D = FC[it.k]; if (!D.block || !FUR.navOk) return;
+    if (D.blk) { D.blk.forEach(b => { const c = [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].map(p => wld(it.x, it.z, it.r, p[0], p[1])); NAVG.dyn(Math.min(...c.map(p => p[0])) - 0.05, Math.max(...c.map(p => p[0])) + 0.05, Math.min(...c.map(p => p[1])) - 0.05, Math.max(...c.map(p => p[1])) + 0.05, d); }); return; }   // pieces with an open part (doorways, cubicles, booths) only block their solid parts
+    const r = furRect(it, 0.05); NAVG.dyn(r[0], r[1], r[2], r[3], d); }
   function furTag(it) { it.g.traverse(o => { o.userData.fur = it; }); }
   function furSpawn(id, d) {
     const D = FC[d.k]; if (!D) return null;
@@ -10925,7 +10989,9 @@ function main(){
       n.yt = 'playing';
       try { const d = yt.player.getVideoData(); if (d && d.title && (/ video$| playlist$/.test(n.title) || !n.userTitle)) { n.title = d.title; document.getElementById('ytMiniT').textContent = d.title; } } catch (_) {}
       renderMusic();
-    } else if (e.data === 2) { n.yt = 'paused'; renderMusic(); }
+      if (MSY.pend && !isDJ()) { const p = MSY.pend; MSY.pend = null; setTimeout(() => msyncIn(p, null), 200); }
+      if (isDJ()) setTimeout(msyncSend, 400);   // tell everyone where we are
+    } else if (e.data === 2) { n.yt = 'paused'; renderMusic(); if (isDJ()) setTimeout(msyncSend, 200); }
     else if (e.data === 0) {
       let last = true;
       if (n.list && !n.mixFailed) {
@@ -10935,6 +11001,31 @@ function main(){
       if (last) songEnded(n);
     }
   }
+  // ---- 🎵 everyone hears the same part of the song: whoever runs the music (the DJ) says every few seconds which video it is and
+  // where it's up to; everyone else jumps to the same video (playlists and mixes too) and corrects if they drift more than 1.5 s ----
+  const MSY = { t: 0, pend: null };
+  function ytVid() { try { const d = yt.player.getVideoData(); return (d && d.video_id) || ''; } catch (e) { return ''; } }
+  function msyncSend() {
+    const n = music.now; if (!NET.on || NET.rx || !n || n.kind !== 'yt' || !yt.player || !yt.ready || !isDJ()) return;
+    let st = -1, pos = 0; try { st = yt.player.getPlayerState(); pos = yt.player.getCurrentTime() || 0; } catch (e) { return; }
+    if (st !== 1 && st !== 2) return;
+    const id = ytVid(); if (!/^[\w-]{11}$/.test(id)) return;
+    netSend({ t: 'ev', k: 'mpos', id: id, n: Math.round(pos * 100) / 100, on: st === 1 });
+  }
+  function msyncIn(m, w) {
+    const n = music.now; if (!m || !n || n.kind !== 'yt' || !yt.player || !yt.ready || isDJ()) return;
+    const starter = n.by && n.by !== 'me' ? byId[n.by] : null;
+    if (w && starter && starter !== w && starter.remote && workers.includes(starter)) return;   // only follow the person running the music
+    const id = String(m.id || ''); if (!/^[\w-]{11}$/.test(id)) return;
+    const lag = +m.st ? Math.max(0, Math.min(30, (srvNow() - m.st) / 1000)) : 0, tgt = Math.max(0, (+m.n || 0) + (m.on ? lag : 0));
+    let st = -1, cur = 0; try { st = yt.player.getPlayerState(); cur = yt.player.getCurrentTime() || 0; } catch (e) { return; }
+    if (n.yt === 'blocked' || st === 5 || st === -1) { MSY.pend = m; return; }   // not started here yet (the browser blocked autoplay): catch up when it starts
+    if (ytVid() !== id) { try { yt.player.loadVideoById({ videoId: id, startSeconds: tgt }); } catch (e) {} if (!m.on) setTimeout(() => { try { yt.player.pauseVideo(); } catch (er) {} }, 1500); return; }
+    if (!m.on) { if (st === 1 || st === 3) { try { yt.player.seekTo(tgt, true); yt.player.pauseVideo(); } catch (e) {} } return; }
+    if (st === 2 || st === 0) { try { yt.player.seekTo(tgt, true); yt.player.playVideo(); } catch (e) {} return; }
+    if (st === 1 && Math.abs(cur - tgt) > 1.5) { try { yt.player.seekTo(tgt, true); } catch (e) {} }
+  }
+  function msyncTick(dt) { MSY.t += dt; if (MSY.t < 5) return; MSY.t = 0; try { msyncSend(); } catch (e) {} }
   function onYTErr(e) {
     const n = music.now; if (!n || n.kind !== 'yt') return;
     if (n.list && /^RD/.test(n.list) && n.id && !n.mixFailed) { n.mixFailed = true; try { ytLoadInto(n); } catch (_) {} return; }
@@ -11051,10 +11142,10 @@ function main(){
       if (p && p.then) p.then(fin, rej);
     });
   }
-  function playBuffer(buf, loop, onEnd) {
+  function playBuffer(buf, loop, onEnd, at) {
     const c = musicBus(); if (!c || !buf) return false;
     const s = c.createBufferSource(); s.buffer = buf; s.loop = !!loop;
-    s.connect(music.gain); s.start(c.currentTime + 0.05);
+    s.connect(music.gain); s.start(c.currentTime + 0.05, loop && at ? (at + 0.05) % buf.duration : 0);
     const tok = music.token;
     if (!loop) s.onended = () => { if (music.src === s && music.token === tok) { music.src = null; onEnd && onEnd(); } };
     music.src = s; return true;
@@ -11076,7 +11167,7 @@ function main(){
     const fans = workers.filter(x => x !== me && x !== w && ['avail', 'focus', 'custom', 'break'].indexOf(x.status) > -1);
     if (fans.length && Math.random() < 0.6) setTimeout(() => post(rnd(fans).id, rnd(['Great pick! 🎶', 'Ooh, I love this one', 'Turning my volume up 🔊', 'Perfect focus music 🎧', 'Dance break? 💃'])), 1800);
   }
-  function playRadio(key, by) {
+  function playRadio(key, by, off) {
     const st = STATIONS[key]; if (!st) return;
     if ((by || 'me') === 'me' && NET.on && !NET.rx) netSend({ t: 'ev', k: 'music', kind: 'radio', key: key });
     stopSynth();
@@ -11086,11 +11177,12 @@ function main(){
       music.station = st; music.key = key;
       const tok = music.token;
       let settled = false;
-      const liveSynth = () => { if (settled || music.token !== tok) return; settled = true; music.step = 0; music.next = c.currentTime + 0.08; music.timer = setInterval(schedule, 50); schedule(); renderMusic(); };
+      const t0 = srvNow() - (off || 0) * 1000, since = () => Math.max(0, (srvNow() - t0) / 1000);   // when the station started, on the server's clock
+      const liveSynth = () => { if (settled || music.token !== tok) return; settled = true; music.step = Math.floor(since() / (60 / st.bpm / 4)); music.next = c.currentTime + 0.08; music.timer = setInterval(schedule, 50); schedule(); renderMusic(); };
       setTimeout(liveSynth, 2500);
       renderStation(key).then(buf => {
         if (settled || music.token !== tok || !music.now || music.now.key !== key) return;
-        settled = true; playBuffer(buf, true); renderMusic();
+        settled = true; playBuffer(buf, true, null, since()); renderMusic();
       }).catch(liveSynth);
     }
     else toast('Audio isn’t available here, but the office shows the station as playing.');
@@ -12888,6 +12980,17 @@ function main(){
 
   // ================= multiplayer (sync) =================
   function netSend(m) { const ws = NET.ws; if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(m)); } catch (e) {} } }
+  // 🕒 the server's clock: computers' own clocks can be seconds or minutes apart, so music uses the server's time
+  const CLK = { off: 0, best: 1e9, ok: false };
+  const srvNow = () => Date.now() + CLK.off;
+  function clkPing() { if (NET.on) netSend({ t: 'tp', c: Date.now() }); }
+  function clkIn(m) {
+    const t = Date.now(), rtt = t - (+m.c || 0); if (!(+m.s) || rtt < 0 || rtt > 15000) return;
+    if (rtt <= CLK.best + 40 || !CLK.ok) { CLK.off = (+m.s + rtt / 2) - t; CLK.ok = true; }
+    CLK.best = Math.min(CLK.best, rtt);
+  }
+  function clkStart(sNow) { CLK.best = 1e9; if (+sNow) { CLK.off = +sNow - Date.now(); CLK.ok = true; } [0, 500, 1300, 2600, 6000].forEach(d => setTimeout(clkPing, d)); }
+  setInterval(() => { CLK.best += 50; clkPing(); }, 60000);
   function peerW(id) { return id ? (byId['p_' + id] || null) : null; }
   function cleanName(s) { s = String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20); return s || 'Guest'; }
   function sanitizeLook(L) {
@@ -12967,10 +13070,12 @@ function main(){
   }
   function netHandle(m) {
     if (!m || typeof m !== 'object') return;
+    if (m.t === 'tp') { clkIn(m); return; }
     if (m.t === 'furn' || m.t === 'srvs' || m.t === 'srvc' || m.t === 'srvres') { try { if (m.t === 'furn') furNet(m); else srvNet(m); } catch (e) { if (window.console) console.warn('Virtual Office:', e); } return; }
     if (m.t === 'welcome') {
       NET.id = String(m.id); NET.on = true; NET.retry = 0; NET.locked = false;
       NET.lockOn = !!m.locked; NET.admin = !!m.admin;
+      clkStart(m.now);
       if (+m.histCut > HST.cut) histCutAt(+m.histCut);
       if (m.token) saveToken(String(m.token));
       if (NET.pass) savePass(NET.pass);
@@ -12981,6 +13086,7 @@ function main(){
       netStatus('on');
       const n = peers.length;
       post(null, '🟢 You’re online in ' + (srvCur() && WROOM !== officeRoom() ? srvCur().name : 'room “' + NET.room + '”') + '. ' + (n ? n + (n === 1 ? ' other person is' : ' other people are') + ' here.' : 'You’re the first one here. Copy the invite link to bring people in.'));
+      MSY.pend = m.mpos || null;
       if (m.music) applyNetMusic(m.music, peerW(m.music.by));
       if (m.movie) applyNetMovie(m.movie, peerW(m.movie.by));
       loadGames(m.games, new Set(peers.map(p => String(p.id))));
@@ -13134,6 +13240,7 @@ function main(){
         if (tg.laptop || tg.it) fireTouch(w, tg);
       }
       else if (m.k === 'music') applyNetMusic(m, w);
+      else if (m.k === 'mpos') msyncIn(m, w);
       else if (m.k === 'movie') applyNetMovie(m, w);
       else if (m.k === 'slide') startSlide(w);
       else if (m.k === 'shoot') { if (m.next) matchShot(w, !!m.made, +m.pts === 3 ? 3 : 2, String(m.next)); else startShot(w, !!m.made, +m.pts === 3 ? 3 : 2); }
@@ -13159,11 +13266,12 @@ function main(){
     NET.rx = true;
     try {
       const by = w ? w.id : 'me';
-      if (m.kind === 'radio' && STATIONS[m.key]) playRadio(m.key, by);
+      const off = +m.st ? Math.max(0, (srvNow() - m.st) / 1000) : Math.max(0, (Date.now() - (+m.t0 || Date.now())) / 1000);   // how long ago it started, on the server's clock
+      if (m.kind === 'radio' && STATIONS[m.key]) playRadio(m.key, by, off);
       else if (m.kind === 'yt') {
         const id = /^[\w-]{11}$/.test(String(m.id || '')) ? m.id : null, list = /^[\w-]{10,64}$/.test(String(m.list || '')) ? m.list : null;
         if (!id && !list) return;
-        const isM = m.src === 'YouTube Music', off = Math.max(0, (Date.now() - (+m.t0 || Date.now())) / 1000);
+        const isM = m.src === 'YouTube Music';
         playYT({ id: id || undefined, list: list || undefined, title: String(m.title || 'YouTube song').slice(0, 80), src: isM ? 'YouTube Music' : 'YouTube',
           url: id ? (isM ? 'https://music.youtube.com/watch?v=' : 'https://www.youtube.com/watch?v=') + id : 'https://www.youtube.com/playlist?list=' + list,
           startAt: id && off > 2 && off < 6 * 3600 ? off : 0 }, by);
@@ -13171,7 +13279,7 @@ function main(){
       else if (m.kind === 'link') {
         const lk = parseLink(String(m.url || '')); if (!lk) return;
         if (m.title) lk.title = String(m.title).slice(0, 80);
-        const off = Math.max(0, (Date.now() - (+m.t0 || Date.now())) / 1000); if (off > 2 && off < 6 * 3600) lk.startAt = off;
+        if (off > 2 && off < 6 * 3600) lk.startAt = off;
         playLink(lk, by);
       }
       else if (m.kind === 'stop') stopMusic();
@@ -13680,14 +13788,14 @@ function main(){
   // Everyone already reaches the Render server (that's how the office works), so when the direct browser-to-browser
   // connection with someone isn't working, your voice is sent to them through the server instead. No TURN needed.
   // 12 kHz, μ-law (clear speech, about 13 KB a second while you talk, nothing while you're quiet).
-  const SVX = { rate: 12000, cap: null, buf: [], acc: 0, seq: 0, rx: {}, hang: 0 };
+  const SVX = { rate: 12000, cap: null, buf: [], pre: [], acc: 0, seq: 0, rx: {}, hang: 0, talk: false, lastTo: new Set(), wlOk: null };
   function svRelayPeers() {
     if (!NET.on) return [];
     const now = Date.now(), out = [];
     workers.forEach(w => {
       if (!w.remote || !w.netId || hearGain(w, true) <= 0) return;
       const P = VOICE.peers.get(String(w.netId));
-      const direct = P && P.state === 'connected' && now - (P.okT || 0) > 1500;
+      const direct = P && P.state === 'connected' && now - (P.okT || 0) > 4000;   // a direct link has to stay up for 4 s before we trust it (stops flip-flopping)
       if (!direct) out.push(String(w.netId));
     });
     return out;
@@ -13695,32 +13803,64 @@ function main(){
   const MU = (() => { const enc = new Uint8Array(65536); for (let i = -32768; i < 32768; i++) { let s = i, sign = 0; if (s < 0) { s = -s; sign = 0x80; } s = Math.min(s, 32635) + 132; let e = 7; for (let m = 0x4000; (s & m) === 0 && e > 0; m >>= 1) e--; const man = (s >> (e + 3)) & 0x0f; enc[i & 0xffff] = ~(sign | (e << 4) | man) & 0xff; } const dec = new Float32Array(256); for (let u = 0; u < 256; u++) { const v = ~u & 0xff, sign = v & 0x80, e = (v >> 4) & 7, man = v & 0x0f; let s = ((man << 3) + 132) << e; s -= 132; dec[u] = (sign ? -s : s) / 32768; } return { enc: enc, dec: dec }; })();
   function b64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 4096) s += String.fromCharCode.apply(null, u8.subarray(i, i + 4096)); return btoa(s); }
   function unb64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  // voice capture runs on the browser's audio thread (AudioWorklet) where it can, so a busy 3D scene can't make it skip;
+  // older browsers fall back to the main-thread ScriptProcessor
+  const SV_WORKLET = 'class VoCap extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0;}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b.slice(0));this.n=0;}}}return true;}}registerProcessor("vo-cap",VoCap);';
+  function svProcess(inp, sr) {
+    if (!mic.on || !NET.on) { SVX.buf.length = 0; SVX.pre.length = 0; return; }
+    const dur = inp.length / sr;
+    let e = 0; for (let i = 0; i < inp.length; i += 4) e += inp[i] * inp[i];
+    const loud = Math.sqrt(e / (inp.length / 4)) > 0.0055;   // a softer gate than before, so quiet words aren't cut off
+    if (loud) SVX.hang = 0.9; else SVX.hang -= dur;          // keep sending for almost a second after you stop, so pauses between words don't chop
+    const ratio = sr / SVX.rate, rs = [];
+    let p = SVX.acc; for (; p < inp.length; p += ratio) { const i0 = Math.floor(p), i1 = Math.min(inp.length - 1, i0 + 1), f = p - i0; rs.push(inp[i0] * (1 - f) + inp[i1] * f); }
+    SVX.acc = p - inp.length;
+    if (SVX.hang <= 0) { SVX.buf.length = 0; for (const v of rs) SVX.pre.push(v); if (SVX.pre.length > 2400) SVX.pre.splice(0, SVX.pre.length - 2400); SVX.talk = false; return; }   // quiet: keep the last 0.2 s
+    if (!SVX.talk) { SVX.talk = true; for (const v of SVX.pre) SVX.buf.push(v); SVX.pre.length = 0; }   // start talking: send the 0.2 s before the first loud sound too, so the start of the word isn't clipped
+    for (const v of rs) SVX.buf.push(v);
+    while (SVX.buf.length >= 1200) {
+      const chunk = SVX.buf.splice(0, 1200), to = svRelayPeers();
+      svHandBack(to);
+      if (!to.length) continue;
+      const u = new Uint8Array(1200); for (let i = 0; i < 1200; i++) { const v = Math.max(-1, Math.min(1, chunk[i])); u[i] = MU.enc[((v * 32767) | 0) & 0xffff]; }
+      SVX.seq = (SVX.seq + 1) & 0xffff;
+      netSend({ t: 'va', to: to, d: b64(u), s: SVX.seq });
+    }
+  }
+  // someone we were reaching through the server is reachable directly again: tell them, so they switch back straight away (no gap)
+  function svHandBack(to) {
+    const now = new Set(to);
+    SVX.lastTo.forEach(id => { if (!now.has(id) && peerW(id)) netSend({ t: 'va', to: [id], d: 'fw==', s: SVX.seq }); });
+    SVX.lastTo = now;
+  }
   function svStartCapture() {
     const c = actx(); if (!c || !mic.stream || SVX.cap) return;
-    if (typeof c.createScriptProcessor !== 'function') return;
-    try {
-      const src = c.createMediaStreamSource(mic.stream), pr = c.createScriptProcessor(2048, 1, 1), z0 = c.createGain(); z0.gain.value = 0;
-      const ratio = c.sampleRate / SVX.rate;
-      pr.onaudioprocess = ev => {
-        const inp = ev.inputBuffer.getChannelData(0);
-        if (!mic.on || !NET.on) { SVX.buf.length = 0; return; }
-        let e = 0; for (let i = 0; i < inp.length; i += 8) e += inp[i] * inp[i];
-        const loud = Math.sqrt(e / (inp.length / 8)) > 0.012; if (loud) SVX.hang = 12; else if (SVX.hang > 0) SVX.hang--;
-        if (SVX.hang <= 0) { SVX.buf.length = 0; return; }
-        let p = SVX.acc; for (; p < inp.length; p += ratio) { const i0 = Math.floor(p), i1 = Math.min(inp.length - 1, i0 + 1), f = p - i0; SVX.buf.push(inp[i0] * (1 - f) + inp[i1] * f); }
-        SVX.acc = p - inp.length;
-        while (SVX.buf.length >= 1200) {
-          const chunk = SVX.buf.splice(0, 1200), to = svRelayPeers(); if (!to.length) continue;
-          const u = new Uint8Array(1200); for (let i = 0; i < 1200; i++) { const v = Math.max(-1, Math.min(1, chunk[i])); u[i] = MU.enc[((v * 32767) | 0) & 0xffff]; }
-          SVX.seq = (SVX.seq + 1) & 0xffff;
-          netSend({ t: 'va', to: to, d: b64(u), s: SVX.seq });
-        }
-      };
-      src.connect(pr); pr.connect(z0); z0.connect(c.destination);
-      SVX.cap = { src: src, pr: pr, z0: z0, stream: mic.stream };
-    } catch (e) { SVX.cap = null; }
+    const stream = mic.stream, z0 = c.createGain(); z0.gain.value = 0;
+    let src; try { src = c.createMediaStreamSource(stream); } catch (e) { return; }
+    const spFallback = () => {
+      if (typeof c.createScriptProcessor !== 'function') { SVX.cap = null; return; }
+      try {
+        const pr = c.createScriptProcessor(2048, 1, 1);
+        pr.onaudioprocess = ev => svProcess(ev.inputBuffer.getChannelData(0), c.sampleRate);
+        src.connect(pr); pr.connect(z0); z0.connect(c.destination);
+        SVX.cap = { src: src, pr: pr, z0: z0, stream: stream };
+      } catch (e) { SVX.cap = null; }
+    };
+    if (c.audioWorklet && typeof AudioWorkletNode === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && URL.createObjectURL) {
+      SVX.cap = { pending: true, stream: stream, src: src, z0: z0 };
+      const go = SVX.wlOk || (SVX.wlOk = c.audioWorklet.addModule(URL.createObjectURL(new Blob([SV_WORKLET], { type: 'application/javascript' }))));
+      go.then(() => {
+        if (!SVX.cap || !SVX.cap.pending || SVX.cap.stream !== stream) return;
+        const node = new AudioWorkletNode(c, 'vo-cap', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
+        node.port.onmessage = ev => svProcess(ev.data, c.sampleRate);
+        src.connect(node); node.connect(z0); z0.connect(c.destination);
+        SVX.cap = { src: src, pr: node, z0: z0, stream: stream };
+      }).catch(() => { SVX.wlOk = null; if (SVX.cap && SVX.cap.pending) { SVX.cap = null; spFallback(); } });
+      return;
+    }
+    spFallback();
   }
-  function svStopCapture() { const C = SVX.cap; SVX.cap = null; SVX.buf.length = 0; if (!C) return; try { C.src.disconnect(); C.pr.disconnect(); C.z0.disconnect(); C.pr.onaudioprocess = null; } catch (e) {} }
+  function svStopCapture() { const C = SVX.cap; SVX.cap = null; SVX.buf.length = 0; SVX.pre.length = 0; SVX.talk = false; if (!C) return; try { C.src.disconnect(); } catch (e) {} try { if (C.pr) { C.pr.disconnect(); C.pr.onaudioprocess = null; if (C.pr.port) C.pr.port.onmessage = null; } } catch (e) {} try { C.z0.disconnect(); } catch (e) {} }
   function svCaptureTick() {
     const want = mic.on && mic.stream && NET.on;
     if (SVX.cap && (!want || SVX.cap.stream !== mic.stream)) svStopCapture();
@@ -13730,14 +13870,20 @@ function main(){
     const w = peerW(from); if (!w || !audio.speaker) return;
     const c = actx(); if (!c || c.state !== 'running') return;
     let u; try { u = unb64(d); } catch (e) { return; } if (!u.length || u.length > 3000) return;
-    const R = SVX.rx[from] || (SVX.rx[from] = { next: 0, g: null, last: 0 });
+    const R = SVX.rx[from] || (SVX.rx[from] = { next: 0, g: null, last: 0, tgt: 0.22 });
+    const now = c.currentTime;
+    if (u.length === 1) { R.last = Date.now() - 1200 + Math.max(0, (R.next - now) * 1000) + 60; return; }   // they reach us directly again: switch back as soon as what's queued has played
     if (!R.g) { R.g = c.createGain(); R.g.connect(audio.gain); }
     R.g.gain.value = Math.max(0, Math.min(1, hearGain(w))) * 1.0;
     if (R.g.gain.value <= 0) return;
     const ab = c.createBuffer(1, u.length, SVX.rate), ch = ab.getChannelData(0);
     for (let i = 0; i < u.length; i++) ch[i] = MU.dec[u[i]];
-    const now = c.currentTime;
-    if (R.next < now + 0.04 || R.next > now + 0.8) R.next = now + 0.12;
+    // a buffer that adapts to the connection: if the audio ran dry while someone was talking, keep a little more in hand next time
+    let fresh = false;
+    if (R.next < now + 0.015) { if (R.last && Date.now() - R.last < 700) R.tgt = Math.min(0.6, R.tgt + 0.06); R.next = now + R.tgt; fresh = true; }
+    else if (R.next > now + R.tgt + 0.5) { R.next = now + R.tgt; fresh = true; }   // fell too far behind: catch up
+    else if (R.tgt > 0.2) R.tgt = Math.max(0.2, R.tgt - 0.002);   // smooth for a while: creep back toward less delay
+    if (fresh) { const n0 = Math.min(90, ch.length); for (let i = 0; i < n0; i++) ch[i] *= i / n0; }   // fade in after a gap, so there's no click
     const sN = c.createBufferSource(); sN.buffer = ab; sN.connect(R.g); sN.start(R.next); R.next += ab.duration;
     R.last = Date.now();
   }
@@ -20598,7 +20744,10 @@ function main(){
     THS.g.gain.value = Math.max(0, Math.min(1, TH.vol / 100));
     const ab = c.createBuffer(1, u.length, THS.rate), chd = ab.getChannelData(0);
     for (let i = 0; i < u.length; i++) chd[i] = MU.dec[u[i]];
-    const now = c.currentTime; if (THS.next < now + 0.05 || THS.next > now + 1.2) THS.next = now + 0.3;   // a small cushion so it plays smoothly
+    const now = c.currentTime; THS.tgt = THS.tgt || 0.35;
+    if (THS.next < now + 0.02) { if (THS.last && Date.now() - THS.last < 700) THS.tgt = Math.min(0.9, THS.tgt + 0.08); THS.next = now + THS.tgt; const n0 = Math.min(120, chd.length); for (let i = 0; i < n0; i++) chd[i] *= i / n0; }   // ran dry: a bigger cushion from now on
+    else if (THS.next > now + THS.tgt + 0.7) THS.next = now + THS.tgt;
+    else if (THS.tgt > 0.3) THS.tgt = Math.max(0.3, THS.tgt - 0.002);
     const sN = c.createBufferSource(); sN.buffer = ab; sN.connect(THS.g); sN.start(THS.next); THS.next += ab.duration; THS.last = Date.now();
   }
   function thSnapIn(d) {
@@ -21164,6 +21313,7 @@ function main(){
   // ---- the PBB house: house clock, and Kuya says hello when you sit in the confession room ----
   const KUYA_LINES = ['Magandang araw, NAME. Ano ang gusto mong sabihin kay Kuya?', 'Kumusta ka, NAME? Kumusta ang buhay mo sa loob ng Bahay?', 'Welcome to the confession room, NAME. Only the people in here can hear you.', 'NAME, may gusto ka bang ikumpisal ngayong araw?', 'Salamat sa pagpunta, NAME. Kuya is listening.'];
   function pbTick(dt) {
+    msyncTick(dt);
     if (FUR.anchT) furAnchors();
     arrTick(); srvTick(dt);
     if (!PB.on) return;
