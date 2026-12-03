@@ -7496,6 +7496,7 @@ function main(){
     ['Everyday & work', '🧑‍🍳', [
       ['apronshirt', 'Shirt & Work Apron', { sl: 'roll', coll: 'shirt', col: 0xf4f4f2, det: { apron: 'user', buttons: 1 }, ac: 0x6f7378 }],
       ['scrubs', 'Scrubs Top', { sl: 'short', coll: 'v', det: { pocket: 1, badge: 1 }, ac: 0xa9d6c9 }],
+      ['cassock', 'Priest Cassock', { sl: 'long', coll: 'mandarin', len: 'robe', det: { cassock: 1, buttons: 1 }, ac: 0x1c1c22 }],
       ['leatherblazer', 'Leather Blazer & Tie', { sl: 'long', coll: 'lapel', open: 0xf4f4f4, shine: 1, det: { tie: 1, tiec: 0x1c1c22, hippock: 1 }, ac: 0x8a5a3c }],
       ['hawaiiopen', 'Open Hawaiian Shirt', { sl: 'short', coll: 'shirt', open: 0xf4f4f4, det: { floral: 1 }, ac: 0xf28c28 }],
       ['leopardcoat', 'Faux Fur Leopard Coat', { sl: 'long', coll: 'lapel', len: 'coat', pat: 'leopard', open: 0x5b5f66, det: { fur: 'shade' }, ac: 0xc8b08a }],
@@ -8428,7 +8429,7 @@ function main(){
   }
   // ---- 👜 bags, things in your hand, and ready-made characters ----
   const BAGS = [['none', 'No bag'], ['crossbody', 'Crossbody Bag'], ['shoulder', 'Shoulder Bag'], ['messenger', 'Messenger Bag'], ['backpack', 'Backpack']];
-  const CARRIES = [['none', 'Nothing'], ['phone', 'Phone'], ['tablet', 'Tablet'], ['book', 'Folder'], ['cane', 'Walking Cane'], ['grocery', 'Grocery Bag'], ['firstaid', 'First-Aid Kit'], ['handbag', 'Handbag'], ['duffel', 'Duffel Bag']];
+  const CARRIES = [['none', 'Nothing'], ['phone', 'Phone'], ['tablet', 'Tablet'], ['book', 'Folder'], ['cane', 'Walking Cane'], ['grocery', 'Grocery Bag'], ['firstaid', 'First-Aid Kit'], ['bible', 'Bible'], ['handbag', 'Handbag'], ['duffel', 'Duffel Bag']];
   const ACC_GROUPS = [['Bags', '👜', BAGS.map(b => ['bag.' + b[0], b[1]])], ['In your hand', '✋', CARRIES.map(b => ['carry.' + b[0], b[1]])]];
   const ACC_ITEMS = [].concat(...ACC_GROUPS.map(g => g[2]));
   const PRESET_RESET = { suit: 'none', hat: 'none', glasses: false, shades: false, beard: false, mustache: false, hoops: false, cap: false, santa: false, headphones: false, bag: undefined, carry: undefined, shoes: undefined, shoeColor: undefined, bagColor: undefined, build: 'avg', height: undefined };
@@ -8436,6 +8437,7 @@ function main(){
     barista: { name: 'Barista', gender: 'm', skin: 0xe6b38d, hair: 'short', hairColor: 0x3b2418, mustache: true, top: 'apronshirt', topColor: 0x6f7378, bottom: 'jeans', pants: 0x3b4f7a, shoes: 'combat', shoeColor: 0x1c1c22 },
     shopper: { name: 'Shopper', gender: 'f', skin: 0xffe2cc, hair: 'longstraight', hairColor: 0xe0b46a, hat: 'beanie', accent: 0x8c9096, shades: true, top: 'puffer', topColor: 0x3d63b8, bottom: 'jeans', pants: 0x9aa0a8, shoes: 'sandals', shoeColor: 0x9aa0a8, bag: 'crossbody', bagColor: 0x1c1c22, carry: 'grocery' },
     detective: { name: 'Detective', gender: 'm', skin: 0xc78c60, hair: 'short', hairColor: 0x1d1a1a, beard: true, top: 'leatherblazer', topColor: 0x8a5a3c, bottom: 'dresspants', pants: 0x5b5f66, shoes: 'oxfords', shoeColor: 0x1c1c22, build: 'athletic' },
+    priest: { name: 'Priest', gender: 'm', skin: 0xe6b38d, hair: 'classicpart', hairColor: 0x3b2418, glasses: true, top: 'cassock', topColor: 0x1c1c22, accent: 0x1c1c22, bottom: 'dresspants', pants: 0x1c1c22, shoes: 'oxfords', shoeColor: 0x1c1c22, carry: 'bible' },
     nurse: { name: 'Nurse', gender: 'f', skin: 0xc78c60, hair: 'bun', hairColor: 0x1d1a1a, top: 'scrubs', topColor: 0xa9d6c9, bottom: 'scrubpants', pants: 0xa9d6c9, shoes: 'clogs', shoeColor: 0xf2f2f0, carry: 'firstaid' },
     wanderer: { name: 'Street Wanderer', gender: 'm', skin: 0xf5cdaa, hair: 'longlayer', hairColor: 0xb8462f, beard: true, top: 'leopardcoat', topColor: 0xc8b08a, bottom: 'pants', pants: 0x5b5f66, shoes: 'sneakers', shoeColor: 0x9aa0a8, bag: 'shoulder', bagColor: 0x8a5a3c, carry: 'duffel' },
     student: { name: 'Student', gender: 'm', skin: 0xe6b38d, hair: 'classicpart', hairColor: 0x1d1a1a, glasses: true, top: 'windbreaker', topColor: 0x7d8a3a, bottom: 'jeans', pants: 0x3b4f7a, shoes: 'oxfords', shoeColor: 0x8a5a3c, bag: 'messenger', bagColor: 0x8a5a3c, carry: 'phone' },
@@ -8467,6 +8469,7 @@ function main(){
     if (kind === 'phone') { add(RBX(0.012, 0.15, 0.075, 0.005), m(0x1c1c22, { roughness: 0.3 }), 0, -0.05, 0.03); }
     else if (kind === 'tablet') { add(RBX(0.014, 0.25, 0.18, 0.006), m(0x2b2d33, { roughness: 0.3 }), 0, -0.1, 0.05); add(BX(0.002, 0.22, 0.155), m(0x3a4a5e, { roughness: 0.15 }), 0.008, -0.1, 0.05); }
     else if (kind === 'book') { add(RBX(0.03, 0.3, 0.22, 0.004), m(0x24305e), 0, -0.11, 0.06); }
+    else if (kind === 'bible') { add(RBX(0.05, 0.22, 0.16, 0.006), m(0x1c1c22, { roughness: 0.5 }), 0, -0.1, 0.05); add(BX(0.052, 0.21, 0.004), m(0xd9b46a), 0, -0.1, 0.13); const gc = m(0xd9b46a, { metalness: 0.6, roughness: 0.3 }); add(BX(0.054, 0.09, 0.012), gc, 0, -0.09, -0.031); add(BX(0.054, 0.012, 0.05), gc, 0, -0.07, -0.031); }
     else if (kind === 'cane') { const mc2 = m(0x4a2c1a, { roughness: 0.5 }); const s = add(new THREE.CylinderGeometry(0.011, 0.011, 0.84, 8), mc2, 0, -0.42, 0.06); s.rotation.x = 0.12; const h = add(new THREE.TorusGeometry(0.035, 0.011, 6, 12, Math.PI), mc2, 0, 0.0, 0.03); h.rotation.y = Math.PI / 2; add(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 8), m(0x1c1c22), 0, -0.84, 0.11); }
     else if (kind === 'grocery') { add(RBX(0.13, 0.28, 0.22, 0.01), m(0xb08a5a, { roughness: 0.95 }), 0, -0.2, 0.02); const gm = m(0x4f9a5a); [[-0.04, 0.02], [0.03, -0.04], [0.0, 0.05]].forEach(([a, b]) => { const l = add(new THREE.ConeGeometry(0.035, 0.16, 6), gm, a * 0.6, -0.02, b); l.rotation.z = a * 4; }); add(new THREE.SphereGeometry(0.04, 10, 8), m(0xd6262f), 0.02, -0.05, -0.05); }
     else if (kind === 'firstaid') { add(RBX(0.09, 0.17, 0.24, 0.015), m(0x3aa7a0), 0, -0.13, 0.02); const w = m(0xffffff); add(BX(0.092, 0.07, 0.022), w, 0, -0.13, 0.02); add(BX(0.092, 0.022, 0.07), w, 0, -0.13, 0.02); add(BX(0.02, 0.03, 0.09), m(0x2b2d33), 0, -0.02, 0.02); }
@@ -8584,7 +8587,7 @@ function main(){
     d.tie = D.tie ? 1 : D.bowtie ? 2 : 0; d.studs = D.studs ? 1 : 0; d.velcro = D.velcro ? 1 : 0; d.hood = O.coll === 'hood' || D.hood ? 1 : 0;
     d.vest = D.vest != null ? colv(D.vest) : -1; if (d.vest >= 0 && D.vopen) { O.open = true; O.uc = O.tc; }
     d.plate = D.plate != null ? colv(D.plate) : -1; d.tabard = D.tabard != null ? colv(D.tabard) : -1;
-    d.sash = D.sash != null ? colv(D.sash) : -1; d.obi = D.obi != null ? colv(D.obi) : -1; d.trim = D.trim ? 0xd9b048 : -1;
+    d.sash = D.sash != null ? colv(D.sash) : -1; d.obi = D.obi != null ? colv(D.obi) : -1; d.trim = D.trim ? 0xd9b048 : -1; d.stole = D.cassock ? 0x6a2c91 : -1; d.clerical = D.cassock ? 1 : 0;
     d.pauldron = D.pauldron != null ? colv(D.pauldron) : -1; d.epaulet = D.epaulet ? 0xd9b048 : -1; d.lames = D.lames ? 1 : 0;
     d.apron = D.apron != null ? colv(D.apron) : -1; d.badge = D.badge ? 1 : 0; d.fur = D.fur != null ? colv(D.fur) : -1; d.furcuff = D.furcuff ? 1 : 0; d.tiec = D.tiec != null ? D.tiec : 0x8c1d2c; d.waistband = D.waistband ? 1 : 0;
     O.bag = L.bag && L.bag !== 'none' && BAGS.some(b => b[0] === L.bag) ? L.bag : ''; O.bagc = L.bagColor != null ? L.bagColor : 0x8a5a3c;
@@ -8714,6 +8717,10 @@ function main(){
       if (d.plate >= 0 && ax < 0.12 && y > G.waistY + 0.04 && y < G.chestY + 0.09) { rlSet(out, d.plate); if (ax > 0.112 || y < G.waistY + 0.048 || y > G.chestY + 0.082) rlMul(out, 0.7); if (d.lames && rlFr((y - G.waistY) / 0.04) < 0.12) rlMul(out, 0.6); }
       if (d.tabard >= 0 && ax < 0.07 && y > G.waistY && y < G.chestY + 0.05) { rlSet(out, d.tabard); if (ax > 0.064) rlSet(out, 0xd9b048); }
       if (d.sash >= 0 && Math.abs(x * 0.85 + (y - (G.chestY - 0.06))) < 0.03) rlSet(out, d.sash);
+      if (d.stole >= 0 && front && Math.abs(ax - 0.07) < 0.021 && y > G.waistY + 0.005 && y < G.neckY - 0.025) {   // ✝️ the priest's stole: two purple bands with a gold cross near the bottom of each
+        rlSet(out, d.stole); if (Math.abs(ax - 0.07) > 0.017) rlMul(out, 0.75);
+        const cy = G.waistY + 0.05; if ((Math.abs(ax - 0.07) < 0.004 && y > cy - 0.022 && y < cy + 0.022) || (Math.abs(y - (cy + 0.008)) < 0.004 && Math.abs(ax - 0.07) < 0.013)) rlSet(out, 0xe2b84a); }
+      if (d.clerical && front && ax < 0.014 && y > G.neckY - 0.032 && y < G.neckY + 0.008) rlSet(out, (O.tc & 0xff) > 150 ? 0x1c1c22 : 0xf8f8f4);   // the white collar tab
       if (d.obi >= 0 && y > G.waistY + 0.01 && y < G.waistY + 0.1) { rlSet(out, d.obi); if (y < G.waistY + 0.016 || y > G.waistY + 0.094) rlMul(out, 0.7); }
       if (d.beltTop && y > G.waistY + 0.065 && y < G.waistY + 0.1) { rlSet(out, 0x3a2618); if (front && ax < 0.02) rlSet(out, 0xc9b27a); }
       if (d.trim >= 0 && (y < G.waistY + 0.018 || (O.open && front && ax < rlOpenW(y, O, G) + 0.014))) rlSet(out, d.trim);
@@ -9747,6 +9754,8 @@ function main(){
       if (TD.trim) [-1, 1].forEach(s => fz(0.02, 0.44, gold2, 0.93, s * 0.06, oz + 0.004));
       if (TD.sash) { const sa = fz(0.05, 0.5, mc(colOf(TD.sash)), 0.93, 0, oz + 0.006); sa.rotation.z = 0.6; }
       if (TD.obi) bx(tW + 0.014, 0.08, tD + 0.014, mc(colOf(TD.obi)), 0, 0.77, 0, body);
+      if (TD.cassock) { const lt = lum > 150, wc = mc(lt ? 0x1c1c22 : 0xf4f4f0), stc = mc(0x6a2c91), gc2 = gold2; fz(0.05, 0.035, wc, 1.165, 0, oz + 0.007);   // the white collar tab (black on a white cassock)
+        [-1, 1].forEach(s2 => { fz(0.045, 0.5, stc, 0.9, s2 * 0.07, oz + 0.008); fz(0.03, 0.006, gc2, 0.66, s2 * 0.07, oz + 0.009); fz(0.006, 0.03, gc2, 0.66, s2 * 0.07, oz + 0.009); fz(0.045, 0.012, gc2, 0.652, s2 * 0.07, oz + 0.009); }); }
       if (TD.hood) bx(0.3, 0.12, 0.09, mT2, 0, 1.15, -tD / 2 - 0.02, body);
       if (TD.strap) { const st = fz(0.04, 0.52, mc(0x5a3418), 0.95, 0, oz + 0.006); st.rotation.z = -0.6; }
       if (TD.epaulet) [-1, 1].forEach(s => bx(0.12, 0.03, 0.15, gold2, s * 0.2, 1.175, 0, body));
@@ -11965,7 +11974,7 @@ function main(){
   function renderEmoteBar() {
     const el = $('emoBar'), ha = document.getElementById('hudActs'); if (!el && !ha) return;
     const html = Object.keys(EMOTES).map(k => { const on = !!(me.emote && me.emote.type === k); return '<button data-emo="' + k + '" class="' + (on ? 'cur' : '') + '" aria-pressed="' + on + '">' + EMOTES[k].emoji + ' ' + EMOTES[k].short + '</button>'; }).join('') +
-      (function () { const sOn = typeof isSittingDown === 'function' && isSittingDown(); const on = typeof isResting === 'function' && isResting(); return '<button data-emo="sit" class="' + (sOn ? 'cur' : '') + '" aria-pressed="' + sOn + '" title="Sit down (6)">' + (sOn ? '🧍 Stand up' : '🪑 Sit') + '</button><button data-emo="lie" class="' + (on ? 'cur' : '') + '" aria-pressed="' + on + '" title="Lie down (5)">🛌 ' + (on ? 'Get up' : 'Lie down') + '</button>'; })();
+      (function () { const sOn = typeof isSittingDown === 'function' && isSittingDown(); const on = typeof isResting === 'function' && isResting(); return '<button data-emo="sit" class="' + (sOn ? 'cur' : '') + '" aria-pressed="' + sOn + '" title="Sit down (6)">' + (sOn ? '🧍 Stand up' : '🪑 Sit') + '</button><button data-emo="lie" class="' + (on ? 'cur' : '') + '" aria-pressed="' + on + '" title="Lie down (5)">🛌 ' + (on ? 'Get up' : 'Lie down') + '</button>' + (isPriest(me) ? '<button data-emo="bless" title="Bless everyone near you with holy water (B)">💧 Bless all</button>' : ''); })();
     if (el) el.innerHTML = html;
     if (ha && ha._html !== html) { ha._html = html; ha.innerHTML = html; }
   }
@@ -13241,6 +13250,7 @@ function main(){
       }
       else if (m.k === 'music') applyNetMusic(m, w);
       else if (m.k === 'mpos') msyncIn(m, w);
+      else if (m.k === 'bless') blessNet(w, m);
       else if (m.k === 'movie') applyNetMovie(m, w);
       else if (m.k === 'slide') startSlide(w);
       else if (m.k === 'shoot') { if (m.next) matchShot(w, !!m.made, +m.pts === 3 ? 3 : 2, String(m.next)); else startShot(w, !!m.made, +m.pts === 3 ? 3 : 2); }
@@ -14650,7 +14660,7 @@ function main(){
   }
   function whisperBlock(w) {
     if (w.id === 'me') return '';
-    let s = '<div class="pacts"><button class="wsp' + (cs.wsp ? ' cur' : '') + '" data-act="wsp">🤫 Whisper</button><button class="slp' + (cs.atk ? ' cur' : '') + '" data-act="atkm">🥊 Fight</button><button class="dnc" data-act="dtog">💃 Dance</button><button class="swt" data-act="sweet" title="Slow dance together">💞 Sweet</button></div>' + cardTalk(w);
+    let s = '<div class="pacts"><button class="wsp' + (cs.wsp ? ' cur' : '') + '" data-act="wsp">🤫 Whisper</button><button class="slp' + (cs.atk ? ' cur' : '') + '" data-act="atkm">🥊 Fight</button><button class="dnc" data-act="dtog">💃 Dance</button><button class="swt" data-act="sweet" title="Slow dance together">💞 Sweet</button>' + (isPriest(me) && !w.isDummy ? '<button class="bls" data-act="bless" title="Bless with holy water">💧 Bless</button>' : '') + '</div>' + cardTalk(w);
     if (cs.atk) s += '<div class="lbl">🤲 Carry</div><div class="fgrid cry">' + fbtn('data-act="carry"', '🤲', me.carrying === w ? 'Carrying' : 'Pick up', me.carrying === w ? 'cur' : '') + (me.carrying === w ? fbtn('data-act="cthrow"', '🚀', 'Throw') + fbtn('data-act="cdrop"', '⬇️', 'Put down') : '') + '</div>' +
       '<div class="lbl">🥊 Fight</div><div class="fgrid mel">' + Object.keys(MELEE).map(k => fbtn('data-act="atk" data-o="' + k + '"', MELEE[k][0], MELEE[k][1])).join('') + '</div>' +
       '<div class="lbl">🎯 Throw something</div><div class="fgrid thr">' + Object.keys(THROWS).filter(k => !POWERS[k]).map(k => fbtn('data-act="atk" data-o="' + k + '"', THROWS[k][0], THROWS[k][1])).join('') + '</div>' +
@@ -14761,6 +14771,7 @@ function main(){
     else if (act === 'emo2') { if (b.dataset.k === 'sit') { toggleSit(); renderCard(); } else if (b.dataset.k === 'lie') { toggleLie(); renderCard(); } else if (b.dataset.k === 'dance') danceButton(); else if (INST[b.dataset.k]) menuInstr(b.dataset.k); else setEmote(me, b.dataset.k); }
     else if (act === 'dtog') danceWith(w);
     else if (act === 'sweet') { sweetDance(w); closeCard(); }
+    else if (act === 'bless') { blessW(w); closeCard(); }
     else if (act === 'talk') { if (w.remote && w.netId) { callAsk(String(w.netId)); renderCard(); } }
     else if (act === 'sshare') { if (SS.local && w.callId && w.callId === CALL.id) ssStop(); else ssShareWith(w); renderCard(); }
     else if (act === 'look' && !w.remote) { cs.look = true; renderCard(); flyToWorker(w); }
@@ -14876,6 +14887,7 @@ function main(){
     if (arrKey(e)) return;
     const k = e.key.toLowerCase(); keys[k] = true;
     if (k === 'f' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) { arrToggle(); return; }
+    if (k === 'b' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey && isPriest(me)) { blessAll(); return; }
     if (k === 'm' && !e.repeat && !walking) toggleMic();
     if (k === 'n' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) toggleMusicMute();
     if (!e.repeat && !walking && !e.ctrlKey && !e.metaKey) { if (k === 'q') rotateCam(-1); else if (k === 'e') rotateCam(1); else if (k === 't') cycleTilt(); else if (k === 'r') resetCam(); }
@@ -15245,10 +15257,10 @@ function main(){
   renderAV(); renderMe(); renderTeam(); renderTasks(); renderCounts(); renderEmoteBar(); renderDock();
   $('dock').addEventListener('click', e => { if (e.target.closest('[data-instr]')) { toggleInstrPicker(); return; } if (e.target.closest('[data-dance]')) { ipick.hidden = true; toggleDancePicker(); return; } const b = e.target.closest('[data-rx]'); if (b) react(me, b.dataset.rx); });
   { const hbIn = $('hbIn'); mpAttach(hbIn); if (hbIn) hbIn.addEventListener('keydown', e => { e.stopPropagation(); if (mpKey(e, hbIn)) return; if (e.key === 'Enter') { const t = hbIn.value.trim(); if (t) { hbIn.value = ''; mpClose(); const re = replyTo; clearReply(); sendText(t, { re: re }); } } }); }
-  const emoClick = e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); renderEmoteBar(); };
+  const emoClick = e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'bless') { blessAll(); return; } if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); renderEmoteBar(); };
   $('hudActs').addEventListener('click', emoClick); renderEmoteBar();
   { const r = document.getElementById('rooms'); if (r) { r.hidden = true; r.innerHTML = ''; } }
-  $('emoBar').addEventListener('click', e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); });
+  $('emoBar').addEventListener('click', e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'bless') { blessAll(); return; } if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); });
   post(null, 'Welcome to the office chat · ' + fmtT(new Date()));
   post(null, '🎄 The office is decorated for Christmas! Play 🔔 Jingle Bells in the Music tab.');
   if (ONLINE) post(null, '🌐 This is the multiplayer office. Everyone you see here is a real person who opened the same link.');
@@ -19678,6 +19690,10 @@ function main(){
       A[0].rotation.set(ax, 0, -0.25 * (1 - s)); A[1].rotation.set(ax, 0, 0.25 * (1 - s)); E[0].rotation.x = -0.35 * (1 - s); E[1].rotation.x = -0.35 * (1 - s);
       V.body.rotation.x = 0.32 * s * (1 - r);
       if (w.mode !== 'walk') { Lg[0].rotation.x = -0.35 * s * (1 - r); K[0].rotation.x = 0.3 * s * (1 - r); }
+    } else if (a.kind === 'bless') {   // ✝️ flick the holy water sprinkler: arm up and forward, a quick shake for each sprinkle; the other hand holds the Bible to the chest
+      const ph = k * (a.n || 2) * Math.PI * 2;
+      A[1].rotation.x = (-1.55 - Math.sin(ph) * 0.45) * e; A[1].rotation.z = 0.15 * e; E[1].rotation.x = (-0.35 + Math.sin(ph) * 0.25) * e;
+      A[0].rotation.x = -0.75 * e; A[0].rotation.z = -0.15 * e; E[0].rotation.x = -1.35 * e;
     } else if (a.kind === 'throw') {
       const s = k < 0.55 ? k / 0.55 : 1, r = k < 0.55 ? 0 : Math.min(1, (k - 0.55) / 0.15);
       A[1].rotation.x = -2.9 * s + r * 1.7; E[1].rotation.x = -1.6 * s + r * 1.6; A[0].rotation.x = -0.8 * e;
@@ -21314,6 +21330,7 @@ function main(){
   const KUYA_LINES = ['Magandang araw, NAME. Ano ang gusto mong sabihin kay Kuya?', 'Kumusta ka, NAME? Kumusta ang buhay mo sa loob ng Bahay?', 'Welcome to the confession room, NAME. Only the people in here can hear you.', 'NAME, may gusto ka bang ikumpisal ngayong araw?', 'Salamat sa pagpunta, NAME. Kuya is listening.'];
   function pbTick(dt) {
     msyncTick(dt);
+    try { blessTick(dt); } catch (e) {}
     if (FUR.anchT) furAnchors();
     arrTick(); srvTick(dt);
     if (!PB.on) return;
@@ -21330,6 +21347,134 @@ function main(){
     if (free.length) return free.find(o => o === w.res) || rnd(free);
     const r = PB.by[zone.slice(3)], p = NAVG.snap(r.cx + (Math.random() - 0.5) * 6, r.cz + (Math.random() - 0.5) * 4);
     return { area: 'free', pos: p, anchor: p.slice(), via: [], face: 0, sit: 0, by: null };
+  }
+
+
+  // ================= ✝️ the priest: bless people with holy water =================
+  // Anyone wearing the Priest Cassock can bless: click a person → 💧 Bless, or 💧 Bless all (key B) to sprinkle everyone nearby.
+  // Holy water flies from the sprinkler in an arc; the blessed get a halo, sparkles and a lift: it also gets them up and sobers them up.
+  function isPriest(w) { return !!(w && w.look && w.look.top === 'cassock'); }   // (a function, so it's ready from the very start)
+  const BLS = { parts: [], halos: [], lastT: -9, told: false };
+  const mBlsDrop = new THREE.MeshBasicMaterial({ color: 0x8fd8ff, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false });
+  const mBlsGold = new THREE.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.95, depthWrite: false });
+  const blsDropG = new THREE.SphereGeometry(0.05, 7, 5), blsStarG = new THREE.OctahedronGeometry(0.05, 0);
+  const blsBit = (x, z) => (ZBY[zoneAt(x, z)] || ZBY.office).bit;
+  function blsSprinkler() {   // the aspergillum: a silver handle with a round head full of little holes
+    const g = new THREE.Group(), mS2 = M(0xd9dde2, { metalness: 0.85, roughness: 0.25 });
+    const h = add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.26, 8), mS2), 0, 0.02, 0, g); h.rotation.x = 0;
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), mS2), 0, 0.17, 0, g);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 10), M(0xd9b46a, { metalness: 0.7, roughness: 0.3 })), 0, 0.13, 0, g);
+    g.traverse(o => { o.castShadow = false; o.raycast = () => {}; }); return g;
+  }
+  function blsHand(w) { const H = w.v && w.v.hands && w.v.hands[1]; if (!H) return [w.x, 1.3, w.z]; H.updateMatrixWorld(true); const p = H.getWorldPosition(new THREE.Vector3()); return [p.x, p.y + 0.1, p.z]; }
+  function blsSpray(from, to, n, delay) {   // holy water drops arc from the priest's hand to the person
+    const a = blsHand(from), bit = blsBit(from.x, from.z);
+    for (let k = 0; k < n; k++) {
+      const m = new THREE.Mesh(blsDropG, mBlsDrop); m.raycast = () => {}; m.castShadow = false; m.visible = false; scene.add(m); setMask(m, bit);
+      const tx = to.x + (Math.random() - 0.5) * 0.5, tz = to.z + (Math.random() - 0.5) * 0.5, ty = 1.2 + Math.random() * 0.8;
+      BLS.parts.push({ m: m, a: a.slice(), b: [tx, ty, tz], t0: elapsed + (delay || 0) + k * 0.035, dur: 0.45 + Math.random() * 0.2, h: 0.5 + Math.random() * 0.4, kind: 'drop' });
+    }
+  }
+  function blsSparkle(w, n) {   // gold sparkles rising round the blessed person
+    const bit = blsBit(w.x, w.z);
+    for (let k = 0; k < n; k++) {
+      const m = new THREE.Mesh(blsStarG, k % 3 ? mBlsGold : mBlsDrop); m.raycast = () => {}; m.castShadow = false; scene.add(m); setMask(m, bit);
+      const a = Math.random() * Math.PI * 2, r = 0.25 + Math.random() * 0.3;
+      BLS.parts.push({ m: m, w: w, ang: a, r: r, y0: 0.2 + Math.random() * 0.6, t0: elapsed, dur: 1.2 + Math.random() * 0.6, kind: 'star' });
+    }
+  }
+  function blsHalo(w) {   // a glowing halo over the head for 10 seconds
+    const old = BLS.halos.find(h => h.w === w); if (old) { old.t0 = elapsed; return; }
+    const V = w.v; if (!V || !V.head) return;
+    V.root.updateMatrixWorld(true);
+    const bb = new THREE.Box3(); V.head.traverse(o => { if (o.isMesh && o.visible !== false && !o.userData.outline && o.geometry && o.geometry.attributes.position) { const P2 = o.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P2.count; i += 3) bb.expandByPoint(v.fromBufferAttribute(P2, i).applyMatrix4(o.matrixWorld)); } }); if (bb.isEmpty()) bb.setFromObject(V.head); const top = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.1, (bb.min.z + bb.max.z) / 2);
+    const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.95, toneMapped: false }));
+    ring.rotation.x = Math.PI / 2; g.add(ring);
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.055, 8, 28), new THREE.MeshBasicMaterial({ color: 0xfff1a8, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+    glow.rotation.x = Math.PI / 2; g.add(glow);
+    g.traverse(o => { o.castShadow = false; o.raycast = () => {}; });
+    V.head.add(g); V.head.worldToLocal(top); g.position.copy(top);
+    setMask(g, blsBit(w.x, w.z));
+    BLS.halos.push({ w: w, g: g, ring: ring, glow: glow, t0: elapsed });
+  }
+  function blsOn(w, from) {   // what a blessing does to the person who gets it
+    blsHalo(w); blsSparkle(w, 12);
+    floatFx(w, rnd(['✨', '😇', '🙏'])); setTimeout(() => floatFx(w, '✨'), 350);
+    if (!w.path.length && w.mode !== 'sit' && !w.carriedBy && !w.flying) { w.react = null; try { react(w, 'bow', true); } catch (e) {} }
+    w.speech = { text: rnd(['Amen 🙏', 'Thank you, Father 🙏', 'I feel blessed ✨', 'Salamat po, Father 🙏', 'Amen! 😇']), until: Date.now() + 2600 };
+    if (w === me) {   // holy water perks you up: back on your feet and sober
+      const wasDown = me.downUntil > Date.now() || me.flatUntil > elapsed, f = me.fx || {}, wasDrunk = !!(f.drunk || f.tipsy);
+      me.downUntil = 0; me.flatUntil = 0; me.hit = 0;
+      if (f.drunk) f.drunk = 1; if (f.tipsy) f.tipsy = 1;
+      toast('😇 ' + (from ? nmOf(from) : 'Someone') + ' blessed you with holy water' + (wasDown || wasDrunk ? '. You feel refreshed!' : '!'));
+    }
+  }
+  function blsSay(from, tgt) { post(null, '💧 ' + (from === me ? 'You' : (from && from.name) || 'Someone') + (tgt ? ' blessed ' + (tgt === me ? 'you' : tgt.name) : ' blessed everyone nearby') + ' with holy water ✝️'); }
+  function blsAnim(from, dirs) { from.act = { kind: 'bless', t0: elapsed, dur: 0.5 + 0.45 * dirs, n: dirs }; if (from.v && from.v.hands && !from._spr) { const p = blsSprinkler(); p.position.set(0, -0.04, 0.05); p.rotation.x = Math.PI * 0.55; from.v.hands[1].add(p); from._spr = { m: p, until: elapsed + 0.6 + 0.45 * dirs }; } }
+  function doBless(from, tgt, quiet) {   // tgt: a person, or null for everyone nearby
+    if (!from) return;
+    if (tgt && tgt !== from) {
+      from.tyaw = Math.atan2(tgt.x - from.x, tgt.z - from.z); blsAnim(from, 2);
+      [0.25, 0.7].forEach(d => setTimeout(() => blsSpray(from, tgt, 9, 0), d * 1000));
+      setTimeout(() => { if (workers.includes(tgt)) blsOn(tgt, from); }, 1050);
+      try { if (hearsW(from) || hearsW(tgt)) setTimeout(() => tsound('chime'), 900); } catch (e) {}
+      if (!quiet) blsSay(from, tgt);
+      return;
+    }
+    const near = workers.filter(w => w !== from && !w.carriedBy && GRP(zoneAt(w.x, w.z)) === GRP(zoneAt(from.x, from.z)) && Math.hypot(w.x - from.x, w.z - from.z) < 6);
+    blsAnim(from, 3);
+    [-0.9, 0, 0.9].forEach((da, k) => setTimeout(() => { const a = from.yaw + da, P = { x: from.x + Math.sin(a) * 2.2, z: from.z + Math.cos(a) * 2.2 }; blsSpray(from, P, 10, 0); }, 200 + k * 450));
+    near.forEach((w, k) => setTimeout(() => { if (workers.includes(w)) blsOn(w, from); }, 900 + (k % 6) * 120));
+    try { if (hearsW(from)) setTimeout(() => tsound('chime'), 800); } catch (e) {}
+    if (!quiet) blsSay(from, null);
+    if (from === me && !near.length) toast('💧 You sprinkled holy water. Walk closer to people to bless them.');
+  }
+  function blessW(tgt) {
+    if (!isPriest(me)) { toast('✝️ Only a priest can bless. Wear the Priest Cassock (Customize → Tops, or the Priest look).'); return; }
+    if (!tgt || tgt === me || tgt.isDummy) return;
+    if (me.downUntil > Date.now()) { toast('💫 You’re still seeing stars…'); return; }
+    if (elapsed - BLS.lastT < 1.5) return; BLS.lastT = elapsed;
+    if (GRP(zoneAt(tgt.x, tgt.z)) !== GRP(zoneAt(me.x, me.z))) { toast(tgt.name + ' is in another room.'); return; }
+    if (Math.hypot(tgt.x - me.x, tgt.z - me.z) > 9) { toast('💧 Get a bit closer to ' + tgt.name + ' first.'); return; }
+    if (me.emote) setEmote(me, null);
+    doBless(me, tgt, false);
+    if (NET.on && tgt.remote && tgt.netId) netSend({ t: 'ev', k: 'bless', to: String(tgt.netId) });
+    else if (NET.on) netSend({ t: 'ev', k: 'bless', to: 'x' });
+  }
+  function blessAll() {
+    if (!isPriest(me)) { toast('✝️ Only a priest can bless. Wear the Priest Cassock (Customize → Tops, or the Priest look).'); return; }
+    if (me.downUntil > Date.now()) { toast('💫 You’re still seeing stars…'); return; }
+    if (elapsed - BLS.lastT < 2) return; BLS.lastT = elapsed;
+    if (me.emote) setEmote(me, null);
+    doBless(me, null, false);
+    if (NET.on) netSend({ t: 'ev', k: 'bless', to: 'all' });
+  }
+  function blessNet(w, m) {
+    if (!w || !w.v) return;
+    const to = String(m.to || '');
+    if (to === 'all') doBless(w, null, false);
+    else { const t = to === String(NET.id) ? me : peerW(to); if (t && t !== w) doBless(w, t, false); }
+  }
+  function blessTick(dt) {
+    if (!BLS.told && isPriest(me) && !setupOpen) { BLS.told = true; setTimeout(() => toast('✝️ You’re a priest! Click someone and press 💧 Bless, or press B to bless everyone near you.'), 800); }
+    if (!isPriest(me)) BLS.told = false;
+    if (BLS.was !== isPriest(me)) { BLS.was = isPriest(me); try { renderEmoteBar(); } catch (e) {} }   // show or hide 💧 Bless all
+    for (let i = BLS.parts.length - 1; i >= 0; i--) {
+      const P = BLS.parts[i], k = (elapsed - P.t0) / P.dur;
+      if (k < 0) continue;
+      if (k >= 1) { if (P.m.parent) P.m.parent.remove(P.m); BLS.parts.splice(i, 1); continue; }
+      P.m.visible = true;
+      if (P.kind === 'drop') { P.m.position.set(P.a[0] + (P.b[0] - P.a[0]) * k, P.a[1] + (P.b[1] - P.a[1]) * k + Math.sin(k * Math.PI) * P.h, P.a[2] + (P.b[2] - P.a[2]) * k); const sc = 1 - k * 0.3; P.m.scale.set(sc, sc * 1.3, sc); }
+      else { const w = P.w, a = P.ang + k * 3.2; P.m.position.set(w.x + Math.sin(a) * P.r, P.y0 + k * 1.6, w.z + Math.cos(a) * P.r); const sc = Math.sin(k * Math.PI) * 1.1; P.m.scale.setScalar(Math.max(0.01, sc)); P.m.rotation.y += dt * 6; }
+    }
+    for (let i = BLS.halos.length - 1; i >= 0; i--) {
+      const H = BLS.halos[i], t = elapsed - H.t0;
+      if (t > 10 || !workers.includes(H.w)) { if (H.g.parent) H.g.parent.remove(H.g); BLS.halos.splice(i, 1); continue; }
+      const fadeIn = Math.min(1, t / 0.4), fadeOut = Math.min(1, (10 - t) / 1.2);
+      H.ring.material.opacity = 0.95 * fadeIn * fadeOut; H.glow.material.opacity = (0.22 + Math.sin(elapsed * 4) * 0.1) * fadeIn * fadeOut;
+      H.g.position.y += Math.sin(elapsed * 2.2) * 0.0006; H.g.rotation.y += dt * 0.8;
+    }
+    workers.forEach(w => { const S = w._spr; if (S && elapsed > S.until) { if (S.m.parent) S.m.parent.remove(S.m); w._spr = null; } });
   }
 
   // ================= 🚪 rooms list: every room in one list, details on the right (like a game's server list) =================

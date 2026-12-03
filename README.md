@@ -86,6 +86,14 @@ A pixel-hotel style virtual office that runs in the browser. Real people open th
 
 
 ## Latest changes
+- **✝️ Priest and holy water:**
+  - A new **Priest** look (Customize → Characters) and a **Priest Cassock** top (Everyday & work). The cassock has a collar tab and a purple stole, and comes in black or a white sotana (pick the colour).
+  - The Priest look also carries a **Bible**, which is a new item in "In your hand".
+  - While you wear the cassock, you can bless people:
+    - Click someone and press **💧 Bless** to sprinkle holy water on them.
+    - Press **💧 Bless all** in Actions, or the **B** key, to bless everyone near you.
+  - The blessed person gets a glowing halo for 10 seconds, gold sparkles and a little bow. It also gets them back on their feet and sobers them up.
+  - Everyone in the room sees it.
 - **🎵 Music plays in sync for everyone:**
   - Songs now start from the server's clock, so a computer whose clock is off no longer starts in a different place.
   - Whoever started the song sends where it's up to every few seconds. Everyone else jumps back in line if they drift more than 1.5 seconds, and follows pauses and the next song in playlists and mixes.
