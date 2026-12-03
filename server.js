@@ -11,6 +11,7 @@
 //   YOUTUBE_API_KEY   optional: a YouTube Data API key, turns on song search in the Music menu
 //   (chat images need no setting: pasted images are kept in memory for 2 days)
 //   HISTORY_CLEARED_AT  wipe the chat history: every message sent before this date and time is deleted everywhere, e.g. 2026-12-02T03:22:00+08:00
+//   WORLD_FILE        where furniture layouts and added servers are saved; default world-data.json next to this file, 'off' = memory only
 //   HISTORY_FILE      where chat history (the last 2 days) is saved; default chat-history.json next to this file, 'off' to keep it in memory only
 
 const http = require('http');
@@ -166,7 +167,14 @@ const histStore = HIST_FILE ? {
 } : null;
 // 🗑️ the chat history was cleared on 2 Dec 2026, 3:22 AM (Manila time); HISTORY_CLEARED_AT can set a later moment
 const HIST_CLEARED = Math.max(1796152920000, Date.parse(String(process.env.HISTORY_CLEARED_AT || '').trim()) || 0);
-const hub = createHub({ histCut: HIST_CLEARED, maxPerRoom: MAX_PER_ROOM, newId: () => crypto.randomBytes(6).toString('hex'), passFor: passFor, hash: hash, safeEqual: safeEqual, store: histStore });
+// 🛋️ furniture layouts and 🌐 the list of added servers are saved the same way (WORLD_FILE, default world-data.json; 'off' = memory only)
+const WORLD_SETTING = String(process.env.WORLD_FILE || '').trim();
+const WORLD_FILE = WORLD_SETTING.toLowerCase() === 'off' ? '' : (WORLD_SETTING || path.join(__dirname, 'world-data.json'));
+const worldStore = WORLD_FILE ? {
+  load: () => { try { return JSON.parse(fs.readFileSync(WORLD_FILE, 'utf8')); } catch (e) { return null; } },
+  save: obj => { try { const tmp = WORLD_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(obj)); fs.renameSync(tmp, WORLD_FILE); } catch (e) { console.warn('Could not save the furniture and servers: ' + e.message); } }
+} : null;
+const hub = createHub({ histCut: HIST_CLEARED, maxPerRoom: MAX_PER_ROOM, newId: () => crypto.randomBytes(6).toString('hex'), passFor: passFor, hash: hash, safeEqual: safeEqual, store: histStore, worldStore: worldStore });
 setInterval(() => hub.flush(), 20000);
 ['SIGTERM', 'SIGINT'].forEach(sig => process.on(sig, () => { try { hub.flush(); } catch (e) {} process.exit(0); }));
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });

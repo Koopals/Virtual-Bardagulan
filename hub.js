@@ -91,12 +91,59 @@ function createHub(opts) {
     histDirty = true;
   }
   function flush() {
+    worldFlush();
     if (!store || !histDirty) return;
     histDirty = false; const o = {};
     for (const [k, h] of hist) { histPrune(h); if (h.length) o[k] = h; else hist.delete(k); }
     try { store.save(o); } catch (e) {}
   }
   if (store) { try { const d = store.load(); if (d && typeof d === 'object') Object.keys(d).forEach(k => { if (!Array.isArray(d[k])) return; const h = d[k].map(it => histClean(it)).filter(Boolean).sort((a, b) => a.ts - b.ts); histPrune(h); if (h.length) hist.set(roomName(k), h); }); histDirty = true; } catch (e) {} }
+
+  // 🛋️ furniture layouts: per room, only the changes from the world's own default layout (moved, recoloured, removed or added pieces)
+  // 🌐 servers: the shared list of extra servers people added (each is its own room, built as the Office or as the PBB house)
+  const wstore = opts.worldStore || null;
+  const FURN = new Map();
+  let SERVERS = [], worldDirty = false, srvSeeded = false;
+  const FURN_MAX = 800, SRV_MAX = 40;
+  const fid = v => typeof v === 'string' && /^[a-z0-9]{1,16}$/.test(v) ? v : '';
+  const fnum = (v, lo, hi) => typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v * 1000) / 1000)) : null;
+  function furnItem(it) {
+    if (!it || typeof it !== 'object') return null;
+    const k = fid(it.k), x = fnum(it.x, -300, 2000), z = fnum(it.z, -300, 300), r = fnum(it.r, -50, 50);
+    if (!k || x == null || z == null) return null;
+    return { k: k, x: x, z: z, r: r || 0, c: Math.max(0, Math.min(9, (+it.c || 0) | 0)) };
+  }
+  const furnOf = name => { let f = FURN.get(name); if (!f) { f = { rev: 0, ov: {} }; FURN.set(name, f); } return f; };
+  function furnClean(ov) {
+    const out = {}; let n = 0;
+    if (!ov || typeof ov !== 'object') return out;
+    for (const id of Object.keys(ov)) { if (n >= FURN_MAX) break; const k = fid(id); if (!k) continue; if (ov[id] === null) { if (!/^u/.test(k)) { out[k] = null; n++; } continue; } const it = furnItem(ov[id]); if (it) { out[k] = it; n++; } }
+    return out;
+  }
+  function srvClean(s) {
+    if (!s || typeof s !== 'object') return null;
+    const world = s.world === 'pbb' ? 'pbb' : s.world === 'office' ? 'office' : '';
+    const room = roomName(s.room), name = str(s.name, 30).replace(/[<>]/g, '').trim();
+    if (!world || name.length < 2 || !(world === 'pbb' ? /^pbb-[a-z0-9-]{2,20}$/ : /^vo-[a-z0-9-]{2,21}$/).test(room)) return null;
+    return { id: room, room: room, name: name, world: world, by: str(s.by, 20), ts: +s.ts || now(), kh: str(s.kh, 80) };
+  }
+  const srvView = () => SERVERS.map(s => ({ id: s.id, room: s.room, name: s.name, world: s.world, by: s.by, ts: s.ts, kh: s.kh }));
+  const srvAll = obj => { for (const r of rooms.values()) broadcast(r, obj); };
+  if (wstore) {
+    try {
+      const d = wstore.load();
+      if (d && typeof d === 'object') {
+        if (d.furn && typeof d.furn === 'object') Object.keys(d.furn).forEach(k => { const f = d.furn[k]; if (f && typeof f === 'object') FURN.set(roomName(k), { rev: Math.max(1, +f.rev || 1), ov: furnClean(f.ov) }); });
+        if (Array.isArray(d.servers)) { SERVERS = d.servers.map(srvClean).filter(Boolean).slice(0, SRV_MAX); srvSeeded = SERVERS.length > 0; }
+      }
+    } catch (e) {}
+  }
+  function worldFlush() {
+    if (!wstore || !worldDirty) return; worldDirty = false;
+    const o = { furn: {}, servers: SERVERS };
+    for (const [k, f] of FURN) if (f.rev > 0) o.furn[k] = f;
+    try { wstore.save(o); } catch (e) {}
+  }
 
   const roomOf = name => {
     let r = rooms.get(name);
@@ -272,7 +319,7 @@ function createHub(opts) {
         c.state = cleanState(m.state);
         const peers = [...room.clients.values()].map(p => ({ id: p.id, state: p.state }));
         room.clients.set(c.id, c);
-        send(c, { t: 'welcome', id: c.id, room: name, peers: peers, music: room.music, movie: room.movie || null, games: room.games, bill: room.bill || null, arc: arcView(room), th: room.th && room.th.by ? { by: room.th.by, title: room.th.title } : null, hall: hallView(room.hall || (room.hall = newHall())), token: issueToken(c, name), locked: !!need, admin: !!passFor(name), histCut: HIST_CUT });
+        send(c, { t: 'welcome', id: c.id, room: name, peers: peers, music: room.music, movie: room.movie || null, games: room.games, bill: room.bill || null, arc: arcView(room), th: room.th && room.th.by ? { by: room.th.by, title: room.th.title } : null, hall: hallView(room.hall || (room.hall = newHall())), token: issueToken(c, name), locked: !!need, admin: !!passFor(name), histCut: HIST_CUT, furn: (() => { const f = FURN.get(name); return f ? { rev: f.rev, ov: f.ov } : { rev: 0, ov: {} }; })(), servers: srvView() });
         send(c, { t: 'hist', items: histView(name) });
         broadcast(room, { t: 'join', id: c.id, state: c.state }, c.id);
         return;
@@ -285,6 +332,63 @@ function createHub(opts) {
         const cut = Math.max(t - HIST_TTL, HIST_CUT), added = [];
         m.items.slice(0, 80).forEach(x => { const it = histClean(x, c.id); if (!it || it.ts < cut || it.ts > t + 300000) return; if (it.ts > t) it.ts = t; it.rx = {}; if (histAdd(c.room, it)) added.push(it); });
         if (added.length) broadcast(room, { t: 'hist', items: added, add: true }, c.id);
+        return;
+      }
+
+      if (m.t === 'furn' || m.t === 'fseed') {   // 🛋️ someone moved, added, recoloured or removed furniture
+        c.ftok = Math.min(60, (c.ftok == null ? 60 : c.ftok) + (t - (c.flast || t)) / 50); c.flast = t;   // about 20 changes a second
+        if (c.ftok < 1) return; c.ftok -= 1;
+        const f = furnOf(c.room);
+        if (m.t === 'fseed') {   // after a server restart: the first page that still has the layout puts it back
+          if (f.rev > 0 || Object.keys(f.ov).length) return;
+          f.ov = furnClean(m.ov); f.rev = 1; worldDirty = true;
+          broadcast(room, { t: 'furn', op: 'all', ov: f.ov, rev: f.rev, from: c.id }, c.id);
+          return;
+        }
+        const op = str(m.op, 8), out = { t: 'furn', op: op, from: c.id };
+        if (op === 'set') {
+          const id = fid(m.id), it = furnItem(m.it); if (!id || !it) return;
+          if (!(id in f.ov) && Object.keys(f.ov).length >= FURN_MAX) { send(c, { t: 'furn', op: 'full' }); return; }
+          f.ov[id] = it; out.id = id; out.it = it;
+        } else if (op === 'del') {
+          const id = fid(m.id); if (!id) return;
+          if (/^u/.test(id)) delete f.ov[id]; else f.ov[id] = null; out.id = id;
+        } else if (op === 'reset') {
+          const ids = Array.isArray(m.ids) ? m.ids.slice(0, FURN_MAX).map(fid).filter(Boolean) : []; if (!ids.length) return;
+          ids.forEach(id => { delete f.ov[id]; }); out.ids = ids;
+        } else return;
+        f.rev++; out.rev = f.rev; worldDirty = true;
+        broadcast(room, out, c.id);
+        return;
+      }
+      if (m.t === 'srvq') {   // 🌐 how many people are in each server
+        if (c.sqt && t - c.sqt < 900) return; c.sqt = t;
+        const want = new Set((Array.isArray(m.rooms) ? m.rooms.slice(0, 10) : []).map(roomName).concat(SERVERS.map(s => s.room)));
+        const counts = {}; want.forEach(r => { const x = rooms.get(r); counts[r] = x ? x.clients.size : 0; });
+        send(c, { t: 'srvc', counts: counts, list: srvView() });
+        return;
+      }
+      if (m.t === 'srvadd' || m.t === 'srvdel' || m.t === 'sseed') {
+        c.stok = Math.min(6, (c.stok == null ? 6 : c.stok) + (t - (c.slast || t)) / 10000); c.slast = t;   // a few a minute
+        if (c.stok < 1) return; c.stok -= 1;
+        if (m.t === 'sseed') {   // after a restart: put back the list a page still remembers
+          if (srvSeeded || SERVERS.length || !Array.isArray(m.list)) return;
+          SERVERS = m.list.map(srvClean).filter(Boolean).slice(0, SRV_MAX); srvSeeded = true; worldDirty = true;
+          srvAll({ t: 'srvs', list: srvView() }); return;
+        }
+        if (m.t === 'srvadd') {
+          const s = srvClean({ name: m.name, world: m.world, room: m.room, by: c.state.name, ts: t, kh: m.key ? hash('srv:' + str(m.key, 64)) : '' });
+          if (!s) { send(c, { t: 'srvres', ok: false, why: 'bad' }); return; }
+          if (SERVERS.some(x => x.room === s.room)) { send(c, { t: 'srvres', ok: false, why: 'taken' }); return; }
+          if (SERVERS.length >= SRV_MAX) { send(c, { t: 'srvres', ok: false, why: 'full' }); return; }
+          SERVERS.push(s); srvSeeded = true; worldDirty = true;
+          send(c, { t: 'srvres', ok: true, room: s.room });
+        } else {
+          const r = roomName(m.room), i = SERVERS.findIndex(x => x.room === r); if (i < 0) return;
+          const s = SERVERS[i]; if (s.kh && !same(s.kh, hash('srv:' + str(m.key, 64)))) { send(c, { t: 'srvres', ok: false, why: 'notyours' }); return; }
+          SERVERS.splice(i, 1); worldDirty = true;
+        }
+        srvAll({ t: 'srvs', list: srvView() });
         return;
       }
 

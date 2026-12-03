@@ -86,6 +86,21 @@ A pixel-hotel style virtual office that runs in the browser. Real people open th
 
 
 ## Latest changes
+- **🌐 Servers:** the new 🌐 button at the top shows every server with how many people are online. Switch between the 🏢 **Virtual Office** and the 🏠 **PBB House**, or press ➕ **Add server** to make your own copy of either one, with its own name, people, chat and furniture. Everyone sees the servers you add. Only the person who added a server can remove it. Each server is a room on the same Render server, so nothing extra is needed on Render.
+- **🏠 PBB House:** a Pinoy Big Brother–style house with ten rooms, each opening off the living room:
+  - **Living room:** big sofas, the house TV, a live house clock and "BAHAY NI KUYA" on the wall.
+  - **Kitchen & dining:** a 14-seat table, counters, a stove and two fridges. Drinks and snacks come from here.
+  - **Bedroom:** 16 beds, boys on one side and girls on the other.
+  - **Bathroom:** showers, toilets, sinks and a bathtub.
+  - **Confession room:** sit in the big chair and Kuya greets you. Only people inside hear you.
+  - **Garden:** a pool you can swim in, loungers, a hammock, a fire pit, picnic tables and a half-court.
+  - **The rest:** an activity area with a scoreboard, a gym, a storage room, and the eviction stage with audience seats outside the front door.
+- **🛋️ Arrange furniture:** press the 🛋️ button (or F) to rearrange any room:
+  - Pick from about 60 pieces in 9 groups, then click the floor. A green outline means it fits.
+  - Drag a piece to move it, R turns it, C or the swatches change its colour, Del removes it, and you can also copy a piece.
+  - ↩ Undo (Ctrl+Z) takes back your last change. 🏠 Reset room (press twice) puts the room back the way it started.
+  - Every piece in the PBB House can be moved, and in the office you can add new pieces anywhere.
+  - Everyone on the server sees the changes straight away. The server saves them to `world-data.json`, and each browser keeps a copy, so they come back even after Render restarts.
 - **Three looks to choose from** (Customize → Body, face & extras → How people look): 🏨 Pixel people (default), 🎨 Pixel pack pictures, 🧍 Realistic.
 - **Hairstyles fixed:** shaved and faded sides are now an even stubble layer that follows the round head (no pale patches). Buzz cut, mohawk, undercut, cornrows and the fades look like their names. Also improved: box braids and dreads (no cage, no green tips), pompadours (one swept-up quiff), man bun and top knot (dark hair ties), ponytails (thicker tail), long waves, and part lines. Long hair now covers the ears.
 - **🗑️ Chat history cleared (2 Dec 2026, 3:22 AM):** every office chat message sent before then is deleted from the server and from everyone's browser, and pages can't put old messages back. To clear it again later, set `HISTORY_CLEARED_AT` on Render (for example `2026-12-05T09:00:00+08:00`) and redeploy.

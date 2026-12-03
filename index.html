@@ -4755,6 +4755,27 @@ body.habbo .hudtog:hover{background:rgba(255,255,255,.28)}
 .callinv .acts{display:flex;gap:8px}.callinv button.on{background:#22c55e;border-color:#22c55e;color:#fff;font-weight:800}
 .focuschip{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:59;padding:5px 12px;border-radius:999px;background:#312e81;color:#e0e7ff;font-size:12.5px;font-weight:800;box-shadow:0 4px 14px rgba(8,10,24,.3);pointer-events:auto}
 .focuschip[hidden]{display:none}
+.arrbox{position:fixed;left:12px;top:64px;z-index:95;width:304px;max-height:calc(100vh - 150px);display:flex;flex-direction:column;background:#2b2d33;color:#f2f3f5;border:3px solid #111;border-radius:10px;box-shadow:0 0 0 2px #4a4d55 inset,0 10px 30px rgba(0,0,0,.45);overflow:hidden;font-size:12.5px}
+.arrbox[hidden]{display:none}
+.arrh{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#3a3d45;border-bottom:3px solid #111}.arrh b{font-size:14.5px}.arrh span{flex:1;min-width:0;color:#c7cad1;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arrh button{border:0;background:transparent;color:#c7cad1;font-size:18px;padding:0 4px;box-shadow:none}
+.arrtabs{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;padding:7px 8px 0}.arrtabs button{padding:5px 0;font-size:16px;line-height:1;background:#33363d;border:2px solid #1b1c20;border-radius:6px;color:#fff;box-shadow:none;min-width:0}.arrtabs button.on{background:#3c8527;border-color:#5fc23f}
+.arrcat{padding:6px 10px 2px;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9a9ea8}
+.arrgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 8px 8px;overflow:auto;min-height:72px}
+.arrgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;background:#33363d;border:2px solid #1b1c20;border-radius:7px;color:#f2f3f5;min-width:0;box-shadow:none}
+.arrgrid button:hover{background:#3d4048}.arrgrid button.on{background:#3c8527;border-color:#5fc23f}
+.arrgrid span{font-size:19px;line-height:1.1}.arrgrid i{font-style:normal;font-size:10.5px;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.arrsel{border-top:3px solid #111;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#26282d}
+.arrsn{font-size:13px}.arrsn em{margin-left:6px;font-style:normal;font-size:10.5px;font-weight:800;color:#ffd23f;text-transform:uppercase}
+.arrsw{display:flex;flex-wrap:wrap;gap:5px}.arrsw button{width:22px;height:22px;min-width:0;border-radius:50%;border:2px solid #111;padding:0;box-shadow:0 0 0 1px #4a4d55}.arrsw button.on{box-shadow:0 0 0 2px #ffd23f}
+.arrtools{display:flex;gap:4px}.arrtools button{flex:1;min-width:0;padding:6px 4px;font-size:12px;font-weight:700;background:#33363d;border:2px solid #1b1c20;border-radius:6px;color:#f2f3f5;box-shadow:none}.arrtools button.bad{background:#6b1f24;border-color:#2a0b0d}
+.arrtip{padding:6px 10px;font-size:11.5px;color:#c7cad1;line-height:1.4}.arrsel .arrtip{padding:0}
+.arrfoot{display:flex;gap:4px;padding:7px 8px 8px;border-top:3px solid #111}.arrfoot button{flex:1;min-width:0;padding:7px 4px;font-size:12px;font-weight:700;background:#33363d;border:2px solid #1b1c20;border-radius:6px;color:#f2f3f5;box-shadow:none}.arrfoot button:disabled{opacity:.45}.arrfoot button.ok{background:#3c8527;border-color:#1c3d12}.arrfoot button.warn{background:#a15c00;border-color:#3d2300}
+.arrpill{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;padding:6px 14px;border-radius:999px;background:#3c8527;color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 4px 14px rgba(8,10,24,.3);pointer-events:none}
+.arrpill[hidden]{display:none}
+.srvl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#c7cad1;margin-top:8px}.srvl input{padding:8px 10px;border-radius:6px;border:2px solid #111;background:#1f2126;color:#fff;font-size:14px}
+.srvw{display:flex;gap:6px}.srvw button{flex:1;padding:9px 6px;font-size:13px;font-weight:800;background:#33363d;border:2px solid #1b1c20;border-radius:6px;color:#f2f3f5;box-shadow:none}.srvw button.on{background:#3c8527;border-color:#5fc23f}
+.srvb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.srvb button{padding:7px 10px;font-size:12.5px;font-weight:700;background:#33363d;border:2px solid #1b1c20;border-radius:6px;color:#f2f3f5;box-shadow:none}.srvb button.bad{background:#6b1f24;border-color:#2a0b0d}
+.rmr.srvadd{border-style:dashed}
 .rmwrap{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;background:rgba(8,10,18,.5)}
 .rmwrap[hidden]{display:none}
 .rmbox{width:min(820px,calc(100vw - 24px));height:min(560px,calc(100vh - 30px));display:flex;flex-direction:column;background:#2b2d33;color:#f2f3f5;border:3px solid #111;border-radius:10px;box-shadow:0 0 0 2px #4a4d55 inset,0 14px 40px rgba(0,0,0,.55);overflow:hidden}
@@ -5212,7 +5233,7 @@ body.habbo .rxpk{border:2px solid #111;border-radius:8px}
 <nav class="topbar" id="topbar" aria-label="Menus">
   <button class="tb tbme" data-dd="me" title="You: status, mic and actions" aria-haspopup="true" aria-expanded="false"><span class="tbav" id="tbAv">?</span><span class="tbst" id="tbSt">💻</span></button>
   <button class="tb" id="tbMic" title="Mic (M)" aria-pressed="false">🎤<span class="tbslash"></span></button>
-  <button class="tb" id="tbRooms" title="Rooms" aria-haspopup="dialog">🚪</button>
+  <button class="tb" id="tbSrv" title="Servers" aria-haspopup="dialog">🌐</button>   <button class="tb" id="tbRooms" title="Rooms" aria-haspopup="dialog">🚪</button>   <button class="tb" id="tbArr" title="Arrange furniture (F)" aria-pressed="false">🛋️</button>
   <button class="tb" data-dd="team" title="Team" aria-haspopup="true" aria-expanded="false">👥<span class="rdot" id="bTeam" hidden></span></button>
   <button class="tb" data-dd="tasks" title="Tasks" aria-haspopup="true" aria-expanded="false">✅<span class="rdot" id="bTasks" hidden></span></button>
   <button class="tb" id="tbMus" title="Mute the music for you (N)" aria-pressed="false">🎶<span class="tbslash"></span></button>
@@ -5474,6 +5495,22 @@ function main(){
   try { const s = JSON.parse(localStorage.getItem('virtualOffice.cam') || 'null'); if (s && isFinite(s.t) && isFinite(s.p)) { CAM.theta = s.t; CAM.phi = Math.max(0.35, Math.min(1.3, s.p)); } } catch (e) {}
   const saveCam = () => { try { localStorage.setItem('virtualOffice.cam', JSON.stringify({ t: CAM.theta, p: CAM.phi })); } catch (e) {} };
   // ---- every room is as big as the office (30 x 20); each one has its own space ----
+  // ================= 🌐 which world this server is: the Virtual Office, or the PBB house =================
+  // Every server is a room on the same Render server. Rooms called "pbb" or "pbb-…" are built as the PBB house; all others as the office.
+  const WROOM = (() => { let r = ''; try { r = new URLSearchParams(location.search).get('room') || ''; } catch (e) {} r = r.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); return r || 'lobby'; })();
+  const WORLD = /^pbb(-|$)/.test(WROOM) ? 'pbb' : 'office';
+  // 🏠 the PBB-style house: ten rooms side by side far east of the office, each drawn on its own (like the office's rooms)
+  const PB = { on: WORLD === 'pbb', X0: 400, rooms: [], by: {}, doors: [], scen: [] };
+  [['sala', '🛋️ Living room', 'Living room', 30, 20, 0xe8590c], ['kitchen', '🍳 Kitchen & dining', 'Kitchen', 26, 16, 0x2f9e44], ['bed', '🛏️ Bedroom', 'Bedroom', 28, 16, 0x7048e8],
+    ['bath', '🚿 Bathroom', 'Bathroom', 18, 12, 0x1c7ed6], ['conf', '🎥 Confession room', 'Confession', 9, 8, 0xc2255c], ['garden', '🌴 Garden & pool', 'Garden', 34, 24, 0x0ca678],
+    ['task', '🎯 Activity area', 'Activity', 26, 18, 0xf08c00], ['gym', '🏋️ House gym', 'Gym', 18, 14, 0x868e96], ['store', '📦 Storage room', 'Storage', 12, 10, 0xa0522d], ['stage', '🎤 Eviction stage', 'Stage', 32, 22, 0x9c36b5]]
+    .forEach((d, k) => { const cx = PB.X0 + 20 + k * 40, r = { id: 'pb_' + d[0], key: d[0], name: d[1], short: d[2], cx: cx, cz: 0, x0: cx - d[3] / 2, x1: cx + d[3] / 2, z0: -d[4] / 2, z1: d[4] / 2, col: d[5] }; PB.rooms.push(r); PB.by[d[0]] = r; });
+  if (PB.on) {   // doors: every room opens off the living room; the front door leads out to the eviction stage
+    const S0 = PB.by, sala = S0.sala;
+    const back = (r, x) => ({ d: [x, r.z0], ax: 'z', p: [x, r.z0 + 0.85] }), left = (r, z) => ({ d: [r.x0, z], ax: 'x', p: [r.x0 + 0.85, z] }), front = (r, x) => ({ d: [x, r.z1], ax: 'z', p: [x, r.z1 - 0.85] });
+    [['kitchen', back(sala, sala.cx - 12.5)], ['bed', back(sala, sala.cx - 9.5)], ['bath', back(sala, sala.cx + 9.5)], ['conf', back(sala, sala.cx + 12.5)], ['garden', left(sala, -6.5)], ['task', left(sala, -2)], ['gym', left(sala, 2.5)], ['store', left(sala, 7)], ['stage', front(sala, sala.cx)]]
+      .forEach(q => { const r = S0[q[0]]; PB.doors.push({ a: sala.id, b: r.id, A: q[1], B: q[0] === 'stage' ? back(r, r.cx) : left(r, r.cz), col: r.col }); });
+  }
   const SLOT = {}; ['game', 'pool', 'court', 'sleep', 'bar', 'movie', 'gym'].forEach((id, k) => { const cx = 100 + k * 34; SLOT[id] = { cx: cx, x0: cx - 15, x1: cx + 15 }; });
   const OLDC = { game: [18.75, 0], pool: [26.25, 0], court: [33.5, 0], sleep: [18.25, -11.5], bar: [26.0, -11.5], movie: [33.75, -11.5], gym: [41, 0] };
   const OFF = {}; Object.keys(SLOT).forEach(id => { OFF[id] = [SLOT[id].cx - OLDC[id][0], OLDC[id][1]]; });
@@ -5536,9 +5573,11 @@ function main(){
     { id: 'town', name: '🏛️ Town hall', short: 'Town hall', r: SR('town'), fl: SF('town') },
     { id: 'beach', name: '🏖️ Beach', short: 'Beach', r: [45.3, 84, -120, 120], view: [45, 72, -15.5, 15.5], walk: [45, 75.6, -15.6, 15.6] }
   ];
+  if (PB.on) PB.rooms.forEach(r => ZONES.push({ id: r.id, name: r.name, short: r.short, r: [r.cx - 19.9, r.cx + 19.9, -40, 40], view: [r.x0, r.x1, r.z0, r.z1], walk: [r.x0, r.x1, r.z0, r.z1], pb: r }));
   const ZBY = {}; ZONES.forEach((z, i) => { z.bit = 1 << (i + 1); ZBY[z.id] = z; });
   const ZS = { on: true, cur: 'office' };
   function zoneAt(x, z) {
+    if (PB.on && x >= PB.X0 - 5) { for (const r of PB.rooms) if (x < r.cx + 20) return r.id; return PB.rooms[PB.rooms.length - 1].id; }
     if (x >= 84) { for (const id in SLOT) { if (x < SLOT[id].x1 + 2) return id; } return 'gym'; }
     if (x >= 45.2) return 'beach'; if (x < 15) return z > 10 ? 'hall' : 'office';
     return 'void';
@@ -6475,6 +6514,368 @@ function main(){
       { const L = new THREE.PointLight(0xfff1d6, 0, 14, 2); L.position.set(t0, 3.0, -6.5); scene.add(L); lamps.push(L); }
     }
   }
+  // ================= 🛋️ furniture you can place, move, turn, recolour and remove (Arrange mode) =================
+  // Every piece is built facing +z (its front), centred on its spot. A layout is the world's default pieces plus the changes
+  // people made (kept by the server per room, so everyone sees the same room); pieces people add have ids starting with "u".
+  const FUR = { items: new Map(), defs: new Map(), ov: {}, rev: 0, navOk: false, init: false, n: 0, anchT: 0 };
+  const FARR = { on: false, cat: 'seat', ghost: null, gk: null, gr: 0, gc: 0, sel: null, drag: null, hi: null, undo: [], resetT: 0, sig: '' };   // 🛋️ Arrange mode state
+  const FCAT = [['seat', '🛋️', 'Seating'], ['table', '🍽️', 'Tables'], ['bed', '🛏️', 'Beds'], ['store', '🗄️', 'Storage'], ['kitchen', '🍳', 'Kitchen'], ['bath', '🚿', 'Bathroom'], ['decor', '🪴', 'Decor'], ['fun', '🎯', 'Fun & gym'], ['out', '🌴', 'Outdoor']];
+  const FC = {};
+  const fcP = (g, w, h, d, c, x, y, z) => fp(g, w, h, d, MC(c), x, y, z);
+  const fcC = (g, r1, r2, h, c, x, y, z, seg) => fc(g, r1, r2, h, MC(c), x, y, z, seg);
+  const fcS = (g, r, c, x, y, z, sx, sy, sz) => { const m = add(new THREE.Mesh(sphG2, MC(c)), x, y, z, g); m.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); m.castShadow = true; return m; };
+  const sphG2 = new THREE.SphereGeometry(1, 16, 12);
+  const fcGlow = c => { const k = 'glow|' + c; return _mc[k] || (_mc[k] = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9, roughness: 0.4 })); };
+  const fcPlane = (g, w, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; g.add(m); return m; };
+  const _rugT = {};
+  const rugTex = (c, round) => { const k = c + '|' + (round ? 1 : 0); if (_rugT[k]) return _rugT[k]; const hx = '#' + c.toString(16).padStart(6, '0'), lt = '#' + shade(c, 1.35).toString(16).padStart(6, '0');
+    return (_rugT[k] = canvasTex(128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = hx; if (round) { x.beginPath(); x.arc(64, 64, 62, 0, Math.PI * 2); x.fill(); x.strokeStyle = lt; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 50, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.arc(64, 64, 30, 0, Math.PI * 2); x.stroke(); }
+      else { x.fillRect(0, 0, w, h); x.strokeStyle = lt; x.lineWidth = 7; x.strokeRect(8, 8, w - 16, h - 16); x.lineWidth = 2; x.strokeRect(20, 20, w - 40, h - 40); x.fillStyle = lt; for (let k = 0; k < 4; k++) x.fillRect(54 + (k % 2) * 14, 54 + (k > 1 ? 14 : 0), 7, 7); } })); };
+  function fcDef(k, cat, e, n, w, d, cols, build, o) { FC[k] = Object.assign({ k: k, cat: cat, e: e, n: n, w: w, d: d, cols: cols, b: build, seats: [], lie: [], block: true }, o || {}); }
+  const WOOD = 0x8a5a32, DARKW = 0x5a3a22, STEEL = 0xb8bec6, BLK = 0x24262c, WHT = 0xf4f4f0;
+  const C_SOFT = [0x6b3fa0, 0x2f7d8a, 0xd6262f, 0x3d63b8, 0xe8a33d, 0x4f9a5a, 0xe36f9a, 0x6f7378];
+  const C_WOOD = [0x8a5a32, 0xc8a070, 0x5a3a22, 0xf4f4f0, 0x2b2d33];
+  const C_BRIGHT = [0xd6262f, 0x3d63b8, 0xffd23f, 0x4f9a5a, 0xff7ab8, 0x8f6fe0, 0xf4f4f0, 0x2b2d33];
+  const sofaB = (n, len) => (g, c) => { const c2 = shade(c, 0.78), hl = len / 2;
+    fcP(g, len, 0.26, 0.9, c2, 0, 0.13, 0); fcP(g, len, 0.62, 0.22, c2, 0, 0.55, -0.34);
+    [-1, 1].forEach(s => fcP(g, 0.2, 0.52, 0.9, c2, s * (hl - 0.1), 0.3, 0));
+    for (let k = 0; k < n; k++) { const lx = -hl + 0.2 + (len - 0.4) * (k + 0.5) / n, cw = (len - 0.4) / n - 0.04; fcP(g, cw, 0.12, 0.64, c, lx, 0.32, 0.08); fcP(g, cw, 0.38, 0.12, c, lx, 0.62, -0.2); }
+    fcP(g, 0.34, 0.3, 0.12, shade(c, 1.25), -hl + 0.45, 0.56, -0.14).rotation.z = 0.15; };
+  const sofaSeats = (n, len) => Array.from({ length: n }, (_, k) => [-len / 2 + 0.2 + (len - 0.4) * (k + 0.5) / n, 0.05, 0, 0.26]);
+  const legs4 = (g, w, d, h, c, t) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(o => fcP(g, t || 0.06, h, t || 0.06, c, o[0] * (w / 2 - 0.06), h / 2, o[1] * (d / 2 - 0.06)));
+  // ---- seating ----
+  fcDef('sofa3', 'seat', '🛋️', 'Sofa', 2.3, 0.95, C_SOFT, sofaB(3, 2.3), { seats: sofaSeats(3, 2.3) });
+  fcDef('sofa2', 'seat', '🛋️', 'Loveseat', 1.6, 0.95, C_SOFT, sofaB(2, 1.6), { seats: sofaSeats(2, 1.6) });
+  fcDef('armchair', 'seat', '💺', 'Armchair', 0.95, 0.9, C_SOFT, sofaB(1, 0.95), { seats: sofaSeats(1, 0.95) });
+  fcDef('chair', 'seat', '🪑', 'Chair', 0.5, 0.5, C_WOOD, (g, c) => { fcP(g, 0.46, 0.06, 0.46, c, 0, 0.46, 0); fcP(g, 0.46, 0.5, 0.05, c, 0, 0.74, -0.21); legs4(g, 0.46, 0.46, 0.44, shade(c, 0.7), 0.05); }, { seats: [[0, 0.02, 0, 0.2]] });
+  fcDef('stool', 'seat', '🍹', 'Bar stool', 0.42, 0.42, C_BRIGHT, (g, c) => { fcC(g, 0.2, 0.2, 0.06, c, 0, 0.72, 0); fcC(g, 0.025, 0.025, 0.7, 0x3b3f45, 0, 0.36, 0, 8); fcC(g, 0.17, 0.17, 0.02, 0x3b3f45, 0, 0.01, 0); }, { seats: [[0, 0, 0, 0.42]] });
+  fcDef('beanbag', 'seat', '🫘', 'Bean bag', 0.9, 0.9, C_BRIGHT, (g, c) => { fcS(g, 0.45, c, 0, 0.2, 0.02, 1, 0.5, 1); fcS(g, 0.36, shade(c, 0.85), 0, 0.42, -0.2, 1, 0.75, 0.6); }, { seats: [[0, 0.05, 0, 0.05]] });
+  fcDef('bench', 'seat', '🪵', 'Bench', 1.6, 0.45, C_WOOD, (g, c) => { fcP(g, 1.6, 0.07, 0.42, c, 0, 0.44, 0); [-0.65, 0.65].forEach(x => fcP(g, 0.08, 0.42, 0.38, shade(c, 0.7), x, 0.21, 0)); }, { seats: [[-0.4, 0, 0, 0.2], [0.4, 0, 0, 0.2]] });
+  fcDef('throne', 'seat', '👑', 'Big chair', 1.15, 1.0, [0xb3172b, 0x6a48b2, 0xd9a440, 0x1f5f8a, 0x2b2d33], (g, c) => { const c2 = shade(c, 0.72);
+    fcP(g, 1.05, 0.3, 0.9, c2, 0, 0.15, 0); fcP(g, 0.8, 0.14, 0.7, c, 0, 0.37, 0.06); fcP(g, 1.05, 1.6, 0.2, c2, 0, 1.05, -0.36); fcP(g, 0.78, 1.15, 0.1, c, 0, 1.0, -0.22);
+    [-1, 1].forEach(s => { fcP(g, 0.14, 0.4, 0.9, c2, s * 0.46, 0.5, 0); fcS(g, 0.09, 0xd9a440, s * 0.46, 1.9, -0.36); }); fcS(g, 0.12, 0xd9a440, 0, 1.92, -0.36); }, { seats: [[0, 0.05, 0, 0.26]] });
+  // ---- tables ----
+  fcDef('coffeet', 'table', '☕', 'Coffee table', 1.4, 0.7, C_WOOD, (g, c) => { fcP(g, 1.4, 0.06, 0.7, c, 0, 0.42, 0); legs4(g, 1.4, 0.7, 0.4, shade(c, 0.7)); fcP(g, 0.32, 0.05, 0.24, 0xd6262f, -0.35, 0.47, 0); fcP(g, 0.28, 0.05, 0.22, 0x3d63b8, -0.34, 0.52, 0.01); fcC(g, 0.05, 0.04, 0.1, WHT, 0.4, 0.5, 0.1, 10); }, { table: 0.45 });
+  fcDef('dining', 'table', '🍽️', 'Dining table', 3.2, 1.1, C_WOOD, (g, c) => { fcP(g, 3.2, 0.07, 1.1, c, 0, 0.75, 0); [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1]].forEach(o => fcP(g, 0.08, 0.72, 0.08, shade(c, 0.7), o[0] * 1.5, 0.36, o[1] * 0.45)); fcP(g, 2.6, 0.01, 0.34, 0xf2e6c8, 0, 0.79, 0); [-0.9, 0, 0.9].forEach(x => fcC(g, 0.12, 0.1, 0.05, WHT, x, 0.81, 0, 14)); fcC(g, 0.07, 0.05, 0.2, 0x3aa7a0, 0, 0.9, 0, 10); }, { table: 0.78 });
+  fcDef('roundt', 'table', '⚪', 'Round table', 1.1, 1.1, C_WOOD, (g, c) => { fcC(g, 0.55, 0.55, 0.05, c, 0, 0.74, 0, 24); fcC(g, 0.05, 0.07, 0.72, shade(c, 0.7), 0, 0.36, 0, 10); fcC(g, 0.3, 0.32, 0.03, shade(c, 0.7), 0, 0.015, 0, 16); }, { table: 0.77 });
+  fcDef('sidet', 'table', '🔲', 'Side table', 0.5, 0.5, C_WOOD, (g, c) => { fcP(g, 0.5, 0.5, 0.5, c, 0, 0.25, 0); fcC(g, 0.03, 0.05, 0.3, BLK, 0, 0.65, 0, 8); const sh = fc(g, 0.12, 0.17, 0.2, fcGlow(0xfff1d6), 0, 0.88, 0, 12); sh.castShadow = false; }, { table: 0.5 });
+  fcDef('desk', 'table', '💻', 'Desk', 1.4, 0.7, C_WOOD, (g, c) => { fcP(g, 1.4, 0.05, 0.7, c, 0, 0.74, 0); [-0.66, 0.66].forEach(x => fcP(g, 0.04, 0.72, 0.66, 0x3b3f45, x, 0.36, 0)); fcP(g, 0.36, 0.02, 0.25, 0x2b2d33, 0, 0.775, 0.05); const lid = fcP(g, 0.36, 0.24, 0.015, 0x2b2d33, 0, 0.9, -0.08); lid.rotation.x = -0.3; }, { table: 0.77 });
+  // ---- beds ----
+  const bedB = (wd, two) => (g, c) => { fcP(g, wd, 0.42, 2.1, DARKW, 0, 0.21, 0); fcP(g, wd - 0.06, 0.14, 2.04, WHT, 0, 0.49, 0); fcP(g, wd + 0.04, 1.0, 0.1, DARKW, 0, 0.5, -1.03);
+    (two ? [-wd / 4, wd / 4] : [0]).forEach(x => fcP(g, two ? wd / 2 - 0.15 : 0.8, 0.1, 0.34, 0xfbfbf7, x, 0.61, -0.75)); fcP(g, wd - 0.04, 0.08, 1.15, c, 0, 0.6, 0.42); fcP(g, wd - 0.02, 0.05, 0.2, shade(c, 0.8), 0, 0.62, -0.12); };
+  fcDef('bed', 'bed', '🛏️', 'Single bed', 1.2, 2.1, C_BRIGHT, bedB(1.2, false), { lie: [[0, 1.03, 0, 0.6]] });
+  fcDef('bedd', 'bed', '🛌', 'Double bed', 1.9, 2.1, C_BRIGHT, bedB(1.9, true), { lie: [[-0.45, 1.03, 0, 0.6], [0.45, 1.03, 0, 0.6]] });
+  fcDef('bunk', 'bed', '🪜', 'Bunk bed', 1.2, 2.1, C_BRIGHT, (g, c) => { [[-0.55, -1.0], [0.55, -1.0], [-0.55, 1.0], [0.55, 1.0]].forEach(p => fcP(g, 0.08, 2.0, 0.08, DARKW, p[0], 1.0, p[1]));
+    [0.25, 1.35].forEach((y, k) => { fcP(g, 1.16, 0.1, 2.06, DARKW, 0, y, 0); fcP(g, 1.08, 0.14, 1.98, WHT, 0, y + 0.12, 0); fcP(g, 1.08, 0.07, 1.1, k ? shade(c, 1.2) : c, 0, y + 0.22, 0.4); fcP(g, 0.75, 0.09, 0.3, 0xfbfbf7, 0, y + 0.24, -0.75); });
+    fcP(g, 1.16, 0.3, 0.05, DARKW, 0, 1.62, 1.0); for (let k = 0; k < 5; k++) fcP(g, 0.04, 0.04, 0.3, DARKW, 0.62, 0.4 + k * 0.28, 0.6); }, { lie: [[0, 1.03, 0, 0.45]] });
+  // ---- storage ----
+  fcDef('wardrobe', 'store', '🚪', 'Wardrobe', 1.2, 0.6, C_WOOD, (g, c) => { fcP(g, 1.2, 2.0, 0.6, c, 0, 1.0, 0); fcP(g, 0.01, 1.85, 0.01, shade(c, 0.6), 0, 1.0, 0.305); [-0.06, 0.06].forEach(x => fcP(g, 0.03, 0.22, 0.03, 0xd9b46a, x, 1.05, 0.31)); fcP(g, 1.24, 0.06, 0.64, shade(c, 0.8), 0, 2.03, 0); });
+  fcDef('shelf', 'store', '📚', 'Bookshelf', 1.0, 0.35, C_WOOD, (g, c) => { const c2 = shade(c, 0.8); fcP(g, 1.0, 1.8, 0.04, c2, 0, 0.9, -0.155); [-0.48, 0.48].forEach(x => fcP(g, 0.04, 1.8, 0.35, c, x, 0.9, 0)); [0.02, 0.45, 0.9, 1.35, 1.78].forEach(y => fcP(g, 0.96, 0.03, 0.33, c, 0, y, 0));
+    const bc = [0xd6262f, 0x3d63b8, 0x4f9a5a, 0xe8a33d, 0x6a48b2, WHT]; [0.05, 0.48, 0.93, 1.38].forEach((y, r) => { for (let k = 0; k < 7; k++) fcP(g, 0.09, 0.3 - (k % 3) * 0.03, 0.24, bc[(k + r * 2) % bc.length], -0.38 + k * 0.115, y + 0.15 - (k % 3) * 0.015, 0.01); }); });
+  fcDef('locker', 'store', '🗄️', 'Lockers', 1.5, 0.5, [0x3d63b8, 0x4f9a5a, 0xd6262f, 0x9aa0a8, 0xe8a33d], (g, c) => { for (let k = 0; k < 3; k++) { const x = -0.5 + k * 0.5; fcP(g, 0.48, 1.8, 0.5, c, x, 0.9, 0); for (let r = 0; r < 4; r++) fcP(g, 0.3, 0.02, 0.01, shade(c, 0.6), x, 1.55 - r * 0.06, 0.255); fcP(g, 0.03, 0.12, 0.03, STEEL, x + 0.17, 1.0, 0.26); } });
+  fcDef('dresser', 'store', '🪞', 'Dresser & mirror', 1.2, 0.5, C_WOOD, (g, c) => { fcP(g, 1.2, 0.85, 0.5, c, 0, 0.425, 0); [0.2, 0.45, 0.7].forEach(y => fcP(g, 1.1, 0.01, 0.01, shade(c, 0.6), 0, y, 0.255)); fcP(g, 0.8, 0.9, 0.05, shade(c, 0.75), 0, 1.35, -0.2); const mr = fp(g, 0.68, 0.78, 0.01, MC(0xcfe8f2, { roughness: 0.05, metalness: 0.9 }), 0, 1.35, -0.17); mr.castShadow = false; fcC(g, 0.05, 0.05, 0.12, 0xff7ab8, 0.4, 0.92, 0.05, 10); });
+  fcDef('crate', 'store', '📦', 'Boxes', 0.9, 0.7, [0xc8955a, 0xa97842, 0xd9b27a], (g, c) => { fcP(g, 0.6, 0.45, 0.5, c, -0.12, 0.225, 0.05); fcP(g, 0.42, 0.35, 0.4, shade(c, 1.1), -0.05, 0.625, 0.02).rotation.y = 0.3; fcP(g, 0.36, 0.3, 0.32, shade(c, 0.9), 0.26, 0.15, -0.12); fcP(g, 0.62, 0.02, 0.06, 0xd9cfa0, -0.12, 0.455, 0.05); });
+  fcDef('pantry', 'store', '🥫', 'Pantry shelf', 1.4, 0.45, [0x9aa0a8, 0xc8a070, 0xf4f4f0], (g, c) => { [-0.68, 0.68].forEach(x => fcP(g, 0.04, 1.8, 0.45, c, x, 0.9, 0)); [0.05, 0.5, 0.95, 1.4, 1.78].forEach(y => fcP(g, 1.36, 0.03, 0.43, c, 0, y, 0));
+    const cc = [0xd6262f, 0xffd23f, 0x4f9a5a, 0xf4f4f0, 0x3d63b8]; [0.07, 0.52, 0.97, 1.42].forEach((y, r) => { for (let k = 0; k < 8; k++) { if (r === 0 && k % 2) continue; if (r === 0) fcP(g, 0.3, 0.38, 0.3, 0xe9dcc0, -0.5 + k * 0.17, y + 0.19, 0); else fcC(g, 0.06, 0.06, 0.16, cc[(k + r) % cc.length], -0.55 + k * 0.155, y + 0.09, 0, 10); } }); });
+  // ---- kitchen ----
+  fcDef('fridge', 'kitchen', '🧊', 'Fridge', 0.8, 0.75, [0xe9edf0, 0xb8bec6, 0xd6262f, 0x2b2d33], (g, c) => { fcP(g, 0.8, 1.9, 0.75, c, 0, 0.95, 0); fcP(g, 0.78, 0.01, 0.01, shade(c, 0.6), 0, 1.25, 0.376); [0.8, 1.6].forEach(y => fcP(g, 0.03, 0.3, 0.04, 0x8a9096, 0.3, y, 0.39)); fcP(g, 0.12, 0.08, 0.01, 0xffd23f, -0.2, 1.55, 0.38); });
+  fcDef('stove', 'kitchen', '🔥', 'Stove & oven', 0.8, 0.65, [0xe9edf0, 0x2b2d33, 0xb8bec6], (g, c) => { fcP(g, 0.8, 0.9, 0.65, c, 0, 0.45, 0); fcP(g, 0.6, 0.35, 0.01, 0x15161a, 0, 0.45, 0.33); fcP(g, 0.5, 0.03, 0.03, STEEL, 0, 0.7, 0.35); [[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]].forEach(p => fcC(g, 0.1, 0.1, 0.02, 0x3b3f45, p[0], 0.91, p[1], 14)); fcC(g, 0.12, 0.11, 0.14, 0xd6262f, -0.2, 0.99, 0.15, 14); });
+  const counterB = sink => (g, c) => { fcP(g, 1.2, 0.86, 0.65, c, 0, 0.43, 0); fcP(g, 1.24, 0.05, 0.68, 0xe6e2da, 0, 0.885, 0); [-0.3, 0.3].forEach(x => { fcP(g, 0.56, 0.01, 0.01, shade(c, 0.6), x, 0.6, 0.326); fcP(g, 0.1, 0.02, 0.03, STEEL, x, 0.75, 0.34); });
+    if (sink) { fcP(g, 0.55, 0.02, 0.4, 0x9aa3aa, 0, 0.9, 0.02); fcC(g, 0.02, 0.02, 0.3, STEEL, 0, 1.05, -0.22, 8); fcP(g, 0.03, 0.03, 0.18, STEEL, 0, 1.19, -0.15); } else { fcC(g, 0.12, 0.1, 0.22, 0xf4f4f0, -0.3, 1.02, 0, 14); fcP(g, 0.3, 0.2, 0.22, 0x2b2d33, 0.3, 1.0, -0.05); } };
+  fcDef('counter', 'kitchen', '🧂', 'Counter', 1.2, 0.65, [0xf4f4f0, 0x2f7d8a, 0xd9a440, 0x2b2d33, 0xc8a070], counterB(false), { table: 0.91 });
+  fcDef('ksink', 'kitchen', '🚰', 'Kitchen sink', 1.2, 0.65, [0xf4f4f0, 0x2f7d8a, 0xd9a440, 0x2b2d33, 0xc8a070], counterB(true));
+  fcDef('island', 'kitchen', '🏝️', 'Kitchen island', 2.4, 1.0, [0x2f7d8a, 0xf4f4f0, 0xd9a440, 0x2b2d33], (g, c) => { fcP(g, 2.3, 0.86, 0.9, c, 0, 0.43, 0); fcP(g, 2.4, 0.06, 1.0, 0xe6e2da, 0, 0.89, 0); [-0.7, 0, 0.7].forEach(x => fcC(g, 0.12, 0.1, 0.06, [0xff7a3f, 0x4f9a5a, 0xffd23f][(x + 0.7) / 0.7 | 0], x, 0.95, 0.1, 12)); fcS(g, 0.09, 0xff3b30, -0.15, 0.97, -0.2); fcS(g, 0.09, 0xffd23f, 0.05, 0.97, -0.25); }, { table: 0.92 });
+  // ---- bathroom ----
+  fcDef('toilet', 'bath', '🚽', 'Toilet', 0.5, 0.7, [0xf4f4f0, 0xe9edf0], (g, c) => { fcP(g, 0.44, 0.5, 0.2, c, 0, 0.6, -0.25); fcC(g, 0.18, 0.15, 0.36, c, 0, 0.18, 0.05, 16); fcC(g, 0.21, 0.21, 0.05, c, 0, 0.39, 0.08, 18); }, { seats: [[0, 0.06, 0, 0.18]] });
+  fcDef('shower', 'bath', '🚿', 'Shower', 1.0, 1.0, [0xbfe3f2, 0xd9f0e5, 0xf2dcef], (g, c) => { fcP(g, 1.0, 0.08, 1.0, 0xe9edf0, 0, 0.04, 0); const gm = MC(c, { transparent: true, opacity: 0.35, roughness: 0.1 }); [[0.5, 0], [-0.5, 0]].forEach(p => fp(g, 0.02, 2.0, 1.0, gm, p[0], 1.04, p[1]).castShadow = false); fp(g, 1.0, 2.0, 0.02, gm, 0, 1.04, -0.5).castShadow = false; fcC(g, 0.015, 0.015, 2.1, STEEL, 0.3, 1.05, -0.42, 8); fcC(g, 0.12, 0.12, 0.03, STEEL, 0.3, 2.05, -0.3, 14); fcP(g, 0.04, 2.0, 0.04, STEEL, 0.5, 1.04, 0.5); });
+  fcDef('vanity', 'bath', '🪥', 'Bathroom sink', 1.2, 0.55, [0xf4f4f0, 0x2f7d8a, 0xc8a070], (g, c) => { fcP(g, 1.2, 0.8, 0.55, c, 0, 0.4, 0); fcP(g, 1.22, 0.05, 0.57, 0xe6e2da, 0, 0.82, 0); fcC(g, 0.2, 0.16, 0.06, 0xffffff, 0, 0.85, 0.02, 16); fcC(g, 0.015, 0.015, 0.2, STEEL, 0, 0.95, -0.18, 8); fcP(g, 1.0, 0.8, 0.04, 0xd9b46a, 0, 1.55, -0.25); const mr = fp(g, 0.9, 0.7, 0.01, MC(0xcfe8f2, { roughness: 0.05, metalness: 0.9 }), 0, 1.55, -0.225); mr.castShadow = false; });
+  fcDef('tub', 'bath', '🛁', 'Bathtub', 1.7, 0.8, [0xf4f4f0, 0xffd6e0, 0xbfe3f2], (g, c) => { fcP(g, 1.7, 0.55, 0.8, c, 0, 0.275, 0); const w = fp(g, 1.5, 0.02, 0.6, MC(0x5fb6d8, { transparent: true, opacity: 0.8, roughness: 0.1 }), 0, 0.5, 0); w.castShadow = false; fcC(g, 0.02, 0.02, 0.3, STEEL, -0.78, 0.7, 0, 8); for (let k = 0; k < 4; k++) fcS(g, 0.07, WHT, -0.3 + k * 0.2, 0.53, (k % 2) * 0.1); });
+  fcDef('divider', 'bath', '▮', 'Partition', 1.4, 0.1, [0xe9edf0, 0xbfe3f2, 0xd9c7f2, 0x9be7c4], (g, c) => { fcP(g, 1.4, 1.9, 0.06, c, 0, 1.05, 0); [-0.66, 0.66].forEach(x => fcP(g, 0.05, 0.1, 0.05, STEEL, x, 0.05, 0)); });
+  // ---- decor ----
+  fcDef('plant', 'decor', '🪴', 'Plant', 0.5, 0.5, [0xb5651d, 0xf4f4f0, 0x2b2d33, 0x3d63b8], (g, c) => { fcC(g, 0.22, 0.17, 0.45, c, 0, 0.225, 0, 14); [[0, 0.85, 0], [0.12, 1.05, 0.05], [-0.1, 1.0, -0.08], [0.02, 1.25, 0.02]].forEach((p, i) => add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), MC(i % 2 ? 0x2a7d45 : 0x3fae4a, { roughness: 0.9, flatShading: true })), p[0], p[1], p[2], g).castShadow = true); });
+  fcDef('tallplant', 'decor', '🌿', 'Tall plant', 0.6, 0.6, [0xf4f4f0, 0xb5651d, 0x2b2d33], (g, c) => { fcC(g, 0.26, 0.2, 0.5, c, 0, 0.25, 0, 14); fcC(g, 0.03, 0.04, 1.2, 0x6b4a2a, 0, 1.0, 0, 6); for (let k = 0; k < 7; k++) { const a = k * 0.9, l = fp(g, 0.16, 0.03, 0.7, MC(0x2f8f4a, { roughness: 0.9 }), Math.sin(a) * 0.25, 1.35 + (k % 3) * 0.18, Math.cos(a) * 0.25); l.rotation.set(0.6, a, 0); } });
+  fcDef('rug', 'decor', '🟥', 'Rug', 2.4, 1.6, C_SOFT, (g, c) => { fcPlane(g, 2.4, 1.6, new THREE.MeshStandardMaterial({ map: rugTex(c, false), roughness: 1 }), 0, 0.018, 0); }, { block: false, flat: true });
+  fcDef('rugbig', 'decor', '🟫', 'Big rug', 4.0, 3.0, C_SOFT, (g, c) => { fcPlane(g, 4.0, 3.0, new THREE.MeshStandardMaterial({ map: rugTex(c, false), roughness: 1 }), 0, 0.016, 0); }, { block: false, flat: true });
+  fcDef('rugr', 'decor', '⭕', 'Round rug', 2.0, 2.0, C_SOFT, (g, c) => { fcPlane(g, 2.0, 2.0, new THREE.MeshStandardMaterial({ map: rugTex(c, true), transparent: true, roughness: 1 }), 0, 0.017, 0); }, { block: false, flat: true });
+  fcDef('lamp', 'decor', '💡', 'Floor lamp', 0.4, 0.4, [0x2b2d33, 0xd9b46a, 0xf4f4f0], (g, c) => { fcC(g, 0.18, 0.2, 0.04, c, 0, 0.02, 0, 12); fcC(g, 0.025, 0.025, 1.7, c, 0, 0.87, 0, 6); const sh = fc(g, 0.2, 0.3, 0.32, fcGlow(0xfff1d6), 0, 1.8, 0, 14); sh.castShadow = false; });
+  fcDef('tv', 'decor', '📺', 'TV & stand', 1.8, 0.45, C_WOOD, (g, c) => { fcP(g, 1.8, 0.5, 0.45, c, 0, 0.25, 0); fcP(g, 1.7, 0.01, 0.01, shade(c, 0.6), 0, 0.3, 0.226); fcP(g, 1.6, 0.92, 0.06, 0x15161a, 0, 1.05, -0.05); const sc = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.82), new THREE.MeshBasicMaterial({ map: pbTvTex(), toneMapped: false })); sc.position.set(0, 1.05, -0.015); g.add(sc); fcP(g, 0.3, 0.04, 0.2, 0x15161a, 0, 0.52, -0.05); });
+  fcDef('mirror', 'decor', '🪞', 'Standing mirror', 0.7, 0.3, [0xd9b46a, 0x2b2d33, 0xf4f4f0], (g, c) => { fcP(g, 0.7, 1.7, 0.06, c, 0, 0.95, 0); const mr = fp(g, 0.6, 1.58, 0.01, MC(0xcfe8f2, { roughness: 0.05, metalness: 0.9 }), 0, 0.95, 0.035); mr.castShadow = false; [-0.25, 0.25].forEach(x => fcP(g, 0.06, 0.06, 0.3, c, x, 0.03, 0)); });
+  fcDef('cam', 'decor', '🎥', 'House camera', 0.5, 0.5, [0x2b2d33, 0xf4f4f0, 0xd6262f], (g, c) => { [0, 2.09, 4.19].forEach(a => { const l = fcP(g, 0.03, 1.3, 0.03, 0x3b3f45, Math.sin(a) * 0.16, 0.63, Math.cos(a) * 0.16); l.rotation.set(Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25); }); fcP(g, 0.26, 0.24, 0.42, c, 0, 1.38, 0); fcC(g, 0.08, 0.1, 0.16, 0x15161a, 0, 1.38, 0.28, 14).rotation.x = Math.PI / 2; const rl = fcS(g, 0.03, 0xff2a2a, 0.09, 1.52, 0.16); rl.material = fcGlow(0xff2a2a); });
+  fcDef('speaker', 'decor', '🔊', 'Speaker', 0.5, 0.45, [0x1b1c22, 0xf4f4f0, 0xd6262f], (g, c) => { fcP(g, 0.5, 1.1, 0.45, c, 0, 0.55, 0); [0.35, 0.75].forEach((y, k) => fcC(g, k ? 0.12 : 0.18, k ? 0.12 : 0.18, 0.03, 0x3a3d45, 0, y, 0.23, 18).rotation.x = Math.PI / 2); });
+  fcDef('aquarium', 'decor', '🐠', 'Fish tank', 1.4, 0.5, C_WOOD, (g, c) => { fcP(g, 1.4, 0.7, 0.5, c, 0, 0.35, 0); const wm = fp(g, 1.3, 0.6, 0.42, MC(0x3fb6e0, { transparent: true, opacity: 0.55, roughness: 0.05, emissive: 0x0b4d6e }), 0, 1.02, 0); wm.castShadow = false; fcP(g, 1.36, 0.05, 0.46, 0x2b2d33, 0, 1.34, 0); fcP(g, 1.2, 0.05, 0.36, 0xe8d8a8, 0, 0.75, 0); [[-0.3, 1.05, 0xff7a3f], [0.2, 1.15, 0xffd23f], [0.35, 0.92, 0xff3fa4]].forEach(f => fcS(g, 0.05, f[2], f[0], f[1], 0.05, 1.4, 0.8, 0.5)); [-0.45, 0.4].forEach(x => fcC(g, 0.02, 0.02, 0.4, 0x2f8f4a, x, 0.98, -0.05, 6)); });
+  fcDef('piano', 'decor', '🎹', 'Piano', 1.5, 0.6, [0x15161a, 0x5a3a22, 0xf4f4f0], (g, c) => { fcP(g, 1.5, 1.25, 0.35, c, 0, 0.625, -0.12); fcP(g, 1.46, 0.08, 0.3, c, 0, 0.72, 0.2); fcP(g, 1.3, 0.03, 0.16, WHT, 0, 0.775, 0.2); for (let k = 0; k < 18; k++) if (k % 7 !== 2 && k % 7 !== 6) fcP(g, 0.035, 0.03, 0.09, 0x15161a, -0.6 + k * 0.072, 0.8, 0.16); [-0.65, 0.65].forEach(x => fcP(g, 0.06, 0.7, 0.06, c, x, 0.35, 0.3)); });
+  fcDef('xtree', 'decor', '🎄', 'Christmas tree', 1.1, 1.1, [0x1f6b3a, 0x2f8f4a, 0xf4f4f0], (g, c) => { fcC(g, 0.42, 0.48, 0.28, 0xb3262e, 0, 0.14, 0, 18); [[1.0, 0.9, 0.85], [0.8, 0.85, 1.4], [0.6, 0.75, 1.9], [0.38, 0.6, 2.32]].forEach(t => { const cn = add(new THREE.Mesh(new THREE.ConeGeometry(t[0] * 0.55, t[1], 10), MC(c, { roughness: 0.9, flatShading: true })), 0, t[2], 0, g); cn.castShadow = true; });
+    for (let k = 0; k < 14; k++) { const a = k * 1.7, y = 0.7 + (k % 7) * 0.24, r = 0.48 - (k % 7) * 0.055; const b = fcS(g, 0.05, [0xff3b30, 0xffc83d, 0x4da3ff, 0xfff1d0][k % 4], Math.sin(a) * r, y, Math.cos(a) * r); b.material = fcGlow([0xff3b30, 0xffc83d, 0x4da3ff, 0xfff1d0][k % 4]); }
+    const st = fcS(g, 0.1, 0xffd23f, 0, 2.68, 0); st.material = fcGlow(0xffd23f); [[0.4, 0.3, 0xd6262f], [-0.35, 0.4, 0x3d63b8], [0.1, -0.45, 0x4f9a5a]].forEach(p => { fcP(g, 0.3, 0.26, 0.3, p[2], p[0], 0.13, p[1]); fcP(g, 0.32, 0.04, 0.06, 0xffd23f, p[0], 0.27, p[1]); }); });
+  fcDef('clockstand', 'decor', '🕰️', 'Grandfather clock', 0.6, 0.4, C_WOOD, (g, c) => { fcP(g, 0.6, 2.1, 0.4, c, 0, 1.05, 0); fcC(g, 0.22, 0.22, 0.02, 0xfbf6e8, 0, 1.75, 0.21, 20).rotation.x = Math.PI / 2; fcP(g, 0.02, 0.16, 0.01, BLK, 0, 1.79, 0.225); fcP(g, 0.12, 0.02, 0.01, BLK, 0.05, 1.75, 0.225); fcC(g, 0.08, 0.08, 0.02, 0xd9b46a, 0, 0.8, 0.21, 14).rotation.x = Math.PI / 2; });
+  fcDef('cone', 'decor', '🔶', 'Traffic cone', 0.4, 0.4, [0xff7a1a, 0xffd23f, 0x3d63b8], (g, c) => { fcP(g, 0.4, 0.04, 0.4, c, 0, 0.02, 0); add(new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.6, 14), MC(c)), 0, 0.34, 0, g).castShadow = true; fcC(g, 0.11, 0.13, 0.08, WHT, 0, 0.3, 0, 14); }, { block: false });
+  // ---- fun & gym ----
+  fcDef('treadmill', 'fun', '🏃', 'Treadmill', 0.8, 1.8, [0x2b2d33, 0x3d63b8, 0xd6262f], (g, c) => { fcP(g, 0.8, 0.18, 1.8, c, 0, 0.09, 0); fcP(g, 0.62, 0.02, 1.5, 0x15161a, 0, 0.19, 0.05); [-0.36, 0.36].forEach(x => fcP(g, 0.05, 1.1, 0.05, 0x3b3f45, x, 0.7, -0.75)); fcP(g, 0.8, 0.3, 0.12, c, 0, 1.25, -0.75); fcP(g, 0.3, 0.16, 0.01, 0x3fd0ff, 0, 1.28, -0.69).material = fcGlow(0x3fd0ff); });
+  fcDef('bike', 'fun', '🚲', 'Exercise bike', 0.6, 1.2, [0x2b2d33, 0xd6262f, 0x3d63b8], (g, c) => { fcP(g, 0.5, 0.06, 1.1, 0x3b3f45, 0, 0.03, 0); fcC(g, 0.28, 0.28, 0.08, c, 0, 0.36, 0.35, 18).rotation.z = Math.PI / 2; fcP(g, 0.06, 0.8, 0.06, c, 0, 0.5, -0.25).rotation.x = 0.25; fcP(g, 0.3, 0.08, 0.34, 0x15161a, 0, 0.92, -0.32); fcP(g, 0.06, 0.8, 0.06, c, 0, 0.62, 0.45).rotation.x = -0.2; fcP(g, 0.5, 0.05, 0.08, 0x15161a, 0, 1.02, 0.52); }, { seats: [[0, -0.32, 0, 0.58]] });
+  fcDef('wbench', 'fun', '🏋️', 'Weight bench', 0.6, 1.6, [0x15161a, 0xd6262f, 0x3d63b8], (g, c) => { fcP(g, 0.34, 0.1, 1.3, c, 0, 0.46, 0); legs4(g, 0.34, 1.2, 0.42, 0x3b3f45, 0.05); [-0.3, 0.3].forEach(x => fcP(g, 0.05, 1.1, 0.05, 0x3b3f45, x, 0.55, -0.55)); fcC(g, 0.02, 0.02, 1.6, STEEL, 0, 1.08, -0.55, 8).rotation.z = Math.PI / 2; [-0.7, 0.7].forEach(x => fcC(g, 0.18, 0.18, 0.06, 0x15161a, x, 1.08, -0.55, 16).rotation.z = Math.PI / 2); }, { seats: [[0, 0.3, 0, 0.18]] });
+  fcDef('dumbbell', 'fun', '💪', 'Dumbbell rack', 1.2, 0.5, [0x2b2d33, 0x3d63b8, 0xd6262f], (g, c) => { fcP(g, 1.2, 0.08, 0.5, c, 0, 0.6, 0); legs4(g, 1.2, 0.5, 0.6, 0x3b3f45, 0.05); for (let k = 0; k < 5; k++) { const x = -0.48 + k * 0.24; fcC(g, 0.015, 0.015, 0.3, STEEL, x, 0.7, 0, 6).rotation.x = Math.PI / 2; [-0.13, 0.13].forEach(z => fcC(g, 0.05 + k * 0.005, 0.05 + k * 0.005, 0.06, 0x15161a, x, 0.7, z, 10).rotation.x = Math.PI / 2); } });
+  fcDef('mat', 'fun', '🧘', 'Yoga mat', 0.7, 1.8, [0x8f6fe0, 0x3fae4a, 0xff7ab8, 0x3fd0ff], (g, c) => { fcP(g, 0.7, 0.02, 1.8, c, 0, 0.01, 0).castShadow = false; }, { block: false, seats: [[0, 0, 0, 0.01]] });
+  fcDef('pbag', 'fun', '🥊', 'Punching bag', 0.7, 0.7, [0xd6262f, 0x15161a, 0x3d63b8], (g, c) => { fcP(g, 0.08, 2.4, 0.08, 0x3b3f45, -0.3, 1.2, -0.3); fcP(g, 0.7, 0.06, 0.06, 0x3b3f45, 0.0, 2.38, -0.3); fcC(g, 0.18, 0.18, 0.9, c, 0.25, 1.35, -0.3, 16); fcC(g, 0.005, 0.005, 0.5, 0x2b2d33, 0.25, 2.05, -0.3, 4); });
+  fcDef('hoop', 'fun', '🏀', 'Basketball hoop', 1.2, 1.0, [0xd6262f, 0x3d63b8, 0x2b2d33], (g, c) => { fcP(g, 0.9, 0.12, 0.9, 0x3b3f45, 0, 0.06, -0.3); fcC(g, 0.05, 0.05, 2.9, 0x3b3f45, 0, 1.45, -0.3, 10); fcP(g, 1.2, 0.8, 0.05, WHT, 0, 2.9, -0.25); fcP(g, 0.45, 0.32, 0.01, c, 0, 2.78, -0.22); const r = add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.018, 8, 22), MC(0xff7a1a)), 0, 2.62, 0.02, g); r.rotation.x = Math.PI / 2; });
+  fcDef('pingpong', 'fun', '🏓', 'Ping-pong table', 2.7, 1.5, [0x1f6b3a, 0x1f4fa8, 0x2b2d33], (g, c) => { fcP(g, 2.7, 0.05, 1.5, c, 0, 0.76, 0); fcP(g, 2.7, 0.006, 0.02, WHT, 0, 0.79, 0); fcP(g, 0.02, 0.006, 1.5, WHT, 0, 0.79, 0); fcP(g, 0.02, 0.15, 1.6, 0xf4f4f0, 0, 0.86, 0); legs4(g, 2.4, 1.2, 0.74, 0x3b3f45, 0.06); }, { table: 0.79 });
+  fcDef('karaoke', 'fun', '🎤', 'Karaoke machine', 0.8, 0.5, [0x6a48b2, 0xd6262f, 0x15161a], (g, c) => { fcP(g, 0.8, 0.9, 0.5, c, 0, 0.45, 0); fcP(g, 0.7, 0.4, 0.04, 0x15161a, 0, 1.15, -0.15); const sc = fp(g, 0.62, 0.32, 0.01, fcGlow(0x3fd0ff), 0, 1.15, -0.125); sc.castShadow = false; [0.3, 0.6].forEach((y, k) => fcC(g, 0.12, 0.12, 0.02, 0x2b2d33, 0, y, 0.25, 16).rotation.x = Math.PI / 2); fcC(g, 0.012, 0.012, 1.3, 0x3b3f45, 0.55, 0.65, 0.2, 6); fcC(g, 0.04, 0.03, 0.12, 0x15161a, 0.55, 1.33, 0.2, 10); });
+  fcDef('board', 'fun', '🏆', 'Scoreboard', 2.4, 0.4, [0x15161a, 0x1f4fa8, 0x6a48b2], (g, c) => { [-1.0, 1.0].forEach(x => fcP(g, 0.08, 2.4, 0.08, 0x3b3f45, x, 1.2, 0)); fcP(g, 2.4, 1.2, 0.08, c, 0, 1.9, 0); const sc = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.0), new THREE.MeshBasicMaterial({ map: pbScoreTex(), toneMapped: false })); sc.position.set(0, 1.9, 0.045); g.add(sc); });
+  // ---- outdoor ----
+  fcDef('lounger', 'out', '🏖️', 'Sun lounger', 0.7, 1.9, [0xffffff, 0x3fd0ff, 0xffd23f, 0xff7ab8], (g, c) => { fcP(g, 0.66, 0.28, 1.6, 0xf4f4f0, 0, 0.14, 0.12); fcP(g, 0.6, 0.08, 1.15, c, 0, 0.32, 0.3); const br = fcP(g, 0.6, 0.07, 0.6, c, 0, 0.5, -0.5); br.rotation.x = -0.55; }, { lie: [[0, 0.75, 0, 0.42, 0, 0.75]] });
+  fcDef('umbrella', 'out', '⛱️', 'Umbrella table', 1.2, 1.2, [0xd6262f, 0x3d63b8, 0x4f9a5a, 0xffd23f], (g, c) => { fcC(g, 0.5, 0.5, 0.04, WHT, 0, 0.74, 0, 20); fcC(g, 0.03, 0.03, 2.4, 0xd9d4c8, 0, 1.2, 0, 8); fcC(g, 0.28, 0.3, 0.04, 0x9aa0a8, 0, 0.02, 0, 14); const u = add(new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.5, 12, 1, true), MC(c, { side: THREE.DoubleSide })), 0, 2.25, 0, g); u.castShadow = true; }, { table: 0.77 });
+  fcDef('hammock', 'out', '🌙', 'Hammock', 2.8, 1.0, [0xe8a33d, 0x3fd0ff, 0xff7ab8, 0x4f9a5a], (g, c) => { [-1.35, 1.35].forEach(x => { fcP(g, 0.1, 1.5, 0.1, WOOD, x, 0.75, 0); fcP(g, 0.1, 0.06, 0.8, WOOD, x, 0.03, 0); }); for (let k = 0; k < 7; k++) { const x = -0.9 + k * 0.3, y = 0.95 - Math.sin((k + 0.5) / 7 * Math.PI) * 0.4; fcP(g, 0.3, 0.03, 0.8, k % 2 ? c : shade(c, 1.2), x, y, 0); } [-1.1, 1.1].forEach(x => fcP(g, 0.5, 0.02, 0.02, 0xd9d4c8, x, 1.15, 0).rotation.z = x < 0 ? -0.5 : 0.5); }, { lie: [[0.95, 0, Math.PI / 2, 0.45, 0, 0.9]] });
+  fcDef('grill', 'out', '🍖', 'BBQ grill', 0.9, 0.6, [0x2b2d33, 0xd6262f, 0x3d63b8], (g, c) => { fcP(g, 0.9, 0.12, 0.6, c, 0, 0.8, 0); legs4(g, 0.9, 0.6, 0.75, 0x3b3f45, 0.04); const co = fp(g, 0.8, 0.02, 0.5, fcGlow(0xff5a1f), 0, 0.87, 0); co.castShadow = false; for (let k = 0; k < 4; k++) fcP(g, 0.12, 0.04, 0.08, 0x8a3a1a, -0.28 + k * 0.18, 0.9, (k % 2) * 0.1 - 0.05); });
+  fcDef('firepit', 'out', '🔥', 'Fire pit', 1.3, 1.3, [0x8a8f96, 0x6b4a2a], (g, c) => { for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; fcS(g, 0.14, c, Math.sin(a) * 0.5, 0.1, Math.cos(a) * 0.5, 1, 0.8, 1); } [0, 1.2, 2.4].forEach(a => fcC(g, 0.05, 0.05, 0.6, 0x5a3a22, Math.sin(a) * 0.1, 0.12, Math.cos(a) * 0.1, 6).rotation.set(1.3, a, 0)); [[0, 0.32, 0.18, 0xff7a1a], [0.08, 0.25, 0.12, 0xffd23f], [-0.08, 0.24, 0.12, 0xff3b30]].forEach(f => { const fl = add(new THREE.Mesh(new THREE.ConeGeometry(f[2], 0.5, 8), fcGlow(f[3])), f[0], f[1], 0, g); fl.castShadow = false; }); });
+  fcDef('picnic', 'out', '🧺', 'Picnic table', 1.8, 1.6, C_WOOD, (g, c) => { fcP(g, 1.8, 0.06, 0.8, c, 0, 0.74, 0); [-0.75, 0.75].forEach(x => fcP(g, 0.08, 0.72, 0.7, shade(c, 0.7), x, 0.36, 0)); [-0.66, 0.66].forEach(z => fcP(g, 1.8, 0.05, 0.28, c, 0, 0.44, z)); fcP(g, 0.5, 0.02, 0.4, 0xd6262f, 0, 0.78, 0); }, { table: 0.77, seats: [[-0.45, -0.66, 0, 0.2], [0.45, -0.66, 0, 0.2], [-0.45, 0.66, Math.PI, 0.2], [0.45, 0.66, Math.PI, 0.2]] });
+  fcDef('hedge', 'out', '🌳', 'Hedge', 2.0, 0.6, [0x2f7d3a, 0x3fae4a, 0x1f5e34], (g, c) => { fcP(g, 2.0, 1.1, 0.6, c, 0, 0.55, 0); for (let k = 0; k < 5; k++) fcS(g, 0.28, shade(c, 1.12), -0.8 + k * 0.4, 1.1, 0, 1, 0.6, 1); });
+  fcDef('fence', 'out', '🚧', 'Fence', 2.0, 0.15, [0xf4f4f0, 0x8a5a32, 0x2b2d33], (g, c) => { for (let k = 0; k < 7; k++) fcP(g, 0.12, 1.0, 0.05, c, -0.9 + k * 0.3, 0.5, 0); [0.3, 0.8].forEach(y => fcP(g, 2.0, 0.08, 0.04, c, 0, y, -0.04)); });
+  fcDef('palm', 'out', '🌴', 'Palm tree', 1.0, 1.0, [0x2f8f4a, 0x3fae4a], (g, c) => { for (let k = 0; k < 6; k++) fcC(g, 0.13 - k * 0.01, 0.14 - k * 0.01, 0.62, 0x8a6a42, Math.sin(k * 0.3) * 0.12, 0.31 + k * 0.6, 0, 8); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, l = fp(g, 0.35, 0.04, 1.7, MC(k % 2 ? c : shade(c, 1.15), { roughness: 0.9 }), Math.sin(a) * 0.75 + 0.15, 3.55, Math.cos(a) * 0.75); l.rotation.set(Math.cos(a) * 0.5, a, 0); } [[0.2, 0.1], [0.05, -0.15], [-0.1, 0.12]].forEach(p => fcS(g, 0.1, 0x6b4a2a, p[0] + 0.15, 3.45, p[1])); });
+  fcDef('pool8', 'out', '🛟', 'Pool float', 1.0, 1.0, [0xff7ab8, 0xffd23f, 0x3fd0ff], (g, c) => { const r = add(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.15, 10, 22), MC(c)), 0, 0.15, 0, g); r.rotation.x = Math.PI / 2; r.castShadow = true; }, { block: false });
+
+  // a small picture for the TV and the scoreboard
+  let _pbTv = null, _pbSc = null;
+  function pbTvTex() { return _pbTv || (_pbTv = canvasTex(256, 144, (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1b2a6b'); gr.addColorStop(1, '#6a1b5e'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd23f'; x.font = 'bold 30px Segoe UI, Arial, sans-serif'; x.textAlign = 'center'; x.fillText('LIVE 24/7', w / 2, 62); x.fillStyle = '#ffffff'; x.font = '18px Segoe UI, Arial, sans-serif'; x.fillText('📺 House TV', w / 2, 96); x.fillStyle = '#ff3b30'; x.beginPath(); x.arc(28, 24, 8, 0, Math.PI * 2); x.fill(); })); }
+  function pbScoreTex() { return _pbSc || (_pbSc = canvasTex(256, 116, (x, w, h) => { x.fillStyle = '#0b0d14'; x.fillRect(0, 0, w, h); x.font = 'bold 18px Segoe UI, Arial, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#ff6b6b'; x.fillText('TEAM RED', 64, 28); x.fillStyle = '#6bb6ff'; x.fillText('TEAM BLUE', 192, 28); x.font = 'bold 54px Consolas, monospace'; x.fillStyle = '#ffd23f'; x.fillText('00', 64, 92); x.fillText('00', 192, 92); x.fillStyle = '#ffffff'; x.fillRect(127, 40, 2, 60); })); }
+
+  // ---- pieces in the world ----
+  const r3 = v => Math.round(v * 1000) / 1000;
+  function furBuild(k, c) { const D = FC[k], g = new THREE.Group(); D.b(g, D.cols[((c | 0) % D.cols.length + D.cols.length) % D.cols.length], c | 0); return g; }
+  function furRectOf(k, x, z, r, pad) { const D = FC[k], c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)), hx = (D.w * c + D.d * s) / 2 + (pad || 0), hz = (D.w * s + D.d * c) / 2 + (pad || 0); return [x - hx, x + hx, z - hz, z + hz]; }
+  const furRect = (it, pad) => furRectOf(it.k, it.x, it.z, it.r, pad);
+  function furSpots(it) {
+    const D = FC[it.k], list = [];
+    D.seats.forEach(s => { const lf = s[2] || 0, p = wld(it.x, it.z, it.r, s[0], s[1]), a = wld(it.x, it.z, it.r, s[0] + Math.sin(lf) * 0.9, s[1] + Math.cos(lf) * 0.9); list.push({ pos: p, anchor: a, face: it.r + lf, sit: s[3] }); });
+    D.lie.forEach(s => { const p = wld(it.x, it.z, it.r, s[0], s[1]), a = wld(it.x, it.z, it.r, s[0] + (s[4] || 0), s[1] + (s[5] == null ? 0.57 : s[5])); list.push({ pos: p, anchor: a, face: it.r + (s[2] || 0), sit: s[3], lie: true, rect: furRect(it, 0) }); });
+    if (it.spots.length !== list.length) { furUnspot(it); it.spots = list.map(q => { const o = Object.assign({ area: 'free', via: [], by: null, fur: it }, q); SPOTS.xtra.push(o); return o; }); }
+    else it.spots.forEach((o, i) => Object.assign(o, list[i]));
+  }
+  function furUnspot(it) {
+    it.spots.forEach(o => { const i = SPOTS.xtra.indexOf(o); if (i > -1) SPOTS.xtra.splice(i, 1);
+      if (typeof workers !== 'undefined') workers.forEach(w => { if (w.at === o && !w.remote) { const a = NAVG.snap(o.anchor[0], o.anchor[1]); placeAt(w, { area: 'free', pos: a, anchor: a.slice(), via: [], face: o.face, sit: 0, by: null }); } }); });
+    it.spots = [];
+  }
+  function furNav(it, d) { const D = FC[it.k]; if (!D.block || !FUR.navOk) return; const r = furRect(it, 0.05); NAVG.dyn(r[0], r[1], r[2], r[3], d); }
+  function furTag(it) { it.g.traverse(o => { o.userData.fur = it; }); }
+  function furSpawn(id, d) {
+    const D = FC[d.k]; if (!D) return null;
+    const it = { id: id, k: d.k, x: +d.x, z: +d.z, r: +d.r || 0, c: d.c | 0, g: furBuild(d.k, d.c), spots: [], zone: zoneAt(+d.x, +d.z) };
+    it.g.position.set(it.x, 0, it.z); it.g.rotation.y = it.r; scene.add(it.g); furTag(it);
+    furSpots(it); furNav(it, 1); FUR.items.set(id, it); FUR.anchT = 1;
+    if (FUR.init) furLook(it);
+    return it;
+  }
+  function furLook(it) { setMask(it.g, (ZBY[it.zone] || ZBY.office).bit); try { applyStyleTo(it.g); } catch (e) {} }
+  function furMove(it, x, z, r) { furNav(it, -1); it.x = x; it.z = z; it.r = r; it.g.position.set(x, 0, z); it.g.rotation.y = r; furSpots(it); furNav(it, 1); FUR.anchT = 1; }
+  function furRecolor(it, c) { const ng = furBuild(it.k, c); while (it.g.children.length) it.g.remove(it.g.children[0]); ng.children.slice().forEach(ch => it.g.add(ch)); it.c = c | 0; furTag(it); if (FUR.init) furLook(it); }
+  function furRemove(it) { furNav(it, -1); furUnspot(it); if (it.g.parent) it.g.parent.remove(it.g); FUR.items.delete(it.id); if (FARR.sel === it) FARR.sel = null; if (FARR.drag && FARR.drag.it === it) FARR.drag = null; FUR.anchT = 1; }
+  function furWorldOk(d) { const z = zoneAt(+d.x, +d.z); if (!ZBY[z] || z === 'void') return false; return PB.on ? /^pb_/.test(z) : !/^pb_/.test(z); }
+  function furPut(id, d) {
+    if (!d || !FC[d.k] || !furWorldOk(d)) { const it0 = FUR.items.get(id); if (it0) furRemove(it0); return; }
+    const it = FUR.items.get(id);
+    if (!it) { furSpawn(id, d); return; }
+    if (it.k !== d.k) { furRemove(it); furSpawn(id, d); return; }
+    if (it.c !== (d.c | 0)) furRecolor(it, d.c | 0);
+    if (it.x !== +d.x || it.z !== +d.z || it.r !== (+d.r || 0)) furMove(it, +d.x, +d.z, +d.r || 0);
+  }
+  // the world's own default pieces (the PBB house is furnished this way, so every piece in it can be moved)
+  function furDef(k, x, z, r, c) { const id = 'p' + (++FUR.n), d = { k: k, x: r3(x), z: r3(z), r: r3(r || 0), c: c | 0 }; FUR.defs.set(id, d); furSpawn(id, d); return id; }
+  function furApplyAll(ov) {
+    FUR.ov = {}; Object.keys(ov || {}).forEach(id => { if (/^[a-z0-9]{1,16}$/.test(id)) FUR.ov[id] = ov[id]; });
+    const T = new Map(); FUR.defs.forEach((d, id) => { if (!(id in FUR.ov)) T.set(id, d); }); Object.keys(FUR.ov).forEach(id => { if (FUR.ov[id]) T.set(id, FUR.ov[id]); });
+    Array.from(FUR.items.values()).forEach(it => { if (!T.has(it.id)) furRemove(it); });
+    T.forEach((d, id) => furPut(id, d));
+  }
+  const FUR_KEY = 'virtualOffice.furn.' + WROOM;
+  function furSave() { try { localStorage.setItem(FUR_KEY, JSON.stringify(FUR.ov)); } catch (e) {} }
+  function furLoad() { try { const o = JSON.parse(localStorage.getItem(FUR_KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+
+  // where to step to before sitting down: in front of the seat if that's free, otherwise behind it or beside it (chairs at a table)
+  function furAnchors() {
+    if (!FUR.navOk) return; FUR.anchT = 0;
+    FUR.items.forEach(it => it.spots.forEach(o => { if (o.lie) return;
+      const f = o.face, cand = [[Math.sin(f) * 0.9, Math.cos(f) * 0.9], [-Math.sin(f) * 0.8, -Math.cos(f) * 0.8], [Math.cos(f) * 0.8, -Math.sin(f) * 0.8], [-Math.cos(f) * 0.8, Math.sin(f) * 0.8]];
+      for (const c of cand) { const x = o.pos[0] + c[0], z = o.pos[1] + c[1]; if (NAVG.freeAt(x, z) && GRP(zoneAt(x, z)) === GRP(it.zone)) { o.anchor = [x, z]; return; } }
+      o.anchor = [o.pos[0] + cand[0][0], o.pos[1] + cand[0][1]]; }));
+  }
+
+  // ================= 🏠 the PBB house (only built on PBB-house servers) =================
+  // Ten rooms, each drawn on its own like the office's rooms, joined by doors from the living room. Walls, floors, the pool,
+  // the stage and the bleachers are fixed; everything else is ordinary furniture, so it can all be rearranged.
+  if (PB.on) {
+    const PBM = []; PB.scen = PBM;
+    const floorTex = (draw, rep) => { const t = canvasTex(256, 256, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; };
+    const plankD = (a, b, c3, d) => (c, w, h) => { c.fillStyle = a; c.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) { const y = r * 32, off = (r % 2) * 64; for (let k = -1; k < 3; k++) { c.fillStyle = [a, b, c3, d][(r + k + 4) % 4]; c.fillRect(off + k * 128 + 1, y + 1, 126, 30); } c.fillStyle = 'rgba(60,35,15,.35)'; c.fillRect(0, y, w, 1); } };
+    const tileD = (a, b, line) => (c, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? a : b; c.fillRect(i * 64, j * 64, 64, 64); } c.strokeStyle = line; c.lineWidth = 3; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(i * 64, 0); c.lineTo(i * 64, h); c.stroke(); c.beginPath(); c.moveTo(0, i * 64); c.lineTo(w, i * 64); c.stroke(); } };
+    const grassD = (c, w, h) => { c.fillStyle = '#5fae4a'; c.fillRect(0, 0, w, h); for (let k = 0; k < 900; k++) { c.fillStyle = ['#4f9a3c', '#6cbd55', '#58a845', '#7ac85e'][k % 4]; c.fillRect((k * 97) % w, (k * 61 + (k >> 3) * 13) % h, 3, 5); } };
+    const plainD = (a, b) => (c, w, h) => { c.fillStyle = a; c.fillRect(0, 0, w, h); for (let k = 0; k < 400; k++) { c.fillStyle = b; c.globalAlpha = 0.25; c.fillRect((k * 89) % w, (k * 53 + (k >> 2) * 7) % h, 4, 4); } c.globalAlpha = 1; };
+    function pbFloor(r, draw, tile) {
+      const W = r.x1 - r.x0, D = r.z1 - r.z0, m = new THREE.MeshStandardMaterial({ map: floorTex(draw, [W / tile, D / tile]), roughness: 0.8 }); PBM.push(m);
+      const f = new THREE.Mesh(new THREE.BoxGeometry(W, 0.2, D), m); f.position.set(r.cx, -0.1, r.cz); f.receiveShadow = true; scene.add(f); return f;
+    }
+    function pbWalls(r, col, trim, h) {
+      h = h || WH; const W = r.x1 - r.x0, D = r.z1 - r.z0, mW = MC(col, { roughness: 0.92 }), mT = MC(trim || 0xffffff, { roughness: 0.6 }); PBM.push(mW);
+      box(W + 0.4, h, 0.2, mW, r.cx, h / 2, r.z0 - 0.1); box(0.2, h, D + 0.4, mW, r.x0 - 0.1, h / 2, r.cz);
+      nearWall.push(box(0.2, h, D + 0.4, mW, r.x1 + 0.1, h / 2, r.cz)); nearWall.push(box(W + 0.4, h, 0.2, mW, r.cx, h / 2, r.z1 + 0.1));
+      box(W, 0.14, 0.04, mT, r.cx, 0.07, r.z0 + 0.02).castShadow = false; box(0.04, 0.14, D, mT, r.x0 + 0.02, 0.07, r.cz).castShadow = false;
+      box(W, 0.1, 0.05, mT, r.cx, h - 0.05, r.z0 + 0.03).castShadow = false; box(0.05, 0.1, D, mT, r.x0 + 0.03, h - 0.05, r.cz).castShadow = false;
+    }
+    const pbSign = (x, y, z, w, text, bg, fg, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.18), new THREE.MeshBasicMaterial({ map: textTex(text, bg, fg, 1024, 184), toneMapped: false })); m.position.set(x, y, z); m.rotation.y = ry || 0; scene.add(m); return m; };
+    const wallCam = (x, z, ry) => { const g = fgrp(x, z, ry); fp(g, 0.1, 0.1, 0.25, MC(0x2b2d33), 0, 2.86, 0.12); fp(g, 0.24, 0.18, 0.3, MC(0xf4f4f0), 0, 2.74, 0.32); const l = fp(g, 0.04, 0.04, 0.02, fcGlow(0xff2a2a), 0.07, 2.8, 0.48); l.castShadow = false; fc(g, 0.07, 0.08, 0.06, MC(0x15161a), 0, 2.72, 0.5, 12).rotation.x = Math.PI / 2; };
+    const S = PB.by, dk = (r, x) => x - r.cx;   // dk: x relative to a room's centre
+    // ---- 🛋️ living room ----
+    { const r = S.sala, cx = r.cx;
+      pbFloor(r, plankD('#c9935e', '#bb8552', '#d29e69', '#c08a57'), 3);
+      pbWalls(r, 0xffd166, 0xffffff);
+      box(r.x1 - r.x0, 0.5, 0.03, MC(0xff7a3f), cx, 1.15, r.z0 + 0.02).castShadow = false; box(0.03, 0.5, r.z1 - r.z0, MC(0xff7a3f), r.x0 + 0.02, 1.15, r.cz).castShadow = false;   // a bright stripe round the room
+      pbSign(cx, 2.55, r.z0 + 0.06, 6.2, '🏠  BAHAY NI KUYA', '#1d2a6b', '#ffd23f');
+      { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; PB.clock = { cv: cv, tex: new THREE.CanvasTexture(cv), last: '' }; PB.clock.tex.encoding = THREE.sRGBEncoding; pbClockDraw();
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.6), new THREE.MeshBasicMaterial({ map: PB.clock.tex, toneMapped: false })); m.position.set(cx + 4.6, 2.55, r.z0 + 0.07); scene.add(m); box(1.75, 0.72, 0.05, MC(0x15161a), cx + 4.6, 2.55, r.z0 + 0.03); }
+      [[r.x0 + 0.3, r.z0 + 0.3, Math.PI / 4], [r.x0 + 0.3, r.z1 - 0.3, Math.PI * 3 / 4], [cx, r.z0 + 0.15, 0]].forEach(p => wallCam(p[0], p[1], p[2]));
+      furDef('tv', cx, r.z0 + 0.45, 0, 0); furDef('rugbig', cx, -6.0, 0, 2);
+      furDef('sofa3', cx, -3.7, Math.PI, 4); furDef('sofa3', cx - 3.4, -6.0, Math.PI / 2, 4); furDef('sofa3', cx + 3.4, -6.0, -Math.PI / 2, 4); furDef('coffeet', cx, -6.0, 0, 0);
+      furDef('beanbag', cx - 1.3, -8.3, Math.PI, 0); furDef('beanbag', cx + 1.3, -8.3, Math.PI, 4);
+      furDef('lamp', cx - 3.4, -3.8, 0, 1); furDef('lamp', cx + 3.4, -3.8, 0, 1);
+      furDef('rugr', cx - 8.5, 4.5, 0, 6); furDef('sofa2', cx - 8.5, 2.3, 0, 1); furDef('sofa2', cx - 8.5, 6.7, Math.PI, 1); furDef('armchair', cx - 11.1, 4.5, Math.PI / 2, 2); furDef('armchair', cx - 5.9, 4.5, -Math.PI / 2, 2); furDef('roundt', cx - 8.5, 4.5, 0, 0);
+      furDef('piano', cx + 13.9, -3.0, -Math.PI / 2, 0); furDef('stool', cx + 13.0, -3.0, 0, 7); furDef('aquarium', cx + 14.4, 2.6, -Math.PI / 2, 2);
+      furDef('xtree', cx + 12.8, 7.6, 0, 0); furDef('beanbag', cx + 9.8, 7.8, Math.PI * 0.8, 2); furDef('beanbag', cx + 8.3, 6.6, Math.PI * 0.6, 5);
+      furDef('cam', cx + 13.8, -8.8, -Math.PI * 0.75, 1); furDef('cam', cx - 13.8, 8.8, Math.PI * 0.25, 1);
+      [[r.x0 + 0.6, r.z0 + 0.6], [r.x1 - 0.6, r.z0 + 0.6], [r.x1 - 0.6, r.z1 - 0.6], [cx + 6.2, r.z0 + 0.6], [cx - 6.2, r.z0 + 0.6]].forEach((p, k) => furDef(k % 2 ? 'tallplant' : 'plant', p[0], p[1], 0, k % 3));
+      furDef('sidet', cx - 10.0, 2.3, 0, 0); furDef('speaker', cx - 5.0, r.z0 + 0.35, 0, 0); furDef('speaker', cx + 5.9, r.z0 + 0.35, 0, 0);
+    }
+    // ---- 🍳 kitchen & dining ----
+    { const r = S.kitchen, cx = r.cx, zb = r.z0 + 0.38;
+      pbFloor(r, tileD('#f4f1ea', '#d9534f', '#c9c2b4'), 1.4);
+      pbWalls(r, 0x9be7c4, 0xffffff);
+      pbSign(cx - 4, 2.6, r.z0 + 0.06, 4.2, '🍳 KITCHEN', '#0f5132', '#ffffff'); pbSign(cx + 6, 2.6, r.z0 + 0.06, 4.2, '🍽️ DINING', '#7a2e12', '#ffe8c2');
+      [['fridge', 1.4], ['counter', 2.4], ['stove', 3.4], ['counter', 4.4], ['ksink', 5.6], ['counter', 6.8], ['counter', 8.0]].forEach(p => furDef(p[0], r.x0 + p[1], p[0] === 'fridge' ? r.z0 + 0.42 : zb, 0, 0));
+      furDef('pantry', r.x0 + 9.9, r.z0 + 0.3, 0, 0); furDef('fridge', r.x0 + 11.2, r.z0 + 0.42, 0, 2);
+      furDef('island', r.x0 + 5.0, -3.8, 0, 0); [-0.8, 0, 0.8].forEach(o => furDef('stool', r.x0 + 5.0 + o, -2.85, Math.PI, 0));
+      const tx = cx + 3.0; furDef('dining', tx - 1.6, 1.0, 0, 0); furDef('dining', tx + 1.6, 1.0, 0, 0);
+      for (let k = 0; k < 6; k++) { const x = tx - 3.0 + k * 1.2; furDef('chair', x, 0.12, 0, 0); furDef('chair', x, 1.88, Math.PI, 0); }
+      furDef('chair', tx - 3.55, 1.0, Math.PI / 2, 0); furDef('chair', tx + 3.55, 1.0, -Math.PI / 2, 0);
+      [[r.x1 - 0.6, r.z1 - 0.6], [r.x0 + 0.6, r.z1 - 0.6], [r.x1 - 0.6, r.z0 + 0.6]].forEach((p, k) => furDef('plant', p[0], p[1], 0, k));
+      furDef('shelf', r.x1 - 2.0, r.z0 + 0.3, 0, 1); furDef('cam', r.x1 - 0.7, -3.0, -Math.PI / 2, 1);
+      [tx - 1.6, tx + 1.6].forEach(x => { const l = box(0.5, 0.12, 0.5, fcGlow(0xfff1d6), x, 2.6, 1.0); l.castShadow = false; cyl(0.01, 0.01, 0.5, MC(BLK), x, 2.95, 1.0, null, 4); });
+      wallCam(r.x0 + 0.3, r.z0 + 0.3, Math.PI / 4);
+      PB.pst = { coffee: [[r.x0 + 8.0, zb + 0.75], [r.x0 + 6.8, zb + 0.75]], fridge: [[r.x0 + 1.4, zb + 0.8], [r.x0 + 11.2, zb + 0.8]], food: [[r.x0 + 4.2, -2.85], [r.x0 + 5.8, -2.85], [r.x0 + 2.4, zb + 0.75]] };
+    }
+    // ---- 🛏️ bedroom ----
+    { const r = S.bed, cx = r.cx, zb = r.z0 + 1.15, zf = r.z1 - 1.15;
+      pbFloor(r, plankD('#a9c7e8', '#9dbde0', '#b3d0ee', '#a3c2e4'), 3);
+      pbWalls(r, 0xd8c7f2, 0xffffff);
+      pbSign(cx - 7, 2.6, r.z0 + 0.06, 3.6, '💙 BOYS', '#1d3f8a', '#ffffff'); pbSign(cx + 7, 2.6, r.z0 + 0.06, 3.6, '💗 GIRLS', '#8a1d5a', '#ffffff');
+      [-11.5, -9.2, -6.9, -4.6].forEach((o, k) => { furDef('bed', cx + o, zb, 0, k % 2 ? 1 : 3); furDef('bed', cx + o, zf, Math.PI, k % 2 ? 3 : 1); if (k < 3) { furDef('sidet', cx + o + 1.15, r.z0 + 0.35, 0, 0); furDef('sidet', cx + o + 1.15, r.z1 - 0.35, 0, 0); } });
+      [4.6, 6.9, 9.2, 11.5].forEach((o, k) => { furDef('bed', cx + o, zb, 0, k % 2 ? 4 : 5); furDef('bed', cx + o, zf, Math.PI, k % 2 ? 5 : 4); if (k > 0) { furDef('sidet', cx + o - 1.15, r.z0 + 0.35, 0, 0); furDef('sidet', cx + o - 1.15, r.z1 - 0.35, 0, 0); } });
+      furDef('wardrobe', cx - 2.0, r.z0 + 0.32, 0, 0); furDef('wardrobe', cx + 2.0, r.z0 + 0.32, 0, 0); furDef('locker', cx - 2.0, r.z1 - 0.28, Math.PI, 0); furDef('dresser', cx + 2.0, r.z1 - 0.28, Math.PI, 0);
+      furDef('rugbig', cx, 0, 0, 5); furDef('beanbag', cx - 0.9, 0.3, 0.4, 4); furDef('beanbag', cx + 0.9, -0.3, -0.5, 1); furDef('mirror', r.x1 - 0.4, 0, -Math.PI / 2, 0);
+      wallCam(r.x0 + 0.3, r.z0 + 0.3, Math.PI / 4); wallCam(cx, r.z0 + 0.15, 0);
+    }
+    // ---- 🚿 bathroom ----
+    { const r = S.bath, cx = r.cx;
+      pbFloor(r, tileD('#eef6fb', '#d7e9f5', '#b9cfdd'), 1.0);
+      pbWalls(r, 0xbfe6ff, 0xffffff);
+      pbSign(cx, 2.6, r.z0 + 0.06, 3.6, '🚿 BATHROOM', '#0b4f6c', '#ffffff');
+      [-2.2, -1.0, 0.2, 1.4].forEach((o, k) => furDef('shower', cx + o, r.z0 + 0.55, 0, k % 3));
+      [-2.6, -0.4, 1.8].forEach(z => furDef('toilet', r.x1 - 0.4, z, -Math.PI / 2, 0)); [-1.5, 0.7, 2.9].forEach(z => furDef('divider', r.x1 - 0.75, z, 0, 0)); furDef('divider', r.x1 - 0.75, -3.7, 0, 0);
+      [-4.5, -3.1, -1.7].forEach(o => furDef('vanity', cx + o, r.z1 - 0.3, Math.PI, 0)); furDef('tub', cx + 2.2, r.z1 - 0.45, Math.PI, 1);
+      furDef('plant', r.x0 + 0.5, r.z1 - 0.5, 0, 1); furDef('shelf', r.x0 + 1.4, r.z0 + 0.25, 0, 3);
+    }
+    // ---- 🎥 confession room ----
+    { const r = S.conf, cx = r.cx;
+      pbFloor(r, plainD('#4a1a5e', '#2e0f3b'), 2);
+      pbWalls(r, 0x3b1030, 0xb3172b);
+      for (let k = 0; k < 9; k++) { const c = box(0.55, WH - 0.2, 0.12, MC(k % 2 ? 0x7a0f25 : 0x8f1530, { roughness: 1 }), r.x0 + 0.5 + k * 1.0, (WH - 0.2) / 2, r.z0 + 0.08); c.castShadow = false; }
+      pbSign(cx, 2.75, r.z0 + 0.2, 3.4, '🎥 CONFESSION ROOM', '#15050f', '#ff4d6d');
+      furDef('throne', cx, r.z0 + 1.5, 0, 0); furDef('cam', cx, r.z1 - 1.2, Math.PI, 0); furDef('sidet', cx + 1.3, r.z0 + 1.4, 0, 0); furDef('plant', r.x1 - 0.5, r.z0 + 0.5, 0, 2);
+      [-1.6, 1.6].forEach(o => { const g = fgrp(cx + o, r.z1 - 1.0, 0); fc(g, 0.03, 0.03, 1.8, MC(0x2b2d33), 0, 0.9, 0, 6); const sp = fc(g, 0.08, 0.2, 0.3, fcGlow(0xffe9b0), 0, 1.9, -0.05, 12); sp.rotation.x = -0.9; sp.castShadow = false; nb(cx + o - 0.2, cx + o + 0.2, r.z1 - 1.2, r.z1 - 0.8); });
+      PB.throneZone = r.id;
+    }
+    // ---- 🌴 garden & pool ----
+    { const r = S.garden, cx = r.cx;
+      pbFloor(r, grassD, 4);
+      // the house wall on the left (with the door back inside) and hedges round the other sides
+      box(0.3, WH, r.z1 - r.z0 + 0.4, MC(0xffd166, { roughness: 0.9 }), r.x0 - 0.15, WH / 2, r.cz);
+      const mH = MC(0x2f7d3a, { roughness: 0.95 }); box(r.x1 - r.x0, 1.3, 0.6, mH, cx, 0.65, r.z0 - 0.3); nearWall.push(box(0.6, 1.3, r.z1 - r.z0, mH, r.x1 + 0.3, 0.65, r.cz)); nearWall.push(box(r.x1 - r.x0, 1.3, 0.6, mH, cx, 0.65, r.z1 + 0.3));
+      // the pool: 12 x 6, with a stone deck, steps and lane ropes (you can swim in it)
+      const P = { x0: cx - 8, x1: cx + 4, z0: -9.2, z1: -3.2 }; PB.pool = P;
+      const deck = new THREE.MeshStandardMaterial({ map: floorTex(tileD('#e9e2d0', '#ddd4bd', '#c4b998'), [8, 4.5]), roughness: 0.9 }); PBM.push(deck);
+      { const d = new THREE.Mesh(new THREE.PlaneGeometry(P.x1 - P.x0 + 3, P.z1 - P.z0 + 3), deck); d.rotation.x = -Math.PI / 2; d.position.set((P.x0 + P.x1) / 2, 0.006, (P.z0 + P.z1) / 2); d.receiveShadow = true; scene.add(d); }
+      const wat = new THREE.MeshStandardMaterial({ color: 0x3fb6e0, transparent: true, opacity: 0.82, roughness: 0.08, metalness: 0.1, emissive: 0x0a3b52 });
+      { const w = new THREE.Mesh(new THREE.PlaneGeometry(P.x1 - P.x0, P.z1 - P.z0), wat); w.rotation.x = -Math.PI / 2; w.position.set((P.x0 + P.x1) / 2, 0.03, (P.z0 + P.z1) / 2); scene.add(w); PB.water = w; }
+      [[P.x0 - 0.15, P.x1 + 0.15, P.z0 - 0.15, P.z0], [P.x0 - 0.15, P.x1 + 0.15, P.z1, P.z1 + 0.15], [P.x0 - 0.15, P.x0, P.z0, P.z1], [P.x1, P.x1 + 0.15, P.z0, P.z1]].forEach(e => box(e[1] - e[0], 0.08, e[3] - e[2], MC(0xf4f4f0), (e[0] + e[1]) / 2, 0.04, (e[2] + e[3]) / 2).castShadow = false);
+      [-1.5, 0, 1.5].forEach(o => { for (let k = 0; k < 14; k++) { const b = cyl(0.05, 0.05, 0.05, MC(k % 2 ? 0xd6262f : 0xf4f4f0), P.x0 + 0.4 + k * ((P.x1 - P.x0 - 0.8) / 13), 0.05, (P.z0 + P.z1) / 2 + o, null, 8); b.castShadow = false; } });
+      [[P.x0 + 1.0], [P.x1 - 1.0]].forEach(p => [-0.25, 0.25].forEach(o => { const rl = cyl(0.025, 0.025, 1.0, MC(STEEL), p[0] + o, 0.5, P.z1 + 0.1, null, 8); rl.rotation.x = 0.3; }));
+      pbSign(cx - 2, 1.9, r.z0 + 0.05, 3.0, '🌴 GARDEN & POOL', '#0b5c3b', '#fff6c2');
+      // a painted half-court in the corner
+      { const lm = MC(0xffffff, { roughness: 1 }); [[cx + 12, 4.5, 6.0, 0.08], [cx + 12, 10.5, 6.0, 0.08], [cx + 9, 7.5, 0.08, 6.0]].forEach(l => box(l[2], 0.012, l[3], lm, l[0], 0.013, l[1]).castShadow = false); }
+      nb(P.x0 - 0.05, P.x1 + 0.05, P.z0 - 0.05, P.z1 + 0.05);
+      [-10.6, -8.2, -5.8, -3.4, -1.0].forEach((o, k) => furDef('lounger', cx + o + 3.0, -0.9, Math.PI, k % 4));
+      furDef('umbrella', cx + 8.0, -7.5, 0, 0); furDef('umbrella', cx + 11.5, -7.5, 0, 1); [[8.0, -6.5, Math.PI], [8.0, -8.5, 0], [11.5, -6.5, Math.PI], [11.5, -8.5, 0]].forEach(p => furDef('chair', cx + p[0], p[1], p[2], 3));
+      furDef('picnic', cx + 7.5, 1.8, 0, 0); furDef('picnic', cx + 11.5, 1.8, 0, 1); furDef('grill', cx + 15.6, -2.0, -Math.PI / 2, 0);
+      const fx = cx - 9, fz = 6.8; furDef('firepit', fx, fz, 0, 0); furDef('bench', fx, fz - 1.9, 0, 0); furDef('bench', fx, fz + 1.9, Math.PI, 0); furDef('bench', fx - 1.9, fz, Math.PI / 2, 0); furDef('bench', fx + 1.9, fz, -Math.PI / 2, 0);
+      furDef('hammock', cx + 1.5, 9.4, 0, 0); furDef('hoop', r.x1 - 0.7, 7.5, -Math.PI / 2, 0); furDef('pool8', cx - 6.5, -4.5, 0, 0); furDef('pool8', cx + 1.0, -7.8, 0, 1);
+      [[r.x0 + 1.2, r.z0 + 1.2], [r.x1 - 1.2, r.z0 + 1.2], [r.x0 + 1.4, r.z1 - 1.2], [r.x1 - 1.2, r.z1 - 1.2], [cx - 2.0, 3.5], [cx + 4.0, r.z1 - 1.3]].forEach(p => furDef('palm', p[0], p[1], 0, 0));
+      [[r.x0 + 3.0, r.z1 - 0.6], [r.x0 + 5.0, r.z1 - 0.6], [cx + 6, r.z1 - 0.6]].forEach(p => furDef('hedge', p[0] + 0.8, p[1], 0, 1));
+      furDef('cam', r.x1 - 1.0, -10.6, -Math.PI * 0.75, 1);
+    }
+    // ---- 🎯 activity area ----
+    { const r = S.task, cx = r.cx;
+      pbFloor(r, plainD('#3a6ea5', '#2f5d8f'), 3);
+      pbWalls(r, 0xffe3a3, 0x2b2d33);
+      { const lm = MC(0xffffff, { roughness: 1 }); box(20, 0.012, 0.1, lm, cx, 0.012, -6.5).castShadow = false; box(20, 0.012, 0.1, lm, cx, 0.012, 5.5).castShadow = false; box(0.1, 0.012, 12, lm, cx, 0.012, -0.5).castShadow = false; const c = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.0, 40), lm); c.rotation.x = -Math.PI / 2; c.position.set(cx, 0.014, -0.5); scene.add(c); }
+      pbSign(cx - 5.5, 2.6, r.z0 + 0.06, 4.6, '🎯 ACTIVITY AREA', '#7a1d1d', '#ffd23f');
+      furDef('board', cx, r.z0 + 0.3, 0, 0); furDef('speaker', cx - 3.2, r.z0 + 0.35, 0, 0); furDef('speaker', cx + 3.2, r.z0 + 0.35, 0, 0);
+      [-4.5, 0, 4.5].forEach(o => furDef('bench', cx + o, 7.4, Math.PI, 0)); [-8, -5, -2, 1, 4, 7].forEach(o => furDef('cone', cx + o, 2.6, 0, 0));
+      furDef('pingpong', cx + 9.0, -2.0, Math.PI / 2, 0); furDef('karaoke', r.x1 - 0.9, r.z0 + 0.8, -Math.PI / 4, 0); furDef('crate', r.x0 + 1.0, r.z0 + 0.8, 0, 0); furDef('crate', r.x0 + 1.0, r.z0 + 2.0, 0.4, 1);
+      [[r.x0 + 0.6, r.z1 - 0.6], [r.x1 - 0.6, r.z1 - 0.6]].forEach((p, k) => furDef('plant', p[0], p[1], 0, k));
+      wallCam(r.x0 + 0.3, r.z0 + 0.3, Math.PI / 4); furDef('cam', r.x1 - 1.0, 6.5, -Math.PI * 0.75, 1);
+    }
+    // ---- 🏋️ gym ----
+    { const r = S.gym, cx = r.cx;
+      pbFloor(r, plainD('#2f3136', '#3d4046'), 2);
+      pbWalls(r, 0xe5e7eb, 0x2b2d33);
+      { const mr = MC(0xcfe8f2, { roughness: 0.05, metalness: 0.9 }); box(10, 2.0, 0.03, mr, cx + 1, 1.3, r.z0 + 0.04).castShadow = false; }
+      pbSign(cx - 6, 2.7, r.z0 + 0.06, 3.0, '🏋️ GYM', '#15161a', '#7cff6b');
+      [-4.5, -3.0, -1.5].forEach(o => furDef('treadmill', cx + o, r.z0 + 1.15, 0, 0)); [0.8, 2.2].forEach(o => furDef('bike', cx + o, r.z0 + 0.95, Math.PI, 1));
+      furDef('wbench', cx + 4.5, -1.0, 0, 1); furDef('wbench', cx + 6.5, -1.0, 0, 2); furDef('dumbbell', r.x1 - 1.0, r.z0 + 0.5, 0, 0); furDef('pbag', r.x1 - 1.2, 4.5, 0, 0);
+      [-6, -5, -4].forEach(o => furDef('mat', cx + o, 3.5, 0, (o + 6))); furDef('plant', r.x0 + 0.5, r.z1 - 0.5, 0, 2); furDef('speaker', r.x0 + 0.5, r.z0 + 0.5, Math.PI / 4, 0);
+    }
+    // ---- 📦 storage room ----
+    { const r = S.store, cx = r.cx;
+      pbFloor(r, plainD('#8d8f93', '#7b7e83'), 2);
+      pbWalls(r, 0xc9b79c, 0x6b5a45);
+      pbSign(cx - 2.5, 2.7, r.z0 + 0.06, 3.0, '📦 STORAGE', '#3a2a1a', '#ffd9a0');
+      [-3.6, -2.1, -0.6, 0.9].forEach(o => furDef('pantry', cx + o, r.z0 + 0.3, 0, 0)); furDef('fridge', r.x1 - 0.5, r.z0 + 0.5, -Math.PI / 2, 1);
+      [[r.x1 - 0.6, -1.5, 0], [r.x1 - 0.6, 0.6, 1.2], [r.x1 - 0.7, 3.0, 0.3], [cx - 2.5, 3.6, 0.5], [cx - 0.8, 3.9, 0]].forEach((p, k) => furDef('crate', p[0], p[1], p[2], k % 3));
+      furDef('shelf', r.x0 + 0.3, -3.0, Math.PI / 2, 2);
+    }
+    // ---- 🎤 eviction stage (outside the house's front door) ----
+    { const r = S.stage, cx = r.cx;
+      pbFloor(r, (c, w, h) => { c.fillStyle = '#15172a'; c.fillRect(0, 0, w, h); for (let k = 0; k < 60; k++) { c.fillStyle = k % 3 ? '#23264a' : '#3a2f6b'; c.beginPath(); c.arc((k * 97) % w, (k * 61) % h, 3 + (k % 4), 0, Math.PI * 2); c.fill(); } }, 4);
+      // the front of the house, with its big door
+      const mF = MC(0xffd166, { roughness: 0.85 }); box(r.x1 - r.x0 + 0.4, 6.0, 0.4, mF, cx, 3.0, r.z0 - 0.2);
+      box(4.2, 3.4, 0.1, MC(0x7a2e12), cx, 1.7, r.z0 + 0.03).castShadow = false; box(4.6, 0.3, 0.2, MC(0xd9a440), cx, 3.55, r.z0 + 0.05);
+      pbSign(cx, 4.7, r.z0 + 0.04, 9.0, '🏠  BAHAY NI KUYA', '#1d2a6b', '#ffd23f');
+      // the stage, two big screens, lights and a host podium
+      box(18, 0.12, 4.4, MC(0x2b1d4a, { roughness: 0.6 }), cx, 0.06, r.z0 + 2.6);
+      { const e = box(18, 0.03, 0.06, new THREE.MeshBasicMaterial({ color: 0xffd23f }), cx, 0.125, r.z0 + 4.82); e.castShadow = false; }
+      [-6.5, 6.5].forEach(o => { box(5.0, 3.0, 0.2, MC(0x15161c), cx + o, 2.4, r.z0 + 0.35); const m = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.6), new THREE.MeshBasicMaterial({ map: textTex(o < 0 ? '⭐ EVICTION NIGHT' : '🗳️ WHO STAYS?', '#3a0d5c', '#ffd23f', 768, 432), toneMapped: false })); m.position.set(cx + o, 2.4, r.z0 + 0.46); scene.add(m); });
+      [-9.5, -3.5, 3.5, 9.5].forEach(o => { const g = fgrp(cx + o, r.z0 + 5.4, 0); fc(g, 0.06, 0.06, 4.0, MC(0x2b2d33), 0, 2.0, 0, 8); const sp = fc(g, 0.12, 0.32, 0.45, fcGlow([0xff4d6d, 0x4dd2ff, 0xffd23f, 0x9b6bff][(o + 9.5) / 6 | 0]), 0, 4.0, 0.15, 12); sp.rotation.x = -1.0; sp.castShadow = false; nb(cx + o - 0.15, cx + o + 0.15, r.z0 + 5.25, r.z0 + 5.55); });
+      { const g = fgrp(cx + 6.0, r.z0 + 3.0, -0.4); fp(g, 0.9, 1.05, 0.55, MC(0x6a48b2), 0, 0.645, 0); fp(g, 1.0, 0.06, 0.62, MC(0xd9a440), 0, 1.2, -0.03).rotation.x = -0.25; nb(cx + 5.5, cx + 6.5, r.z0 + 2.7, r.z0 + 3.3); }
+      // bleachers for the audience: three rows each side of the aisle, facing the stage
+      const mB = MC(0x3d63b8, { roughness: 0.8 }), mB2 = MC(0x2b4a8a, { roughness: 0.8 });
+      [3.0, 5.0, 7.0].forEach((zz, row) => [-1, 1].forEach(side => { for (let k = 0; k < 7; k++) { const x = cx + side * (1.6 + k * 0.95), g = fgrp(x, zz, Math.PI); fp(g, 0.62, 0.1, 0.56, mB, 0, 0.4, 0); fp(g, 0.62, 0.5, 0.08, mB2, 0, 0.7, -0.26); fp(g, 0.34, 0.36, 0.36, MC(0x2b2d33), 0, 0.18, 0); xseat('free', x, zz, Math.PI, 0.42, { anchor: [x, zz - 0.95] }); }
+        nb(side < 0 ? cx - 8.0 : cx + 1.2, side < 0 ? cx - 1.2 : cx + 8.0, zz - 0.33, zz + 0.33); }));
+      furDef('cam', cx - 4.0, -1.6, Math.PI, 0); furDef('cam', cx + 4.0, -1.6, Math.PI, 0); furDef('speaker', cx - 9.8, r.z0 + 1.0, 0, 0); furDef('speaker', cx + 9.8, r.z0 + 1.0, 0, 0);
+      [[r.x0 + 1.0, r.z1 - 1.0], [r.x1 - 1.0, r.z1 - 1.0], [r.x0 + 1.0, r.z0 + 6.0], [r.x1 - 1.0, r.z0 + 6.0]].forEach(p => furDef('palm', p[0], p[1], 0, 1));
+    }
+  }
+  function pbClockDraw() {
+    const C = PB.clock; if (!C) return; const d = new Date(), t = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (t === C.last) return; C.last = t;
+    const x = C.cv.getContext('2d'); x.fillStyle = '#0b0d14'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#ff3b30'; x.font = 'bold 64px Consolas, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 50); C.tex.needsUpdate = true;
+  }
+
   // ================= Christmas decorations =================
   let xmasOn = true;
   const decor = new THREE.Group(); scene.add(decor);
@@ -6707,7 +7108,7 @@ function main(){
 
   // ================= navigation grid (walk anywhere) =================
   const NAVG = (function () {
-    const X0 = -15, Z0 = -16, S = 0.25, NX = 1500, NZ = 148, R = 0.3;
+    const X0 = -15, Z0 = -16, S = 0.25, NX = PB.on ? 3260 : 1500, NZ = 148, R = 0.3;
     const rects = [];
     const rect = (x0, x1, z0, z1) => { const o = navOff((x0 + x1) / 2, (z0 + z1) / 2); if (!o) return; rects.push([x0 + o[0] - R, x1 + o[0] + R, z0 + o[1] - R, z1 + o[1] + R]); };
     const circ = (x, z, r) => rect(x - r, x + r, z - r, z + r);
@@ -6756,24 +7157,25 @@ function main(){
     rect(-15, -14.25, 3.55, 8.65); rect(-14.95, -14.15, 8.7, 9.5); rect(-12.95, -10.25, 5.9, 6.9); rect(-12.75, -10.55, 7.0, 7.4);
     rect(-6.05, -2.95, 7.75, 9.3);
     [[4.6, -9.4, 0.3], [-0.3, -9.3, 0.3], [-14.2, -9.3, 0.3], [-14.3, 2.4, 0.25], [-7.2, 9.1, 0.25], [2.6, -9.3, 0.25], [3.2, 0.2, 0.25], [13.9, 1.5, 0.3], [7.2, 9.3, 0.25], [13.9, 9.3, 0.25]].forEach(p => circ(p[0], p[1], p[2]));
-    const blk = new Uint8Array(NX * NZ).fill(1);
+    const blk = new Uint8Array(NX * NZ).fill(1), dyn = new Uint8Array(NX * NZ);   // dyn: furniture people can move (a count per cell)
     const rng = (a, b, A0, n) => [Math.max(0, Math.floor((a - A0) / S - 0.5) + 1), Math.min(n - 1, Math.ceil((b - A0) / S - 0.5) - 1)];
     const fillR = (x0, x1, z0, z1, v) => { const I = rng(x0, x1, X0, NX), J = rng(z0, z1, Z0, NZ); for (let j = J[0]; j <= J[1]; j++) { const o = j * NX; for (let i = I[0]; i <= I[1]; i++) blk[o + i] = v; } };
     fillR(-14.75, 14.75, -9.75, 9.75, 0); fillR(-14.75, 14.75, 10.25, 19.75, 0); fillR(-2.05, -0.75, 9.6, 10.4, 0); fillR(45.25, 75.5, -15.5, 15.5, 0);
     Object.keys(SLOT).forEach(id => fillR(SLOT[id].x0 + 0.25, SLOT[id].x1 - 0.25, -9.75, 9.75, 0));
+    if (PB.on) PB.rooms.forEach(r => fillR(r.x0 + 0.3, r.x1 - 0.3, r.z0 + 0.3, r.z1 - 0.3, 0));
     rects.forEach(r => fillR(r[0], r[1], r[2], r[3], 1));
     const AG = new Float32Array(NX * NZ), AC = new Int32Array(NX * NZ), AX = new Uint8Array(NX * NZ);
     const ci = x => Math.max(0, Math.min(NX - 1, Math.floor((x - X0) / S)));
     const cj = z => Math.max(0, Math.min(NZ - 1, Math.floor((z - Z0) / S)));
     const ctr = (i, j) => [X0 + (i + 0.5) * S, Z0 + (j + 0.5) * S];
-    const freeAt = (x, z) => !blk[cj(z) * NX + ci(x)];
+    const freeAt = (x, z) => { const k = cj(z) * NX + ci(x); return !blk[k] && !dyn[k]; };
     function snap(x, z) {
       if (x > X0 && x < X0 + NX * S && z > Z0 && z < Z0 + NZ * S && freeAt(x, z)) return [x, z];
       const i0 = ci(x), j0 = cj(z);
       let best = null, bd = Infinity;
       for (let r = 1; r < 30 && !best; r++) {
         for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) {
-          if (i < 0 || j < 0 || i >= NX || j >= NZ || blk[j * NX + i]) continue;
+          if (i < 0 || j < 0 || i >= NX || j >= NZ || blk[j * NX + i] || dyn[j * NX + i]) continue;
           const c = ctr(i, j), d = (c[0] - x) * (c[0] - x) + (c[1] - z) * (c[1] - z);
           if (d < bd) { bd = d; best = c; }
         }
@@ -6800,8 +7202,8 @@ function main(){
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
           if (!di && !dj) continue;
           const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= NX || nj >= NZ) continue;
-          const m = nj * NX + ni; if (blk[m] || closed[m]) continue;
-          if (di && dj && (blk[j * NX + ni] || blk[nj * NX + i])) continue;
+          const m = nj * NX + ni; if (blk[m] || dyn[m] || closed[m]) continue;
+          if (di && dj && (blk[j * NX + ni] || blk[nj * NX + i] || dyn[j * NX + ni] || dyn[nj * NX + i])) continue;
           const ng = g[n] + (di && dj ? 1.414 : 1);
           if (ng < g[m]) { g[m] = ng; came[m] = n; push(ng + hf(ni, nj), m); }
         }
@@ -6825,8 +7227,10 @@ function main(){
       if (Math.hypot(sb[0] - b[0], sb[1] - b[1]) > 0.01) out.push(sb);
       return out;
     }
-    return { snap: snap, find: find, freeAt: freeAt };
+    function dynR(x0, x1, z0, z1, d) { const R2 = 0.25, I = rng(x0 - R2, x1 + R2, X0, NX), J = rng(z0 - R2, z1 + R2, Z0, NZ); for (let j = J[0]; j <= J[1]; j++) { const o = j * NX; for (let i = I[0]; i <= I[1]; i++) { const v = dyn[o + i] + d; dyn[o + i] = v < 0 ? 0 : v > 255 ? 255 : v; } } }
+    return { snap: snap, find: find, freeAt: freeAt, dyn: dynR };
   })();
+  FUR.navOk = true; FUR.items.forEach(it => furNav(it, 1)); furAnchors();   // 🛋️ furniture blocks the way, and moves with its piece
   function route(A, B) {
     if (A === B) return [B.pos.slice()];
     return [].concat(A.via.slice().reverse(), [A.anchor], NAVG.find(A.anchor, B.anchor), [B.anchor], B.via, [B.pos]).map(p => p.slice());
@@ -10021,6 +10425,7 @@ function main(){
   }
   function reserve(w, s) { if (w.res && w.res.by === w.id) w.res.by = null; w.res = s; s.by = w.id; }
   function pickSpot(w, place) {
+    if (PB.on) return pbSpot(w, place);   // in the PBB house: a seat in the right room (there are no desks)
     if (place === 'desk') return w.desk;
     const free = SPOTS[place].filter(s => !s.by || s.by === w.id);
     if (!free.length) return w.desk;
@@ -11770,8 +12175,9 @@ function main(){
     setupOpen = true; setupReturn = again ? { name: me.name, role: me.role, look: Object.assign({}, me.look) } : null;
     closeCard();
     if (me.emote) setEmote(me, null);
-    const p = NAVG.snap(0.8, 4.6);
+    const p = PB.on ? NAVG.snap(PB.by.sala.cx + 0.8, 3.0) : NAVG.snap(0.8, 4.6);
     placeAt(me, { area: 'free', pos: p, anchor: p, via: [], face: 0, sit: 0, by: null });
+    if (PB.on) setTimeout(() => { setZone(zoneAt(me.x, me.z), true); if (setupOpen) setupCam(); }, 0);   // (after start-up: the room switcher isn't ready yet)
     me.yaw = me.tyaw = 0;
     document.body.classList.add('in-setup');
     setupEl.hidden = false; renderSetup(); setupCam();
@@ -11785,7 +12191,7 @@ function main(){
     document.body.classList.remove('in-setup');
     const ok = saveProfile();
     me.bkey = ''; renderMe(); renderTeam(); renderTasks(); renderAV();
-    sendMeTo(me.desk);
+    sendMeTo(PB.on ? pickSpot(me, 'desk') : me.desk);
     fly('workspace');
     if (first) {
       post(null, entLine(me));
@@ -11799,7 +12205,7 @@ function main(){
     me.name = r.name; me.role = r.role; me.look = r.look; rebuildLook(me);
     setupOpen = false; setupReturn = null; setupEl.hidden = true; setupEl.innerHTML = '';
     document.body.classList.remove('in-setup');
-    me.bkey = ''; renderMe(); renderTeam(); sendMeTo(me.desk); fly('workspace');
+    me.bkey = ''; renderMe(); renderTeam(); sendMeTo(PB.on ? pickSpot(me, 'desk') : me.desk); fly('workspace');
   }
   setupEl.addEventListener('click', e => {
     const b = e.target.closest('[data-su]'); if (!b) return;
@@ -12561,6 +12967,7 @@ function main(){
   }
   function netHandle(m) {
     if (!m || typeof m !== 'object') return;
+    if (m.t === 'furn' || m.t === 'srvs' || m.t === 'srvc' || m.t === 'srvres') { try { if (m.t === 'furn') furNet(m); else srvNet(m); } catch (e) { if (window.console) console.warn('Virtual Office:', e); } return; }
     if (m.t === 'welcome') {
       NET.id = String(m.id); NET.on = true; NET.retry = 0; NET.locked = false;
       NET.lockOn = !!m.locked; NET.admin = !!m.admin;
@@ -12573,13 +12980,14 @@ function main(){
       resolveDesk(true);
       netStatus('on');
       const n = peers.length;
-      post(null, '🟢 You’re online in room “' + NET.room + '”. ' + (n ? n + (n === 1 ? ' other person is' : ' other people are') + ' here.' : 'You’re the first one here. Copy the invite link to bring people in.'));
+      post(null, '🟢 You’re online in ' + (srvCur() && WROOM !== officeRoom() ? srvCur().name : 'room “' + NET.room + '”') + '. ' + (n ? n + (n === 1 ? ' other person is' : ' other people are') + ' here.' : 'You’re the first one here. Copy the invite link to bring people in.'));
       if (m.music) applyNetMusic(m.music, peerW(m.music.by));
       if (m.movie) applyNetMovie(m.movie, peerW(m.movie.by));
       loadGames(m.games, new Set(peers.map(p => String(p.id))));
       billLoad(m.bill, new Set(peers.map(p => String(p.id))));
       arcLoad(m.arc, new Set(peers.map(p => String(p.id))));
       thWelcome(m.th); hallWelcome(m.hall);
+      try { furWelcome(m.furn); srvWelcome(m.servers); } catch (e) { if (window.console) console.warn('Virtual Office:', e); }
       setTimeout(checkVersion, 1500);
     } else if (m.t === 'join') {
       const w = addPeer(m.id, m.state);
@@ -14267,6 +14675,7 @@ function main(){
   const OFFICE_VIEWS = { workspace: 1, meeting: 1, lounge: 1, kitchen: 1 };
   const ROOM_OF_VIEW = { games: 'game', pool: 'pool', sleep: 'sleep', court: 'court', party: 'bar', hall: 'hall', gym: 'gym', beach: 'beach' };
   function fly(key) {
+    if (PB.on && key !== 'overview') key = 'overview';   // the office's camera spots don't exist in the PBB house
     if (key === 'overview') { flyV(zoneView(ZS.cur), 'overview'); return; }
     if (ROOM_OF_VIEW[key]) { goZone(ROOM_OF_VIEW[key]); return; }
     if (OFFICE_VIEWS[key] && GRP(ZS.cur) !== 'main') { goZone('office', () => flyV(VIEWS[key], key)); return; }
@@ -14317,7 +14726,10 @@ function main(){
     if (gameKey(e)) return;
     if (arcKey(e)) return;
     if (rmKey(e)) return;
+    if (srvKey(e)) return;
+    if (arrKey(e)) return;
     const k = e.key.toLowerCase(); keys[k] = true;
+    if (k === 'f' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) { arrToggle(); return; }
     if (k === 'm' && !e.repeat && !walking) toggleMic();
     if (k === 'n' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) toggleMusicMute();
     if (!e.repeat && !walking && !e.ctrlKey && !e.metaKey) { if (k === 'q') rotateCam(-1); else if (k === 'e') rotateCam(1); else if (k === 't') cycleTilt(); else if (k === 'r') resetCam(); }
@@ -14416,9 +14828,10 @@ function main(){
   }
   let drag = null, hovT = 0, hovSeat = false, hovDoor = null;
   cvs.addEventListener('contextmenu', e => e.preventDefault());
-  cvs.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, pan: e.shiftKey, rot: e.button === 2 || e.altKey || e.button === 1 }; cvs.setPointerCapture(e.pointerId); tw = null; });
+  cvs.addEventListener('pointerdown', e => { if (FARR.on && arrDown(e)) { tw = null; return; } drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, pan: e.shiftKey, rot: e.button === 2 || e.altKey || e.button === 1 }; cvs.setPointerCapture(e.pointerId); tw = null; });
   cvs.addEventListener('pointermove', e => {
     if (MV.on) return;
+    if (FARR.on && arrMove(e)) return;
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
       if (walking) { wk.yaw -= dx * 0.004; wk.pitch = Math.max(-1.2, Math.min(1.2, wk.pitch - dy * 0.004)); }
@@ -14440,6 +14853,7 @@ function main(){
   cvs.addEventListener('pointerleave', () => { tileCur.visible = false; hideDoorTip(); });
   cvs.addEventListener('pointerup', e => {
     if (MV.on) { drag = null; return; }
+    if (FARR.on && !(drag && drag.rot)) { const small = !drag || Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5; if (arrUp(e, small)) { drag = null; return; } }
     if (me.slide) { drag = null; return; }
     if (drag && drag.rot) { if (drag.moved) saveCam(); drag = null; return; }
     if (drag && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) {
@@ -14455,6 +14869,7 @@ function main(){
   });
   cvs.addEventListener('wheel', e => { e.preventDefault(); if (walking) return; tw = null; ctl.r = Math.max(4, Math.min(60, ctl.r * (1 + e.deltaY * 0.001))); }, { passive: false });
   document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => fly(b.dataset.v)));
+  if (PB.on) document.querySelectorAll('#views button').forEach(b => { if (b.dataset.v !== 'overview') b.hidden = true; });
   walkBtn.addEventListener('click', () => { if (walking) fly('overview'); else setWalk(true); });
 
   // ================= day / night / live =================
@@ -14704,6 +15119,7 @@ function main(){
   function resumeAt(r) {
     try {
       let p = NAVG.snap(+r.x || 0, +r.z || 0); if (!p) return false;
+      if (PB.on !== /^pb_/.test(zoneAt(p[0], p[1]))) return false;   // that spot is in the other world
       if (zoneAt(p[0], p[1]) === 'movie') p = NAVG.snap(-1.4, 11.4);   // the movie room has been removed: back to the hallway
       placeAt(me, { area: 'free', pos: p, anchor: p.slice(), via: [], face: isFinite(+r.yaw) ? +r.yaw : 0, sit: 0, by: null });
       me.v.root.position.set(p[0], 0, p[1]);
@@ -19596,6 +20012,7 @@ function main(){
     { a: 'hall', b: 'beach', A: SD(12.6), B: { d: [46.4, 5], ax: 'x', p: [47.2, 5] }, col: 0x4fd6c8 },
     { a: 'gym', b: 'beach', A: { d: [SLOT.gym.x1 - 4, -10], ax: 'z', p: [SLOT.gym.x1 - 4, -9.15] }, B: { d: [45, 0], ax: 'x', p: [45.95, 0] }, col: 0x4fd6c8 }
   ];
+  PB.doors.forEach(D => DOORS.push(D));
   partWall(15, -1.5, 15, 1.5);
   // ---- the hallway itself, in front of the office ----
   {
@@ -19731,6 +20148,15 @@ function main(){
     scene.children.filter(o => o.isLight && o.position && zoneAt(o.position.x, o.position.z) === 'movie').forEach(o => scene.remove(o));
     try { if (movieLight.parent) movieLight.parent.remove(movieLight); } catch (e) {}
     MOVIE_REMOVED = dead.length; }
+  // 🛋️ from here on new pieces get their room's layer and the current look; then the layout this browser remembers (the server's arrives on connect)
+  FUR.init = true;
+  (PB.scen || []).forEach(m => SCENERY.add(m));
+  furApplyAll(furLoad()); furAnchors();
+  if (PB.on && PB.pool) {   // the house pool is the one you swim in here
+    const P = PB.pool; POOL.x0 = P.x0; POOL.x1 = P.x1; POOL.z0 = P.z0; POOL.z1 = P.z1; POOL_ENTRY.length = 0;
+    [P.x0 + 2, (P.x0 + P.x1) / 2, P.x1 - 2].forEach(x => POOL_ENTRY.push({ out: [x, P.z1 + 0.8], inn: [x, P.z1 - 0.6] }));
+  }
+  if (PB.on && PB.pst) Object.keys(PST).forEach(k => { const src = PB.pst[k] || PB.pst.fridge; PST[k].spots = src.map(p => p.slice()); PST[k].face = Math.PI; });   // drinks and snacks come from the house kitchen
 
   // ---- the current room ----
   function groupRect(id) { const g = GRP(id); if (g === 'main') return [-15, 15, -10, 20]; const z = ZBY[id]; return z.view || z.fl; }
@@ -19795,6 +20221,7 @@ function main(){
     hideDoorTip(); me.travel = null; goDoor(D);
   }
   const ENTRY = { office: { p: [-1.4, 8.4], from: [-1.4, 10] }, hall: { p: [-1.4, 11.4], from: [-1.4, 10] } };
+  if (PB.on) ENTRY.pb_sala = { p: [PB.by.sala.cx, 3.5], from: [PB.by.sala.cx, 6] };
   function goZone(id, then) {
     if (id === 'movie') id = 'hall';   // the movie room has been removed
     if (!ZBY[id] || id === 'void') return;
@@ -19827,6 +20254,7 @@ function main(){
   }
   let zT = 0;
   function zoneTick(dt) {
+    try { pbTick(dt); } catch (e) { if (!zoneTick.warned) { zoneTick.warned = true; if (window.console) console.warn('Virtual Office:', e); } }
     if (me.travelDoor && !me.path.length) {
       const D = me.travelDoor, sp = doorSide(D, zoneAt(me.x, me.z));
       if (sp && Math.hypot(me.x - sp[0], me.z - sp[1]) < 0.7) passDoor(D); else { me.travelDoor = null; me.travel = null; }
@@ -20444,6 +20872,316 @@ function main(){
     if (HALL.qOpen && thQ.classList.contains('inview') !== !!TH.view) hallQRender();
   }
 
+  // ================= 🛋️ Arrange mode: pick a piece and click the floor, drag pieces to move them, turn, recolour, copy or remove =================
+  const arrBox = document.createElement('div'); arrBox.id = 'arrBox'; arrBox.className = 'arrbox'; arrBox.hidden = true; document.body.appendChild(arrBox);
+  const arrPill = document.createElement('div'); arrPill.className = 'arrpill'; arrPill.hidden = true; arrPill.textContent = '🛋️ Arrange mode · drag pieces to move them'; document.body.appendChild(arrPill);
+  const ARRV = new THREE.Vector2();
+  const arrHex = c => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
+  const arrSnap = v => Math.round(v * 4) / 4;
+  const arrNewId = () => 'u' + Date.now().toString(36).slice(-6) + Math.floor(Math.random() * 1296).toString(36).padStart(2, '0');
+  function arrZoneRect(z) { const Z = ZBY[z]; return Z && (Z.walk || Z.fl || Z.view); }
+  function arrOk(k, x, z, r) {
+    const zz = zoneAt(x, z); if (!ZBY[zz] || zz === 'void' || GRP(zz) !== GRP(ZS.cur)) return false;
+    if (PB.on !== /^pb_/.test(zz)) return false;
+    const f = arrZoneRect(zz), b = furRectOf(k, x, z, r, 0); if (!f) return false;
+    if (b[0] < f[0] - 0.05 || b[1] > f[1] + 0.05 || b[2] < f[2] - 0.05 || b[3] > f[3] + 0.05) return false;
+    for (const D of DOORS) for (const S0 of [D.A, D.B]) { const p = S0.p; if (p[0] > b[0] - 0.45 && p[0] < b[1] + 0.45 && p[1] > b[2] - 0.45 && p[1] < b[3] + 0.45 && zoneAt(p[0], p[1]) === zz) return false; }   // keep the doors clear
+    return true;
+  }
+  function arrRay(e) { const rc = cvs.getBoundingClientRect(); ARRV.set(((e.clientX - rc.left) / rc.width) * 2 - 1, -((e.clientY - rc.top) / rc.height) * 2 + 1); ray.setFromCamera(ARRV, camera); }
+  function arrHit() {
+    const hits = ray.intersectObjects(scene.children, true);
+    for (const h of hits) { const o = h.object; if (!o.visible || o.userData.outline || o === marker) continue; if (o.userData.arrUi) continue; const it = o.userData.fur; if (it && FUR.items.get(it.id) === it) return it; if (h.point.y > 0.05 && !o.userData.fur) return null; }
+    return null;
+  }
+  // the yellow outline round the picked piece, and the green / red footprint under a piece being placed
+  function arrMark(k, x, z, r, col, mark) {
+    const D = FC[k]; let g = mark;
+    if (!g || g.userData.k !== k) { if (g && g.parent) g.parent.remove(g); g = new THREE.Group(); g.userData.k = k; g.userData.arrUi = true;
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(D.w + 0.1, D.d + 0.1), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.28, depthWrite: false })); pl.rotation.x = -Math.PI / 2; pl.position.y = 0.025; pl.userData.arrUi = true; g.add(pl);
+      const ed = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(D.w + 0.12, 0.04, D.d + 0.12)), new THREE.LineBasicMaterial({ color: col })); ed.position.y = 0.03; ed.userData.arrUi = true; g.add(ed); g.userData.pl = pl; g.userData.ed = ed; scene.add(g); }
+    g.position.set(x, 0, z); g.rotation.y = r; g.userData.pl.material.color.setHex(col); g.userData.ed.material.color.setHex(col);
+    setMask(g, (ZBY[ZS.cur] || ZBY.office).bit); g.visible = true; return g;
+  }
+  function arrUnmark() { if (FARR.hi && FARR.hi.parent) FARR.hi.parent.remove(FARR.hi); FARR.hi = null; }
+  function arrGhostOff() { const G = FARR.ghost; if (G) { if (G.g.parent) G.g.parent.remove(G.g); if (G.m && G.m.parent) G.m.parent.remove(G.m); } FARR.ghost = null; }
+  function arrPick(k) {
+    arrGhostOff(); arrSelect(null);
+    const g = furBuild(k, 0); g.traverse(o => { o.userData.arrUi = true; }); g.visible = false; scene.add(g); setMask(g, (ZBY[ZS.cur] || ZBY.office).bit); try { applyStyleTo(g); } catch (e) {}
+    FARR.ghost = { k: k, r: FARR.gr || 0, c: 0, g: g, m: null, x: 0, z: 0, ok: false, has: false }; arrRender();
+  }
+  function arrGhostAt(x, z) {
+    const G = FARR.ghost; if (!G) return; G.x = arrSnap(x); G.z = arrSnap(z); G.has = true; G.ok = arrOk(G.k, G.x, G.z, G.r);
+    G.g.position.set(G.x, 0, G.z); G.g.rotation.y = G.r; G.g.visible = true; G.m = arrMark(G.k, G.x, G.z, G.r, G.ok ? 0x5fc23f : 0xff4d4d, G.m);
+  }
+  function arrSelect(it) {
+    FARR.sel = it || null; arrUnmark();
+    if (it) FARR.hi = arrMark(it.k, it.x, it.z, it.r, 0xffd23f, null);
+    arrRender();
+  }
+  function arrState(it) { return it ? { k: it.k, x: it.x, z: it.z, r: it.r, c: it.c } : null; }
+  function arrDo(id, d, noUndo) {   // one change, here and for everyone else: d = the new piece, or null to remove it
+    if (!noUndo) { FARR.undo.push({ id: id, prev: arrState(FUR.items.get(id)) }); if (FARR.undo.length > 60) FARR.undo.shift(); }
+    if (d) { const v = { k: d.k, x: r3(d.x), z: r3(d.z), r: r3(((d.r || 0) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)), c: d.c | 0 }; FUR.ov[id] = v; furPut(id, v); if (NET.on) netSend({ t: 'furn', op: 'set', id: id, it: v }); }
+    else { if (/^u/.test(id)) delete FUR.ov[id]; else FUR.ov[id] = null; const it = FUR.items.get(id); if (it) furRemove(it); if (NET.on) netSend({ t: 'furn', op: 'del', id: id }); }
+    furSave(); FARR.sig = '';
+    const it2 = FUR.items.get(id); if (FARR.sel && (FARR.sel.id === id || !FUR.items.has(FARR.sel.id))) arrSelect(it2 || null); else arrRender();
+  }
+  function arrTurn(it, da) { if (!it) return; const nr = it.r + da; if (!arrOk(it.k, it.x, it.z, nr)) { toast('🛋️ It doesn’t fit that way here. Move it away from the wall or the door first.'); return; } arrDo(it.id, Object.assign(arrState(it), { r: nr })); }
+  function arrColor(it, c) { if (!it) return; arrDo(it.id, Object.assign(arrState(it), { c: c })); }
+  function arrDel(it) { if (!it) return; if (it.spots.some(o => o.by && byId[o.by] && byId[o.by].at === o)) { toast('🛋️ Someone is using that. Try again when they get up.'); return; } arrDo(it.id, null); arrSelect(null); }
+  function arrCopy(it) { if (!it) return; arrPick(it.k); const G = FARR.ghost; G.r = it.r; G.c = it.c; const ng = furBuild(it.k, it.c); while (G.g.children.length) G.g.remove(G.g.children[0]); ng.children.slice().forEach(ch => G.g.add(ch)); G.g.traverse(o => { o.userData.arrUi = true; }); setMask(G.g, (ZBY[ZS.cur] || ZBY.office).bit); try { applyStyleTo(G.g); } catch (e) {} toast('📋 Now click the floor where the copy should go.'); }
+  function arrUndo() {
+    const u = FARR.undo.pop(); if (!u) { toast('Nothing to undo'); return; }
+    arrDo(u.id, u.prev, true);
+  }
+  function arrReset() {
+    if (Date.now() - FARR.resetT > 4000) { FARR.resetT = Date.now(); toast('🏠 Press Reset room again to put this room back the way it was.'); arrRender(); return; }
+    FARR.resetT = 0; const g = GRP(ZS.cur);
+    const ids = Object.keys(FUR.ov).filter(id => { const d = FUR.ov[id] || FUR.defs.get(id); return d && GRP(zoneAt(d.x, d.z)) === g; });
+    if (!ids.length) { toast('This room is already the way it was.'); arrRender(); return; }
+    ids.forEach(id => delete FUR.ov[id]); furApplyAll(FUR.ov); furSave(); FARR.undo = []; arrSelect(null);
+    if (NET.on) netSend({ t: 'furn', op: 'reset', ids: ids });
+    toast('🏠 The room is back to how it started.');
+  }
+  function arrToggle(on) {
+    if (on == null) on = !FARR.on; if (on && setupOpen) return;
+    FARR.on = on; arrBox.hidden = !on; arrPill.hidden = !on; document.body.classList.toggle('arranging', on);
+    const b = $('tbArr'); if (b) { b.classList.toggle('open', on); b.setAttribute('aria-pressed', String(on)); }
+    if (!on) { arrGhostOff(); arrSelect(null); FARR.drag = null; }
+    else { closeCard(); closePantry(); if (typeof closeRooms === 'function') closeRooms(); if (typeof closeDD === 'function') closeDD(); toast('🛋️ Arrange mode: pick a piece on the left, or drag any piece in the room to move it.'); }
+    FARR.sig = ''; arrRender();
+  }
+  function arrRender() {
+    if (!FARR.on) return;
+    const G = FARR.ghost, it = FARR.sel, here = ZBY[ZS.cur], n = Array.from(FUR.items.values()).filter(x => GRP(x.zone) === GRP(ZS.cur)).length;
+    const sig = JSON.stringify([FARR.cat, G && [G.k, G.c], it && [it.id, it.c, it.r], ZS.cur, n, FARR.undo.length, FARR.resetT > Date.now() - 4000]);
+    if (sig === FARR.sig) return; FARR.sig = sig;
+    let h = '<div class="arrh"><b>🛋️ Arrange</b><span>' + esc(here ? here.name : '') + ' · ' + n + (n === 1 ? ' piece' : ' pieces') + '</span><button data-ar="close" title="Done (Esc)" aria-label="Done">✕</button></div>';
+    h += '<div class="arrtabs">' + FCAT.map(c => '<button data-ar="cat" data-v="' + c[0] + '" class="' + (c[0] === FARR.cat ? 'on' : '') + '" title="' + c[2] + '">' + c[1] + '</button>').join('') + '</div>';
+    h += '<div class="arrcat">' + esc((FCAT.find(c => c[0] === FARR.cat) || FCAT[0])[2]) + '</div><div class="arrgrid">' + Object.keys(FC).filter(k => FC[k].cat === FARR.cat).map(k => '<button data-ar="pick" data-v="' + k + '" class="' + (G && G.k === k ? 'on' : '') + '" title="' + esc(FC[k].n) + '"><span>' + FC[k].e + '</span><i>' + esc(FC[k].n) + '</i></button>').join('') + '</div>';
+    const cur = G ? { k: G.k, c: G.c } : it;
+    if (cur) {
+      const D = FC[cur.k];
+      h += '<div class="arrsel"><div class="arrsn">' + D.e + ' <b>' + esc(D.n) + '</b>' + (G ? '<em>placing</em>' : '') + '</div>';
+      h += '<div class="arrsw">' + D.cols.map((c, i) => '<button data-ar="cset" data-v="' + i + '" class="' + (i === (cur.c % D.cols.length) ? 'on' : '') + '" style="background:' + arrHex(c) + '" title="Colour ' + (i + 1) + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div>';
+      h += '<div class="arrtools"><button data-ar="rotl" title="Turn left">⟲</button><button data-ar="rotr" title="Turn right (R)">⟳</button>' + (G ? '<button data-ar="cancel" title="Esc">✕ Cancel</button>' : '<button data-ar="dup" title="Copy">📋 Copy</button><button data-ar="del" class="bad" title="Remove (Del)">🗑️ Remove</button>') + '</div>';
+      h += '<div class="arrtip">' + (G ? 'Click the floor to put it down. Hold Shift to place more than one. Green means it fits.' : 'Drag it to move it. R turns it, Del removes it, Esc deselects it.') + '</div></div>';
+    } else h += '<div class="arrtip">Pick a piece above, then click the floor to place it. Click a piece in the room to pick it up, or drag it to move it.</div>';
+    h += '<div class="arrfoot"><button data-ar="undo"' + (FARR.undo.length ? '' : ' disabled') + '>↩ Undo</button><button data-ar="reset" class="' + (FARR.resetT > Date.now() - 4000 ? 'warn' : '') + '">' + (FARR.resetT > Date.now() - 4000 ? '⚠️ Press again' : '🏠 Reset room') + '</button><button data-ar="close" class="ok">✓ Done</button></div>';
+    arrBox.innerHTML = h;
+  }
+  arrBox.addEventListener('click', e => {
+    const b = e.target.closest('[data-ar]'); if (!b || b.disabled) return; const a = b.dataset.ar, v = b.dataset.v;
+    if (a === 'close') arrToggle(false);
+    else if (a === 'cat') { FARR.cat = v; arrRender(); }
+    else if (a === 'pick') { if (FARR.ghost && FARR.ghost.k === v) { arrGhostOff(); arrRender(); } else arrPick(v); }
+    else if (a === 'cancel') { arrGhostOff(); arrRender(); }
+    else if (a === 'rotl' || a === 'rotr') { const da = (a === 'rotl' ? -1 : 1) * Math.PI / 4; if (FARR.ghost) { FARR.ghost.r += da; FARR.gr = FARR.ghost.r; if (FARR.ghost.has) arrGhostAt(FARR.ghost.x, FARR.ghost.z); } else arrTurn(FARR.sel, da); }
+    else if (a === 'cset') { const c = +v | 0; if (FARR.ghost) { const G = FARR.ghost; G.c = c; const ng = furBuild(G.k, c); while (G.g.children.length) G.g.remove(G.g.children[0]); ng.children.slice().forEach(ch => G.g.add(ch)); G.g.traverse(o => { o.userData.arrUi = true; }); setMask(G.g, (ZBY[ZS.cur] || ZBY.office).bit); try { applyStyleTo(G.g); } catch (er) {} FARR.sig = ''; arrRender(); } else arrColor(FARR.sel, c); }
+    else if (a === 'dup') arrCopy(FARR.sel);
+    else if (a === 'del') arrDel(FARR.sel);
+    else if (a === 'undo') arrUndo();
+    else if (a === 'reset') arrReset();
+  });
+  // pointer handling while arranging (called first by the 3D view's own handlers; true means "handled here")
+  function arrDown(e) {
+    if (e.button === 2 || e.altKey || e.button === 1) return false;   // right-drag still turns the camera
+    if (FARR.ghost) return false;
+    arrRay(e); const it = arrHit(); if (!it) return false;
+    const p = ray.ray.intersectPlane(floorPlane, hitPt);
+    FARR.drag = { it: it, sx: e.clientX, sy: e.clientY, ox: p ? it.x - p.x : 0, oz: p ? it.z - p.z : 0, x: it.x, z: it.z, moved: false, ok: true };
+    if (FARR.sel !== it) arrSelect(it);
+    try { cvs.setPointerCapture(e.pointerId); } catch (er) {}
+    return true;
+  }
+  function arrMove(e) {
+    const D = FARR.drag;
+    if (D) {
+      if (!D.moved && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 5) return true;
+      D.moved = true; arrRay(e); const p = ray.ray.intersectPlane(floorPlane, hitPt); if (!p) return true;
+      D.x = arrSnap(p.x + D.ox); D.z = arrSnap(p.z + D.oz); D.ok = arrOk(D.it.k, D.x, D.z, D.it.r);
+      D.it.g.position.set(D.x, 0, D.z); FARR.hi = arrMark(D.it.k, D.x, D.z, D.it.r, D.ok ? 0xffd23f : 0xff4d4d, FARR.hi);
+      return true;
+    }
+    if (FARR.ghost) { arrRay(e); const p = ray.ray.intersectPlane(floorPlane, hitPt); if (p && GRP(zoneAt(p.x, p.z)) === GRP(ZS.cur)) arrGhostAt(p.x, p.z); else if (FARR.ghost.g) { FARR.ghost.g.visible = false; if (FARR.ghost.m) FARR.ghost.m.visible = false; FARR.ghost.has = false; } }
+    return false;
+  }
+  function arrUp(e, small) {
+    const D = FARR.drag;
+    if (D) { FARR.drag = null; const it = D.it;
+      if (D.moved && D.ok && (D.x !== it.x || D.z !== it.z)) arrDo(it.id, Object.assign(arrState(it), { x: D.x, z: D.z }));
+      else { if (D.moved && !D.ok) toast('🛋️ It can’t go there. Keep it inside the room and away from the doors.'); it.g.position.set(it.x, 0, it.z); arrSelect(it); }
+      return true; }
+    if (!small) return false;
+    const G = FARR.ghost;
+    if (G) {
+      arrRay(e); const p = ray.ray.intersectPlane(floorPlane, hitPt); if (p) arrGhostAt(p.x, p.z);
+      arrPlace(e.shiftKey); return true;
+    }
+    arrRay(e); const it = arrHit();
+    if (!it) { const ih = itemFromHit(); if (ih && ih.it && ih.it.door) { arrSelect(null); useDoor(ih.it.door); return true; } }
+    arrSelect(it || null); return true;
+  }
+  function arrPlace(more) {   // put the piece being placed down where its outline is
+    const G = FARR.ghost; if (!G) return null;
+    if (!G.has || !G.ok) { toast('🛋️ That spot doesn’t fit. Look for the green outline.'); return null; }
+    const id = arrNewId(); arrDo(id, { k: G.k, x: G.x, z: G.z, r: G.r, c: G.c });
+    if (!more) { arrGhostOff(); arrSelect(FUR.items.get(id) || null); } else arrRender();
+    try { sfx('clink'); } catch (er) {}
+    return id;
+  }
+  function arrKey(e) {
+    if (!FARR.on) return false; const k = e.key;
+    if (k === 'Escape') { if (FARR.ghost) { arrGhostOff(); arrRender(); } else if (FARR.sel) arrSelect(null); else arrToggle(false); return true; }
+    if ((k === 'r' || k === 'R') && !e.ctrlKey && !e.metaKey && (FARR.ghost || FARR.sel)) { const da = (e.shiftKey ? -1 : 1) * Math.PI / 2; if (FARR.ghost) { FARR.ghost.r += da; FARR.gr = FARR.ghost.r; if (FARR.ghost.has) arrGhostAt(FARR.ghost.x, FARR.ghost.z); } else arrTurn(FARR.sel, da); return true; }
+    if ((k === 'Delete' || k === 'Backspace') && FARR.sel) { e.preventDefault && e.preventDefault(); arrDel(FARR.sel); return true; }
+    if ((k === 'c' || k === 'C') && !e.ctrlKey && !e.metaKey && (FARR.ghost || FARR.sel)) { const cur = FARR.ghost || FARR.sel, n = FC[cur.k].cols.length, c = ((cur.c | 0) + 1) % n; if (FARR.ghost) { arrBox.querySelector('[data-ar="cset"][data-v="' + c + '"]') && arrBox.querySelector('[data-ar="cset"][data-v="' + c + '"]').click(); } else arrColor(FARR.sel, c); return true; }
+    if ((k === 'z' || k === 'Z') && (e.ctrlKey || e.metaKey)) { arrUndo(); return true; }
+    return false;
+  }
+  function arrTick() {
+    if (!FARR.on) return;
+    if (FARR.sel && !FUR.items.has(FARR.sel.id)) arrSelect(null);
+    if (FARR.sel && FARR.hi && !FARR.drag) { const it = FARR.sel; FARR.hi.position.set(it.x, 0, it.z); FARR.hi.rotation.y = it.r; }
+    if (FARR.ghost && FARR.ghost.g && FARR.ghost.has) { const z = zoneAt(FARR.ghost.x, FARR.ghost.z); if (GRP(z) !== GRP(ZS.cur)) { FARR.ghost.g.visible = false; if (FARR.ghost.m) FARR.ghost.m.visible = false; } }
+    arrRender();
+  }
+  // ---- updates from the server ----
+  function furNet(m) {
+    if (m.op === 'all') { furApplyAll(m.ov || {}); FUR.rev = +m.rev || FUR.rev; furSave(); FARR.sig = ''; arrRender(); return; }
+    if (m.op === 'full') { toast('🛋️ This server already has the most furniture changes it can keep (800). Remove some pieces first.'); return; }
+    if (m.op === 'set' && m.id && m.it) { FUR.ov[m.id] = m.it; furPut(m.id, m.it); }
+    else if (m.op === 'del' && m.id) { if (/^u/.test(m.id)) delete FUR.ov[m.id]; else FUR.ov[m.id] = null; const it = FUR.items.get(m.id); if (it) furRemove(it); }
+    else if (m.op === 'reset' && Array.isArray(m.ids)) { m.ids.forEach(id => delete FUR.ov[id]); furApplyAll(FUR.ov); }
+    if (m.rev) FUR.rev = +m.rev; furSave(); FARR.sig = ''; arrRender();
+  }
+  function furWelcome(f) {
+    const ov = (f && f.ov && typeof f.ov === 'object') ? f.ov : {}, rev = (f && +f.rev) || 0;
+    if (!rev && !Object.keys(ov).length) { const mine = furLoad(); if (Object.keys(mine).length) { netSend({ t: 'fseed', ov: mine }); furApplyAll(mine); return; } }   // the server restarted: put back the layout this browser remembers
+    furApplyAll(ov); FUR.rev = rev; furSave(); FARR.sig = ''; arrRender();
+  }
+
+  // ================= 🌐 servers: switch between the Virtual Office, the PBB house and any server people added =================
+  const SRV = { open: false, sel: null, list: [], counts: {}, adding: false, addWorld: 'pbb', t: 0, sig: '', busy: false };
+  const SRV_KEY = 'virtualOffice.servers', SRV_MINE = 'virtualOffice.serverKeys';
+  if (!/^(pbb|vo-)/.test(WROOM)) { try { localStorage.setItem('virtualOffice.officeRoom', WROOM); } catch (e) {} }
+  const officeRoom = () => { if (WORLD === 'office' && !/^vo-/.test(WROOM)) return WROOM; try { return localStorage.getItem('virtualOffice.officeRoom') || 'lobby'; } catch (e) { return 'lobby'; } };
+  const srvMine = () => { try { const o = JSON.parse(localStorage.getItem(SRV_MINE) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+  function srvCache(list) { if (list) { try { localStorage.setItem(SRV_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {} return list; } try { const a = JSON.parse(localStorage.getItem(SRV_KEY) || '[]'); return Array.isArray(a) ? a.filter(s => s && typeof s.room === 'string' && typeof s.name === 'string') : []; } catch (e) { return []; } }
+  SRV.list = srvCache();
+  function srvAll() {
+    const b = [{ room: officeRoom(), name: 'Virtual Office', world: 'office', e: '🏢', c: '#3b82f6', builtin: true, d: 'The office: desks, the Harbour meeting room, the hallway, the town hall, games, the pool, the bar, the gym and the beach.' },
+      { room: 'pbb', name: 'PBB House', world: 'pbb', e: '🏠', c: '#e8590c', builtin: true, d: 'A Pinoy Big Brother–style house: living room, kitchen & dining, bedroom, bathroom, confession room, garden with a pool, activity area, gym, storage room and the eviction stage.' }];
+    const mine = srvMine();
+    return b.concat(SRV.list.filter(s => s.room !== 'pbb' && s.room !== b[0].room).map(s => ({ room: s.room, name: s.name, world: s.world === 'pbb' ? 'pbb' : 'office', e: s.world === 'pbb' ? '🏠' : '🏢', c: s.world === 'pbb' ? '#f59f00' : '#4dabf7', by: s.by, mine: !!mine[s.room], d: (s.world === 'pbb' ? 'A copy of the PBB house' : 'A copy of the Virtual Office') + (s.by ? ', added by ' + s.by : '') + '. Its furniture, chat and people are its own.' })));
+  }
+  const srvCur = () => srvAll().find(s => s.room === WROOM) || null;
+  function srvUrl(room) { const q = new URLSearchParams(location.search); q.set('room', room); const base = (location.origin && location.origin !== 'null' ? location.origin + location.pathname : String(location.href || '').split('?')[0]); return base + '?' + q.toString(); }
+  function srvJoin(room) { if (room === WROOM) { closeServers(); return; } toast('🌐 Switching server…'); setTimeout(() => { location.href = srvUrl(room); }, 150); }
+  const srvBox = document.createElement('div'); srvBox.id = 'srvBox'; srvBox.className = 'rmwrap'; srvBox.hidden = true;
+  srvBox.innerHTML = '<div class="rmbox" role="dialog" aria-label="Servers"><div class="rmh"><b>🌐 Servers</b><span id="srvTot"></span><button data-sv="close" aria-label="Close">×</button></div><div class="rmb"><div class="rml" id="srvL" role="listbox" aria-label="Servers"></div><div class="rmd" id="srvD"></div></div></div>';
+  document.body.appendChild(srvBox);
+  function srvCount(room) { if (room === WROOM) return workers.length; const n = SRV.counts[room]; return typeof n === 'number' ? n : null; }
+  function srvRender() {
+    if (!SRV.open) return;
+    const all = srvAll(), sel = all.find(s => s.room === SRV.sel) || all.find(s => s.room === WROOM) || all[0];
+    const sig = JSON.stringify([SRV.sel, SRV.adding, SRV.addWorld, all.map(s => [s.room, s.name, srvCount(s.room)]), SRV.busy]); if (sig === SRV.sig) return; SRV.sig = sig;
+    const tot = all.reduce((a, s) => a + (srvCount(s.room) || 0), 0); $('srvTot').textContent = '👤 ' + tot + ' online · ' + all.length + ' servers';
+    $('srvL').innerHTML = all.map(s => { const n = srvCount(s.room), here = s.room === WROOM;
+      return '<button class="rmr' + (!SRV.adding && s.room === sel.room ? ' sel' : '') + '" data-sv="sel" data-v="' + esc(s.room) + '" role="option"><span class="rmt" style="--c:' + s.c + '">' + s.e + '</span><span class="rmn"><b>' + esc(s.name) + '</b><i>' + (here ? '📍 You’re here' : s.builtin ? (s.world === 'pbb' ? 'The PBB house' : 'The main office') : (s.world === 'pbb' ? 'PBB house' : 'Office') + (s.by ? ' · by ' + esc(s.by) : '')) + '</i></span><span class="rmc' + (n ? ' on' : '') + '">👤 ' + (n == null ? '–' : n) + '</span></button>'; }).join('') +
+      '<button class="rmr srvadd' + (SRV.adding ? ' sel' : '') + '" data-sv="add"><span class="rmt" style="--c:#868e96">➕</span><span class="rmn"><b>Add server</b><i>Make a new copy of the office or the PBB house</i></span></button>';
+    if (SRV.adding) {
+      $('srvD').innerHTML = '<div class="rmdn">➕ Add a server</div><div class="rmdd">A server is its own copy of a world, with its own people, chat and furniture. Everyone sees the servers you add.</div>' +
+        '<label class="srvl">Name<input id="srvName" maxlength="30" placeholder="e.g. Team Bardagulan" autocomplete="off"></label>' +
+        '<div class="rmwl">Build it as</div><div class="srvw"><button data-sv="w" data-v="pbb" class="' + (SRV.addWorld === 'pbb' ? 'on' : '') + '">🏠 PBB House</button><button data-sv="w" data-v="office" class="' + (SRV.addWorld === 'office' ? 'on' : '') + '">🏢 Office</button></div>' +
+        '<button class="rmgo" data-sv="create"' + (SRV.busy ? ' disabled' : '') + '>' + (SRV.busy ? 'Creating…' : '✨ Create and join') + '</button><div class="rmdd" id="srvErr"></div>';
+      const ni = $('srvName'); if (ni) { ni.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') srvCreate(); }); setTimeout(() => { try { ni.focus(); } catch (er) {} }, 20); }
+      return;
+    }
+    const n = srvCount(sel.room), here = sel.room === WROOM;
+    $('srvD').innerHTML = '<div class="rmbig" style="--c:' + sel.c + '">' + sel.e + '</div><div class="rmdn">' + esc(sel.name) + '</div>' +
+      '<div class="rmdl">Online now: <b>👤 ' + (n == null ? '–' : n) + '</b>' + (here ? ' · 📍 You’re here' : '') + '</div>' +
+      '<button class="rmgo" data-sv="go" data-v="' + esc(sel.room) + '">' + (here ? '📍 You’re on this server' : '▶ Join ' + esc(sel.name)) + '</button>' +
+      '<div class="rmdd">' + esc(sel.d) + '</div>' +
+      '<div class="srvb"><button data-sv="link" data-v="' + esc(sel.room) + '">🔗 Copy invite link</button>' + (sel.mine ? '<button data-sv="del" data-v="' + esc(sel.room) + '" class="bad">🗑️ Remove server</button>' : '') + '</div>';
+  }
+  function srvAsk() { if (NET.on) netSend({ t: 'srvq', rooms: [officeRoom(), 'pbb'] }); }
+  function openServers() {
+    if (setupOpen) return; closeCard(); closePantry(); if (typeof closeDD === 'function') closeDD(); closeRooms(); if (FARR.on) arrToggle(false);
+    SRV.open = true; SRV.adding = false; SRV.sel = WROOM; SRV.sig = ''; srvBox.hidden = false; srvRender(); srvAsk();
+    const b = $('tbSrv'); if (b) b.classList.add('open');
+  }
+  function closeServers() { SRV.open = false; srvBox.hidden = true; const b = $('tbSrv'); if (b) b.classList.remove('open'); }
+  function srvSlug(n) { return String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 13) || 'server'; }
+  function srvCreate() {
+    const ni = $('srvName'), name = ni ? ni.value.replace(/[<>]/g, '').trim().slice(0, 30) : '', err = $('srvErr');
+    if (name.length < 2) { if (err) err.textContent = '⚠️ Give it a name (at least 2 letters).'; return; }
+    if (srvAll().some(s => s.name.toLowerCase() === name.toLowerCase())) { if (err) err.textContent = '⚠️ There’s already a server with that name.'; return; }
+    const world = SRV.addWorld === 'office' ? 'office' : 'pbb', room = (world === 'pbb' ? 'pbb-' : 'vo-') + srvSlug(name) + '-' + Math.random().toString(36).slice(2, 6);
+    const key = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const mine = srvMine(); mine[room] = key; try { localStorage.setItem(SRV_MINE, JSON.stringify(mine)); } catch (e) {}
+    const entry = { id: room, room: room, name: name, world: world, by: me.name || '', ts: Date.now() };
+    if (NET.on) { SRV.busy = true; SRV.pend = entry; SRV.sig = ''; srvRender(); netSend({ t: 'srvadd', name: name, world: world, room: room, key: key }); setTimeout(() => { if (SRV.busy) { SRV.busy = false; SRV.sig = ''; srvRender(); const e2 = $('srvErr'); if (e2) e2.textContent = '⚠️ The server didn’t answer. Try again in a moment.'; } }, 8000); }
+    else { SRV.list = srvCache(SRV.list.concat([entry])); srvJoin(room); }
+  }
+  srvBox.addEventListener('click', e => {
+    if (e.target === srvBox) { closeServers(); return; }
+    const b = e.target.closest('[data-sv]'); if (!b || b.disabled) return; const a = b.dataset.sv, v = b.dataset.v;
+    if (a === 'close') closeServers();
+    else if (a === 'sel') { if (SRV.sel === v && !SRV.adding && SRV.lastSel && Date.now() - SRV.lastSel < 450) { srvJoin(v); return; } SRV.sel = v; SRV.adding = false; SRV.lastSel = Date.now(); SRV.sig = ''; srvRender(); }
+    else if (a === 'add') { SRV.adding = true; SRV.sig = ''; srvRender(); }
+    else if (a === 'w') { SRV.addWorld = v; const ni = $('srvName'), keep = ni ? ni.value : ''; SRV.sig = ''; srvRender(); const n2 = $('srvName'); if (n2) n2.value = keep; }
+    else if (a === 'create') srvCreate();
+    else if (a === 'go') srvJoin(v);
+    else if (a === 'link') { const link = srvUrl(v); try { navigator.clipboard.writeText(link).then(() => toast('🔗 Invite link copied: ' + link), () => toast('Share this link: ' + link)); } catch (er) { toast('Share this link: ' + link); } }
+    else if (a === 'del') {
+      if (SRV.delT !== v || Date.now() - (SRV.delAt || 0) > 4000) { SRV.delT = v; SRV.delAt = Date.now(); toast('🗑️ Press Remove server again to remove it from the list.'); return; }
+      const key = srvMine()[v] || ''; if (NET.on) netSend({ t: 'srvdel', room: v, key: key });
+      SRV.list = srvCache(SRV.list.filter(s => s.room !== v)); SRV.sel = WROOM; SRV.sig = ''; srvRender(); toast('🗑️ Server removed from the list.');
+    }
+  });
+  function srvKey(e) { if (!SRV.open) return false; if (e.key === 'Escape') { closeServers(); return true; } return false; }
+  function srvNet(m) {
+    if (m.t === 'srvs' && Array.isArray(m.list)) { SRV.list = srvCache(m.list); SRV.sig = ''; srvRender(); }
+    else if (m.t === 'srvc') { if (m.counts && typeof m.counts === 'object') SRV.counts = m.counts; if (Array.isArray(m.list)) SRV.list = srvCache(m.list); SRV.sig = ''; srvRender(); }
+    else if (m.t === 'srvres') {
+      SRV.busy = false; SRV.sig = '';
+      if (m.ok && SRV.pend) { const e2 = SRV.pend; SRV.pend = null; SRV.list = srvCache(SRV.list.filter(s => s.room !== e2.room).concat([e2])); srvJoin(e2.room); return; }
+      srvRender(); const err = $('srvErr'); if (err && !m.ok) err.textContent = m.why === 'taken' ? '⚠️ That name is taken. Try another.' : m.why === 'full' ? '⚠️ There are already 40 servers. Remove one first.' : m.why === 'notyours' ? '⚠️ Only the person who added it can remove it.' : '⚠️ That didn’t work. Try a different name.';
+    }
+  }
+  function srvWelcome(list) {
+    if (Array.isArray(list) && list.length) { SRV.list = srvCache(list); }
+    else { const mine = srvCache(); if (mine.length) netSend({ t: 'sseed', list: mine }); }   // the server restarted: put back the list this browser remembers
+    SRV.sig = ''; srvRender();
+  }
+  function srvTick(dt) { if (!SRV.open) return; SRV.t += dt; if (SRV.t > 5) { SRV.t = 0; srvAsk(); } srvRender(); }
+  { const b = $('tbSrv'); if (b) b.addEventListener('click', () => { if (SRV.open) closeServers(); else openServers(); }); }
+  { const b = $('tbArr'); if (b) b.addEventListener('click', () => arrToggle()); }
+  { const cur = srvCur(); if (cur && WROOM !== officeRoom()) { try { const h = document.querySelector('#hud h1'); if (h && h.firstChild && h.firstChild.tagName === 'SPAN') h.firstChild.textContent = cur.name; } catch (e) {} try { document.title = cur.name + ' · Virtual Office'; } catch (e) {} } }
+
+  // ---- the PBB house: house clock, and Kuya says hello when you sit in the confession room ----
+  const KUYA_LINES = ['Magandang araw, NAME. Ano ang gusto mong sabihin kay Kuya?', 'Kumusta ka, NAME? Kumusta ang buhay mo sa loob ng Bahay?', 'Welcome to the confession room, NAME. Only the people in here can hear you.', 'NAME, may gusto ka bang ikumpisal ngayong araw?', 'Salamat sa pagpunta, NAME. Kuya is listening.'];
+  function pbTick(dt) {
+    if (FUR.anchT) furAnchors();
+    arrTick(); srvTick(dt);
+    if (!PB.on) return;
+    PB.t = (PB.t || 0) + dt; if (PB.t < 0.5) return; PB.t = 0;
+    pbClockDraw();
+    const s = me.at;
+    if (me.mode === 'sit' && s && s.fur && s.fur.k === 'throne' && !me.path.length && zoneAt(me.x, me.z) === 'pb_conf') { if (!PB.kuya) { PB.kuya = true; post(null, '📢 Kuya: ' + rnd(KUYA_LINES).replace('NAME', me.name || 'housemate')); try { tsound('ding'); } catch (e) {} } }
+    else PB.kuya = false;
+  }
+  function pbSpot(w, place) {
+    const zone = { meeting: 'pb_task', lounge: 'pb_garden', kitchen: 'pb_kitchen' }[place] || 'pb_sala';
+    if (w === me && zone === 'pb_sala') { const c = PB.by.sala, p = NAVG.snap(c.cx + (Math.random() - 0.5) * 3, 2 + Math.random() * 2); return { area: 'free', pos: p, anchor: p.slice(), via: [], face: Math.PI * 0.25, sit: 0, by: null }; }
+    const free = SPOTS.xtra.filter(o => o.fur && o.fur.zone === zone && !o.lie && o.sit > 0.05 && (!o.by || o.by === w.id));
+    if (free.length) return free.find(o => o === w.res) || rnd(free);
+    const r = PB.by[zone.slice(3)], p = NAVG.snap(r.cx + (Math.random() - 0.5) * 6, r.cz + (Math.random() - 0.5) * 4);
+    return { area: 'free', pos: p, anchor: p.slice(), via: [], face: 0, sit: 0, by: null };
+  }
+
   // ================= 🚪 rooms list: every room in one list, details on the right (like a game's server list) =================
   const ROOM_LIST = [
     ['office', '🏢', 'Office', '#3b82f6', 'Desks, the Harbour meeting room, the lounge and the pantry.'],
@@ -20457,6 +21195,17 @@ function main(){
     ['gym', '💪', 'Gym', '#22c55e', 'Treadmills, bikes, weights, a boxing ring and yoga mats.'],
     ['beach', '🏖️', 'Beach', '#14b8a6', 'Sand, the sea, a tiki bar, a bonfire and a lifeguard tower.']
   ];
+  if (PB.on) ROOM_LIST.splice(0, ROOM_LIST.length,
+    ['pb_sala', '🛋️', 'Living room', '#e8590c', 'The heart of the house: big sofas, the house TV, the house clock and a door to every room.'],
+    ['pb_kitchen', '🍳', 'Kitchen & dining', '#2f9e44', 'A long table for everyone, counters, a stove, two fridges and an island with stools.'],
+    ['pb_bed', '🛏️', 'Bedroom', '#7048e8', '16 beds: boys on one side, girls on the other, with wardrobes, lockers and a dresser.'],
+    ['pb_bath', '🚿', 'Bathroom', '#1c7ed6', 'Showers, toilets, sinks with mirrors and a bathtub.'],
+    ['pb_conf', '🎥', 'Confession room', '#c2255c', 'One big chair and a camera. Sit down and talk to Kuya. Only people inside can hear you.'],
+    ['pb_garden', '🌴', 'Garden & pool', '#0ca678', 'A pool you can swim in, loungers, a hammock, a fire pit, picnic tables and a half-court.'],
+    ['pb_task', '🎯', 'Activity area', '#f08c00', 'Where the weekly tasks happen: a scoreboard, team benches, cones, ping-pong and karaoke.'],
+    ['pb_gym', '🏋️', 'House gym', '#868e96', 'Treadmills, bikes, weight benches, dumbbells, a punching bag and yoga mats.'],
+    ['pb_store', '📦', 'Storage room', '#a0522d', 'The bodega: shelves of supplies, boxes and a spare fridge.'],
+    ['pb_stage', '🎤', 'Eviction stage', '#9c36b5', 'Outside the front door: the stage, two big screens and seats for the audience.']);
   const RMS = { open: false, sel: 'office', t: 0, sig: '' };
   const rmPeople = id => workers.filter(w => typeof w.x === 'number' && zoneAt(w.x, w.z) === id);
   function rmLive(id) {
