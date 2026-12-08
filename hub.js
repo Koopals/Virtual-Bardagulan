@@ -122,9 +122,9 @@ function createHub(opts) {
   }
   function srvClean(s) {
     if (!s || typeof s !== 'object') return null;
-    const world = s.world === 'pbb' ? 'pbb' : s.world === 'office' ? 'office' : '';
+    const world = s.world === 'pbb' ? 'pbb' : s.world === 'office' ? 'office' : s.world === 'empty' ? 'empty' : '';
     const room = roomName(s.room), name = str(s.name, 30).replace(/[<>]/g, '').trim();
-    if (!world || name.length < 2 || !(world === 'pbb' ? /^pbb-[a-z0-9-]{2,20}$/ : /^vo-[a-z0-9-]{2,21}$/).test(room)) return null;
+    if (!world || name.length < 2 || !(world === 'pbb' ? /^pbb-[a-z0-9-]{2,20}$/ : world === 'empty' ? /^es-[a-z0-9-]{2,21}$/ : /^vo-[a-z0-9-]{2,21}$/).test(room)) return null;
     return { id: room, room: room, name: name, world: world, by: str(s.by, 20), ts: +s.ts || now(), kh: str(s.kh, 80) };
   }
   const srvView = () => SERVERS.map(s => ({ id: s.id, room: s.room, name: s.name, world: s.world, by: s.by, ts: s.ts, kh: s.kh }));
@@ -363,6 +363,9 @@ function createHub(opts) {
         } else if (op === 'reset') {
           const ids = Array.isArray(m.ids) ? m.ids.slice(0, FURN_MAX).map(fid).filter(Boolean) : []; if (!ids.length) return;
           ids.forEach(id => { delete f.ov[id]; }); out.ids = ids;
+        } else if (op === 'clear') {   // 🧹 empty the room: people's own pieces go, the built-in ones are hidden
+          const ids = Array.isArray(m.ids) ? m.ids.slice(0, FURN_MAX).map(fid).filter(Boolean) : []; if (!ids.length) return;
+          ids.forEach(id => { if (/^u/.test(id)) delete f.ov[id]; else f.ov[id] = null; }); out.ids = ids;
         } else return;
         f.rev++; out.rev = f.rev; worldDirty = true;
         broadcast(room, out, c.id);

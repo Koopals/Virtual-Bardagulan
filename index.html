@@ -4763,7 +4763,7 @@ body.habbo .hudtog:hover{background:rgba(255,255,255,.28)}
 .arrgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px 8px 8px;overflow:auto;min-height:72px}
 .arrgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;background:#33363d;border:2px solid #1b1c20;border-radius:7px;color:#f2f3f5;min-width:0;box-shadow:none}
 .arrgrid button:hover{background:#3d4048}.arrgrid button.on{background:#3c8527;border-color:#5fc23f}
-.arrgrid span{font-size:19px;line-height:1.1}.arrgrid i{font-style:normal;font-size:10.5px;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.arrgrid span{font-size:19px;line-height:1.1}.arrgrid img{width:46px;height:46px;object-fit:contain;display:block;image-rendering:auto} .arrrooms{display:flex;flex-wrap:wrap;gap:3px;padding:4px 8px 0}.arrrooms button{padding:3px 7px;font-size:11px;background:#33363d;border:2px solid #1b1c20;border-radius:12px;color:#fff;box-shadow:none;min-width:0}.arrrooms button.on{background:#3c8527;border-color:#5fc23f}.arrgrid i{font-style:normal;font-size:10.5px;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .arrsel{border-top:3px solid #111;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#26282d}
 .arrsn{font-size:13px}.arrsn em{margin-left:6px;font-style:normal;font-size:10.5px;font-weight:800;color:#ffd23f;text-transform:uppercase}
 .arrsw{display:flex;flex-wrap:wrap;gap:5px}.arrsw button{width:22px;height:22px;min-width:0;border-radius:50%;border:2px solid #111;padding:0;box-shadow:0 0 0 1px #4a4d55}.arrsw button.on{box-shadow:0 0 0 2px #ffd23f}
@@ -5498,14 +5498,19 @@ function main(){
   // ================= 🌐 which world this server is: the Virtual Office, or the PBB house =================
   // Every server is a room on the same Render server. Rooms called "pbb" or "pbb-…" are built as the PBB house; all others as the office.
   const WROOM = (() => { let r = ''; try { r = new URLSearchParams(location.search).get('room') || ''; } catch (e) {} r = r.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); return r || 'lobby'; })();
-  const WORLD = /^pbb(-|$)/.test(WROOM) ? 'pbb' : 'office';
+  const WORLD = /^pbb(-|$)/.test(WROOM) ? 'pbb' : /^es-/.test(WROOM) ? 'empty' : 'office';   // es-… = an empty space to build from scratch
   // 🏠 the PBB-style house: ten rooms side by side far east of the office, each drawn on its own (like the office's rooms)
-  const PB = { on: WORLD === 'pbb', X0: 400, rooms: [], by: {}, doors: [], scen: [] };
+  const PB = { on: WORLD !== 'office', kind: WORLD, X0: 400, rooms: [], by: {}, doors: [], scen: [], home: null };
   [['sala', '🛋️ Living room', 'Living room', 30, 20, 0xe8590c], ['kitchen', '🍳 Kitchen & dining', 'Kitchen', 26, 16, 0x2f9e44], ['bed', '🛏️ Bedroom', 'Bedroom', 28, 16, 0x7048e8],
     ['bath', '🚿 Bathroom', 'Bathroom', 18, 12, 0x1c7ed6], ['conf', '🎥 Confession room', 'Confession', 9, 8, 0xc2255c], ['garden', '🌴 Garden & pool', 'Garden', 34, 24, 0x0ca678],
     ['task', '🎯 Activity area', 'Activity', 26, 18, 0xf08c00], ['gym', '🏋️ House gym', 'Gym', 18, 14, 0x868e96], ['store', '📦 Storage room', 'Storage', 12, 10, 0xa0522d], ['stage', '🎤 Eviction stage', 'Stage', 32, 22, 0x9c36b5]]
     .forEach((d, k) => { const cx = PB.X0 + 20 + k * 40, r = { id: 'pb_' + d[0], key: d[0], name: d[1], short: d[2], cx: cx, cz: 0, x0: cx - d[3] / 2, x1: cx + d[3] / 2, z0: -d[4] / 2, z1: d[4] / 2, col: d[5] }; PB.rooms.push(r); PB.by[d[0]] = r; });
-  if (PB.on) {   // doors: every room opens off the living room; the front door leads out to the eviction stage
+  if (PB.kind === 'empty') {   // ⬜ an empty space: one big open floor, nothing on it
+    PB.rooms.length = 0; PB.by = {}; const cx = PB.X0 + 20, r = { id: 'pb_lot', key: 'lot', name: '⬜ Empty space', short: 'Empty space', cx: cx, cz: 0, x0: cx - 17, x1: cx + 17, z0: -12, z1: 12, col: 0x94d82d };
+    PB.rooms.push(r); PB.by.lot = r;
+  }
+  PB.home = PB.rooms[0];   // where people arrive: the living room, or the empty floor
+  if (PB.on && PB.kind === 'pbb') {   // doors: every room opens off the living room; the front door leads out to the eviction stage
     const S0 = PB.by, sala = S0.sala;
     const back = (r, x) => ({ d: [x, r.z0], ax: 'z', p: [x, r.z0 + 0.85] }), left = (r, z) => ({ d: [r.x0, z], ax: 'x', p: [r.x0 + 0.85, z] }), front = (r, x) => ({ d: [x, r.z1], ax: 'z', p: [x, r.z1 - 0.85] });
     [['kitchen', back(sala, sala.cx - 12.5)], ['bed', back(sala, sala.cx - 9.5)], ['bath', back(sala, sala.cx + 9.5)], ['conf', back(sala, sala.cx + 12.5)], ['garden', left(sala, -6.5)], ['task', left(sala, -2)], ['gym', left(sala, 2.5)], ['store', left(sala, 7)], ['stage', front(sala, sala.cx)]]
@@ -6518,8 +6523,8 @@ function main(){
   // Every piece is built facing +z (its front), centred on its spot. A layout is the world's default pieces plus the changes
   // people made (kept by the server per room, so everyone sees the same room); pieces people add have ids starting with "u".
   const FUR = { items: new Map(), defs: new Map(), ov: {}, rev: 0, navOk: false, init: false, n: 0, anchT: 0 };
-  const FARR = { on: false, cat: 'office', ghost: null, gk: null, gr: 0, gc: 0, sel: null, drag: null, hi: null, undo: [], resetT: 0, sig: '' };   // 🛋️ Arrange mode state
-  const FCAT = [['office', '💼', 'Office'], ['wall', '🧱', 'Walls & floors'], ['seat', '🛋️', 'Seating'], ['table', '🍽️', 'Tables'], ['bed', '🛏️', 'Beds'], ['store', '🗄️', 'Storage'], ['kitchen', '🍳', 'Kitchen'], ['bath', '🚿', 'Bathroom'], ['decor', '🪴', 'Decor'], ['fun', '🎯', 'Fun & gym'], ['out', '🌴', 'Outdoor']];
+  const FARR = { on: false, cat: WORLD === 'empty' ? 'wall' : 'office', clearT: 0, broom: '', ghost: null, gk: null, gr: 0, gc: 0, sel: null, drag: null, hi: null, undo: [], resetT: 0, sig: '' };   // 🛋️ Arrange mode state
+  const FCAT = [['office', '💼', 'Office'], ['wall', '🧱', 'Walls & floors'], ['seat', '🛋️', 'Seating'], ['table', '🍽️', 'Tables'], ['bed', '🛏️', 'Beds'], ['store', '🗄️', 'Storage'], ['kitchen', '🍳', 'Kitchen'], ['bath', '🚿', 'Bathroom'], ['decor', '🪴', 'Decor'], ['fun', '🎯', 'Fun & gym'], ['out', '🌴', 'Outdoor'], ['built', '🏗️', 'Built-in (the office’s own pieces)']];
   const FC = {};
   const fcP = (g, w, h, d, c, x, y, z) => fp(g, w, h, d, MC(c), x, y, z);
   const fcC = (g, r1, r2, h, c, x, y, z, seg) => fc(g, r1, r2, h, MC(c), x, y, z, seg);
@@ -6661,6 +6666,11 @@ function main(){
     monitorOn(g, -0.5, -0.15); fcP(g, 0.2, 0.08, 0.15, 0x2b2d33, 0.6, 0.8, -0.1); const s2 = fp(g, 1.2, 0.18, 0.01, fcGlow(0xffd23f), 0, 0.85, 0.37); s2.castShadow = false; ochair(g, 0, -0.62, 0, C_OFF[n % C_OFF.length]); }, { seats: [[0, -0.62, 0, 0.2]] });
   fcDef('booth', 'office', '📞', 'Phone booth', 1.2, 1.2, [0x2f7d8a, 0xd6262f, 0x2b2d33, 0xe8a33d, 0x6a48b2], (g, c) => { const gm = MC(0xbfe3f2, { transparent: true, opacity: 0.3, roughness: 0.1 }); fcP(g, 1.2, 2.2, 0.08, c, 0, 1.1, -0.56); [-1, 1].forEach(s => fcP(g, 0.08, 2.2, 1.2, c, s * 0.56, 1.1, 0)); fcP(g, 1.2, 0.08, 1.2, c, 0, 2.24, 0); fp(g, 1.04, 2.0, 0.02, gm, 0, 1.08, 0.58).castShadow = false; fcP(g, 0.04, 0.5, 0.04, STEEL, 0.4, 1.1, 0.6);
     fcP(g, 0.9, 0.42, 0.5, shade(c, 0.75), 0, 0.21, -0.25); fcP(g, 0.9, 0.1, 0.5, shade(c, 1.2), 0, 0.47, -0.25); fcP(g, 0.6, 0.04, 0.3, C_DESK[0], 0, 0.95, -0.35); const l = fp(g, 0.4, 0.04, 0.4, fcGlow(0xfff1d6), 0, 2.18, 0); l.castShadow = false; }, { seats: [[0, -0.2, 0, 0.26]], blk: [[-0.6, 0.6, -0.6, -0.45], [-0.6, -0.5, -0.6, 0.6], [0.5, 0.6, -0.6, 0.6]] });
+  fcDef('lectern', 'office', '🎤', 'Lectern', 0.95, 0.62, [0x6b3f22, 0x8a5a32, 0x2b2d33, 0xf4f4f0, 0x1f4fa8, 0xb3172b], (g, c) => {
+    fcP(g, 0.82, 1.02, 0.5, c, 0, 0.51, 0); fcP(g, 0.9, 0.06, 0.58, shade(c, 0.72), 0, 0.03, 0); const top = fcP(g, 0.95, 0.06, 0.62, shade(c, 1.28), 0, 1.13, -0.03); top.rotation.x = -0.25;
+    fcP(g, 0.86, 0.05, 0.03, shade(c, 0.7), 0, 0.98, 0.255); const em = fp(g, 0.46, 0.3, 0.012, fcGlow(0xffd23f), 0, 0.62, 0.256); em.castShadow = false; fcP(g, 0.34, 0.2, 0.014, shade(c, 0.6), 0, 0.62, 0.262);
+    fcC(g, 0.012, 0.012, 0.36, 0x2b2d33, 0.27, 1.34, -0.13, 6).rotation.x = 0.5; fcC(g, 0.035, 0.03, 0.08, 0x111111, 0.27, 1.5, -0.03, 10); fcS(g, 0.034, 0x3a3d45, 0.27, 1.55, -0.01);
+    fcP(g, 0.3, 0.02, 0.22, 0xf4f4f0, -0.15, 1.19, -0.06).rotation.x = -0.25; }, { seats: [] });
   fcDef('whiteboard', 'office', '📋', 'Whiteboard', 1.8, 0.6, [0xf4f4f0, 0x2b2d33, 0x3d63b8], (g, c) => { [-0.8, 0.8].forEach(x => { fcP(g, 0.05, 1.9, 0.05, c, x, 0.95, 0); fcP(g, 0.05, 0.04, 0.55, c, x, 0.02, 0); }); fcP(g, 1.7, 1.0, 0.05, 0xd9dde2, 0, 1.4, 0); const b = fp(g, 1.6, 0.9, 0.01, MC(0xffffff, { roughness: 0.3 }), 0, 1.4, 0.03); b.castShadow = false;
     [[-0.45, 1.6, 0.6, 0x3d63b8], [-0.35, 1.48, 0.45, 0x3d63b8], [0.3, 1.5, 0.5, 0xd6262f], [-0.2, 1.25, 0.9, 0x4f9a5a]].forEach(l => fcP(g, l[2], 0.025, 0.005, l[3], l[0] + l[2] / 2 - 0.2, l[1], 0.04)); fcP(g, 1.4, 0.03, 0.06, 0x9aa0a8, 0, 0.92, 0.05); [0xd6262f, 0x3d63b8, 0x15161a].forEach((m, k) => fcP(g, 0.1, 0.02, 0.02, m, -0.3 + k * 0.15, 0.95, 0.06)); });
   fcDef('screen', 'office', '📽️', 'Projector screen', 2.4, 0.5, [0x2b2d33, 0xf4f4f0], (g, c) => { [-1.15, 1.15].forEach(x => { fcP(g, 0.05, 2.5, 0.05, c, x, 1.25, 0); fcP(g, 0.05, 0.04, 0.5, c, x, 0.02, 0); }); fcP(g, 2.36, 0.08, 0.1, c, 0, 2.45, 0); const s2 = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.3), new THREE.MeshBasicMaterial({ map: pbSlideTex(), toneMapped: false })); s2.position.set(0, 1.65, 0.03); g.add(s2); });
@@ -6690,6 +6700,17 @@ function main(){
     { blk: [[-1.0, -0.56, -0.06, 0.06], [0.56, 1.0, -0.06, 0.06]] });
   fcDef('pillar', 'wall', '🏛️', 'Pillar', 0.5, 0.5, C_WALL, (g, c) => { fcP(g, 0.45, 2.7, 0.45, c, 0, 1.35, 0); fcP(g, 0.55, 0.12, 0.55, shade(c, 0.8), 0, 0.06, 0); fcP(g, 0.55, 0.12, 0.55, shade(c, 0.8), 0, 2.66, 0); });
   fcDef('railing', 'wall', '🚧', 'Railing', 2.0, 0.1, [0x5a6270, 0xd9b46a, 0x2b2d33], (g, c) => { fcP(g, 2.0, 0.05, 0.06, c, 0, 1.0, 0); [-0.95, 0, 0.95].forEach(x => fcP(g, 0.05, 1.0, 0.05, c, x, 0.5, 0)); const gm = MC(0xbfe3f2, { transparent: true, opacity: 0.3, roughness: 0.1 }); const p = fp(g, 1.85, 0.75, 0.015, gm, 0, 0.55, 0); p.castShadow = false; });
+  const _flT = {};
+  const flTex = (kind, c) => { const k = kind + '|' + c; if (_flT[k]) return _flT[k]; const hx = v => '#' + (v >>> 0).toString(16).padStart(6, '0').slice(-6);
+    return (_flT[k] = canvasTex(256, 256, (x, w, h) => {
+      if (kind === 'wood') { for (let r = 0; r < 8; r++) { const y = r * 32, off = (r % 2) * 64; for (let q = -1; q < 3; q++) { x.fillStyle = hx(shade(c, [1, 0.93, 1.06, 0.97][(r + q + 4) % 4])); x.fillRect(off + q * 128 + 1, y + 1, 126, 30); } x.fillStyle = 'rgba(50,30,15,.35)'; x.fillRect(0, y, w, 1); } }
+      else if (kind === 'tile') { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = hx(shade(c, (i + j) % 2 ? 1 : 0.92)); x.fillRect(i * 64, j * 64, 64, 64); } x.strokeStyle = 'rgba(80,80,80,.35)'; x.lineWidth = 3; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, h); x.stroke(); x.beginPath(); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke(); } }
+      else if (kind === 'grass') { x.fillStyle = hx(c); x.fillRect(0, 0, w, h); for (let q = 0; q < 900; q++) { x.fillStyle = hx(shade(c, [0.86, 1.12, 0.94, 1.2][q % 4])); x.fillRect((q * 97) % w, (q * 61 + (q >> 3) * 13) % h, 3, 5); } }
+      else { x.fillStyle = hx(c); x.fillRect(0, 0, w, h); for (let q = 0; q < 500; q++) { x.fillStyle = q % 2 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.10)'; x.fillRect((q * 89) % w, (q * 53 + (q >> 2) * 7) % h, 3, 3); } x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 2; x.strokeRect(1, 1, w - 2, h - 2); }
+    })); };
+  [['floorwood', '🪵', 'Wood floor (4×4)', 'wood', [0xc9935e, 0x8a5a32, 0xe0c090, 0x5a3a22]], ['floortile', '⬜', 'Tile floor (4×4)', 'tile', [0xf4f1ea, 0xd9e6ee, 0xe9d8b0, 0x3a3d45]],
+   ['floorgrass', '🌱', 'Grass (4×4)', 'grass', [0x5fae4a, 0x4f9a3c, 0x7ac85e]], ['floorstone', '🪨', 'Concrete (4×4)', 'stone', [0x9aa0a8, 0xc9c3b8, 0x6f7378]]]
+    .forEach(f => fcDef(f[0], 'wall', f[1], f[2], 4.0, 4.0, f[4], (g, c) => { fcPlane(g, 4.0, 4.0, new THREE.MeshStandardMaterial({ map: flTex(f[3], c), roughness: 0.85 }), 0, 0.008, 0); }, { block: false, flat: true }));
   fcDef('carpet', 'wall', '🟦', 'Carpet tile (2×2)', 2.0, 2.0, [0x9aa7b4, 0x7a2f45, 0x2c3550, 0x4f6f52, 0xc8b08a, 0x5a4a7a], (g, c) => { const m = new THREE.MeshStandardMaterial({ color: c, roughness: 1 }); fcPlane(g, 2.0, 2.0, m, 0, 0.012, 0); }, { block: false, flat: true });
   let _pbSl = null;
   function pbSlideTex() { return _pbSl || (_pbSl = canvasTex(320, 180, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d2a6b'; x.fillRect(0, 0, w, 34); x.fillStyle = '#ffffff'; x.font = 'bold 18px Segoe UI, Arial, sans-serif'; x.fillText('Q4 Plans', 14, 23); [[40, 60, 0x3d63b8], [90, 90, 0x4f9a5a], [140, 45, 0xe8a33d], [190, 110, 0xd6262f]].forEach(b => { x.fillStyle = '#' + b[2].toString(16).padStart(6, '0'); x.fillRect(b[0], 160 - b[1], 34, b[1]); }); x.fillStyle = '#2b2d33'; x.fillRect(30, 160, 210, 2); x.font = '13px Segoe UI, Arial, sans-serif'; x.fillText('• Goals', 248, 70); x.fillText('• Wins', 248, 95); x.fillText('• Next', 248, 120); })); }
@@ -6704,7 +6725,9 @@ function main(){
   function furBuild(k, c) { const D = FC[k], g = new THREE.Group(); D.b(g, D.cols[((c | 0) % D.cols.length + D.cols.length) % D.cols.length], c | 0); return g; }
   function furRectOf(k, x, z, r, pad) { const D = FC[k], c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)), hx = (D.w * c + D.d * s) / 2 + (pad || 0), hz = (D.w * s + D.d * c) / 2 + (pad || 0); return [x - hx, x + hx, z - hz, z + hz]; }
   const furRect = (it, pad) => furRectOf(it.k, it.x, it.z, it.r, pad);
+  const isHold = it => { const D = it && FC[it.k]; return !!(D && D.bi && it.id === D.homeId); };   // the office's own piece (not a copy of it)
   function furSpots(it) {
+    if (isHold(it)) { it.spots = []; scnApply(FC[it.k], it); return; }
     const D = FC[it.k], list = [];
     D.seats.forEach(s => { const lf = s[2] || 0, p = wld(it.x, it.z, it.r, s[0], s[1]), a = wld(it.x, it.z, it.r, s[0] + Math.sin(lf) * 0.9, s[1] + Math.cos(lf) * 0.9); list.push({ pos: p, anchor: a, face: it.r + lf, sit: s[3] }); });
     D.lie.forEach(s => { const p = wld(it.x, it.z, it.r, s[0], s[1]), a = wld(it.x, it.z, it.r, s[0] + (s[4] || 0), s[1] + (s[5] == null ? 0.57 : s[5])); list.push({ pos: p, anchor: a, face: it.r + (s[2] || 0), sit: s[3], lie: true, rect: furRect(it, 0) }); });
@@ -6712,28 +6735,31 @@ function main(){
     else it.spots.forEach((o, i) => Object.assign(o, list[i]));
   }
   function furUnspot(it) {
+    if (isHold(it)) { scnApply(FC[it.k], null); it.spots = []; return; }
     it.spots.forEach(o => { const i = SPOTS.xtra.indexOf(o); if (i > -1) SPOTS.xtra.splice(i, 1);
       if (typeof workers !== 'undefined') workers.forEach(w => { if (w.at === o && !w.remote) { const a = NAVG.snap(o.anchor[0], o.anchor[1]); placeAt(w, { area: 'free', pos: a, anchor: a.slice(), via: [], face: o.face, sit: 0, by: null }); } }); });
     it.spots = [];
   }
-  function furNav(it, d) { const D = FC[it.k]; if (!D.block || !FUR.navOk) return;
+  function furNav(it, d) { const D = FC[it.k]; if (!D.block || !FUR.navOk || isHold(it)) return;
     if (D.blk) { D.blk.forEach(b => { const c = [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].map(p => wld(it.x, it.z, it.r, p[0], p[1])); NAVG.dyn(Math.min(...c.map(p => p[0])) - 0.05, Math.max(...c.map(p => p[0])) + 0.05, Math.min(...c.map(p => p[1])) - 0.05, Math.max(...c.map(p => p[1])) + 0.05, d); }); return; }   // pieces with an open part (doorways, cubicles, booths) only block their solid parts
     const r = furRect(it, 0.05); NAVG.dyn(r[0], r[1], r[2], r[3], d); }
-  function furTag(it) { it.g.traverse(o => { o.userData.fur = it; }); }
+  function furTag(it) { it.g.traverse(o => { o.userData.fur = it; }); if (isHold(it)) FC[it.k].objs.forEach(r => r.o.traverse(o => { o.userData.fur = it; })); }
   function furSpawn(id, d) {
     const D = FC[d.k]; if (!D) return null;
-    const it = { id: id, k: d.k, x: +d.x, z: +d.z, r: +d.r || 0, c: d.c | 0, g: furBuild(d.k, d.c), spots: [], zone: zoneAt(+d.x, +d.z) };
+    FUR.spawnId = id; let g0; try { g0 = furBuild(d.k, d.c); } finally { FUR.spawnId = null; }
+    const it = { id: id, k: d.k, x: +d.x, z: +d.z, r: +d.r || 0, c: d.c | 0, g: g0, spots: [], zone: zoneAt(+d.x, +d.z) };
     it.g.position.set(it.x, 0, it.z); it.g.rotation.y = it.r; scene.add(it.g); furTag(it);
     furSpots(it); furNav(it, 1); FUR.items.set(id, it); FUR.anchT = 1;
     if (FUR.init) furLook(it);
     return it;
   }
-  function furLook(it) { setMask(it.g, (ZBY[it.zone] || ZBY.office).bit); try { applyStyleTo(it.g); } catch (e) {} }
+  function furLook(it) { if (isHold(it)) return; setMask(it.g, (ZBY[it.zone] || ZBY.office).bit); try { applyStyleTo(it.g); } catch (e) {} }
   function furMove(it, x, z, r) { furNav(it, -1); it.x = x; it.z = z; it.r = r; it.g.position.set(x, 0, z); it.g.rotation.y = r; furSpots(it); furNav(it, 1); FUR.anchT = 1; }
   function furRecolor(it, c) { const ng = furBuild(it.k, c); while (it.g.children.length) it.g.remove(it.g.children[0]); ng.children.slice().forEach(ch => it.g.add(ch)); it.c = c | 0; furTag(it); if (FUR.init) furLook(it); }
   function furRemove(it) { furNav(it, -1); furUnspot(it); if (it.g.parent) it.g.parent.remove(it.g); FUR.items.delete(it.id); if (FARR.sel === it) FARR.sel = null; if (FARR.drag && FARR.drag.it === it) FARR.drag = null; FUR.anchT = 1; }
   function furWorldOk(d) { const z = zoneAt(+d.x, +d.z); if (!ZBY[z] || z === 'void') return false; return PB.on ? /^pb_/.test(z) : !/^pb_/.test(z); }
   function furPut(id, d) {
+    { const df = FUR.defs.get(id); if (d && df && /^b/.test(df.k) && d.k !== df.k) d = df; }   // an old saved spot for a built-in piece that has since changed: leave it where it was built
     if (!d || !FC[d.k] || !furWorldOk(d)) { const it0 = FUR.items.get(id); if (it0) furRemove(it0); return; }
     const it = FUR.items.get(id);
     if (!it) { furSpawn(id, d); return; }
@@ -6765,7 +6791,17 @@ function main(){
   // ================= 🏠 the PBB house (only built on PBB-house servers) =================
   // Ten rooms, each drawn on its own like the office's rooms, joined by doors from the living room. Walls, floors, the pool,
   // the stage and the bleachers are fixed; everything else is ordinary furniture, so it can all be rearranged.
-  if (PB.on) {
+  if (PB.on && PB.kind === 'empty') {   // ⬜ the empty floor: a plain floor with a faint 1 m grid (to line things up) and a low edge, nothing else
+    const r = PB.home, W2 = r.x1 - r.x0, D2 = r.z1 - r.z0;
+    const t = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#dcd6cb'; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(120,105,85,.35)'; c.fillRect(0, 0, w, 3); c.fillRect(0, 0, 3, h); for (let k = 0; k < 140; k++) { c.fillStyle = k % 2 ? 'rgba(255,255,255,.18)' : 'rgba(120,105,85,.10)'; c.fillRect((k * 97) % w, (k * 61 + (k >> 2) * 17) % h, 4, 4); } });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(W2, D2);
+    const fm = new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); PB.scen = [fm];
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(W2, 0.2, D2), fm); fl.position.set(r.cx, -0.1, r.cz); fl.receiveShadow = true; scene.add(fl);
+    const mE = MC(0x8a8f96, { roughness: 0.7 }); PB.scen.push(mE);
+    [[W2 + 0.3, 0.15, r.cx, r.z0 - 0.075], [W2 + 0.3, 0.15, r.cx, r.z1 + 0.075]].forEach(e => box(e[0], 0.08, e[1], mE, e[2], 0.04, e[3]).castShadow = false);
+    [[r.x0 - 0.075], [r.x1 + 0.075]].forEach(e => box(0.15, 0.08, D2, mE, e[0], 0.04, r.cz).castShadow = false);
+  }
+  if (PB.on && PB.kind === 'pbb') {
     const PBM = []; PB.scen = PBM;
     const floorTex = (draw, rep) => { const t = canvasTex(256, 256, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t; };
     const plankD = (a, b, c3, d) => (c, w, h) => { c.fillStyle = a; c.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) { const y = r * 32, off = (r % 2) * 64; for (let k = -1; k < 3; k++) { c.fillStyle = [a, b, c3, d][(r + k + 4) % 4]; c.fillRect(off + k * 128 + 1, y + 1, 126, 30); } c.fillStyle = 'rgba(60,35,15,.35)'; c.fillRect(0, y, w, 1); } };
@@ -7227,19 +7263,20 @@ function main(){
     fillR(-14.75, 14.75, -9.75, 9.75, 0); fillR(-14.75, 14.75, 10.25, 19.75, 0); fillR(-2.05, -0.75, 9.6, 10.4, 0); fillR(45.25, 75.5, -15.5, 15.5, 0);
     Object.keys(SLOT).forEach(id => fillR(SLOT[id].x0 + 0.25, SLOT[id].x1 - 0.25, -9.75, 9.75, 0));
     if (PB.on) PB.rooms.forEach(r => fillR(r.x0 + 0.3, r.x1 - 0.3, r.z0 + 0.3, r.z1 - 0.3, 0));
+    const inner = blk.slice(), opn = new Uint8Array(NX * NZ), wal = new Uint8Array(NX * NZ);   // inner: inside the rooms; opn: floor freed by moving a built-in piece; wal: next to a wall (never freed)
     rects.forEach(r => fillR(r[0], r[1], r[2], r[3], 1));
     const AG = new Float32Array(NX * NZ), AC = new Int32Array(NX * NZ), AX = new Uint8Array(NX * NZ);
     const ci = x => Math.max(0, Math.min(NX - 1, Math.floor((x - X0) / S)));
     const cj = z => Math.max(0, Math.min(NZ - 1, Math.floor((z - Z0) / S)));
     const ctr = (i, j) => [X0 + (i + 0.5) * S, Z0 + (j + 0.5) * S];
-    const freeAt = (x, z) => { const k = cj(z) * NX + ci(x); return !blk[k] && !dyn[k]; };
+    const freeAt = (x, z) => { const k = cj(z) * NX + ci(x); return (!blk[k] || opn[k]) && !dyn[k]; };
     function snap(x, z) {
       if (x > X0 && x < X0 + NX * S && z > Z0 && z < Z0 + NZ * S && freeAt(x, z)) return [x, z];
       const i0 = ci(x), j0 = cj(z);
       let best = null, bd = Infinity;
       for (let r = 1; r < 30 && !best; r++) {
         for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) {
-          if (i < 0 || j < 0 || i >= NX || j >= NZ || blk[j * NX + i] || dyn[j * NX + i]) continue;
+          if (i < 0 || j < 0 || i >= NX || j >= NZ || (blk[j * NX + i] && !opn[j * NX + i]) || dyn[j * NX + i]) continue;
           const c = ctr(i, j), d = (c[0] - x) * (c[0] - x) + (c[1] - z) * (c[1] - z);
           if (d < bd) { bd = d; best = c; }
         }
@@ -7266,8 +7303,8 @@ function main(){
         for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
           if (!di && !dj) continue;
           const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= NX || nj >= NZ) continue;
-          const m = nj * NX + ni; if (blk[m] || dyn[m] || closed[m]) continue;
-          if (di && dj && (blk[j * NX + ni] || blk[nj * NX + i] || dyn[j * NX + ni] || dyn[nj * NX + i])) continue;
+          const m = nj * NX + ni; if ((blk[m] && !opn[m]) || dyn[m] || closed[m]) continue;
+          if (di && dj && ((blk[j * NX + ni] && !opn[j * NX + ni]) || (blk[nj * NX + i] && !opn[nj * NX + i]) || dyn[j * NX + ni] || dyn[nj * NX + i])) continue;
           const ng = g[n] + (di && dj ? 1.414 : 1);
           if (ng < g[m]) { g[m] = ng; came[m] = n; push(ng + hf(ni, nj), m); }
         }
@@ -7292,7 +7329,12 @@ function main(){
       return out;
     }
     function dynR(x0, x1, z0, z1, d) { const R2 = 0.25, I = rng(x0 - R2, x1 + R2, X0, NX), J = rng(z0 - R2, z1 + R2, Z0, NZ); for (let j = J[0]; j <= J[1]; j++) { const o = j * NX; for (let i = I[0]; i <= I[1]; i++) { const v = dyn[o + i] + d; dyn[o + i] = v < 0 ? 0 : v > 255 ? 255 : v; } } }
-    return { snap: snap, find: find, freeAt: freeAt, dyn: dynR };
+    function openR(x0, x1, z0, z1, d) { const I = rng(x0, x1, X0, NX), J = rng(z0, z1, Z0, NZ);
+      for (let j = J[0]; j <= J[1]; j++) { const o = j * NX; for (let i = I[0]; i <= I[1]; i++) { const k = o + i; if (inner[k] || wal[k]) continue;
+        if (d > 0) { const c = ctr(i, j), zz = zoneAt(c[0], c[1]); if (zoneAt(c[0] - 0.5, c[1]) !== zz || zoneAt(c[0] + 0.5, c[1]) !== zz || zoneAt(c[0], c[1] - 0.5) !== zz || zoneAt(c[0], c[1] + 0.5) !== zz) continue; }   // never at a room's edge (the invisible bits between rooms)
+        const v = opn[k] + d; opn[k] = v < 0 ? 0 : v > 255 ? 255 : v; } } }
+    function wallR(x0, x1, z0, z1) { const I = rng(x0, x1, X0, NX), J = rng(z0, z1, Z0, NZ); for (let j = J[0]; j <= J[1]; j++) for (let i = I[0]; i <= I[1]; i++) wal[j * NX + i] = 1; }
+    return { snap: snap, find: find, freeAt: freeAt, dyn: dynR, open: openR, wall: wallR };
   })();
   FUR.navOk = true; FUR.items.forEach(it => furNav(it, 1)); furAnchors();   // 🛋️ furniture blocks the way, and moves with its piece
   function route(A, B) {
@@ -10499,7 +10541,7 @@ function main(){
   function reserve(w, s) { if (w.res && w.res.by === w.id) w.res.by = null; w.res = s; s.by = w.id; }
   function pickSpot(w, place) {
     if (PB.on) return pbSpot(w, place);   // in the PBB house: a seat in the right room (there are no desks)
-    if (place === 'desk') return w.desk;
+    if (place === 'desk') { if (w.desk && !w.desk.gone) return w.desk; const alt = [].concat(SPOTS.lounge, SPOTS.xtra || []).filter(s => s.sit > 0 && (!s.by || s.by === w.id) && !s.gone); return alt.length ? (alt.find(s => s === w.res) || rnd(alt)) : w.desk; }   // their desk has been taken away: sit somewhere else
     const free = SPOTS[place].filter(s => !s.by || s.by === w.id);
     if (!free.length) return w.desk;
     const cur = free.find(s => s === w.res);
@@ -12276,7 +12318,7 @@ function main(){
     setupOpen = true; setupReturn = again ? { name: me.name, role: me.role, look: Object.assign({}, me.look) } : null;
     closeCard();
     if (me.emote) setEmote(me, null);
-    const p = PB.on ? NAVG.snap(PB.by.sala.cx + 0.8, 3.0) : NAVG.snap(0.8, 4.6);
+    const p = PB.on ? NAVG.snap(PB.home.cx + 0.8, PB.kind === 'empty' ? 0 : 3.0) : NAVG.snap(0.8, 4.6);
     placeAt(me, { area: 'free', pos: p, anchor: p, via: [], face: 0, sit: 0, by: null });
     if (PB.on) setTimeout(() => { setZone(zoneAt(me.x, me.z), true); if (setupOpen) setupCam(); }, 0);   // (after start-up: the room switcher isn't ready yet)
     me.yaw = me.tyaw = 0;
@@ -12292,7 +12334,7 @@ function main(){
     document.body.classList.remove('in-setup');
     const ok = saveProfile();
     me.bkey = ''; renderMe(); renderTeam(); renderTasks(); renderAV();
-    sendMeTo(PB.on ? pickSpot(me, 'desk') : me.desk);
+    sendMeTo(pickSpot(me, 'desk'));
     fly('workspace');
     if (first) {
       post(null, entLine(me));
@@ -12306,7 +12348,7 @@ function main(){
     me.name = r.name; me.role = r.role; me.look = r.look; rebuildLook(me);
     setupOpen = false; setupReturn = null; setupEl.hidden = true; setupEl.innerHTML = '';
     document.body.classList.remove('in-setup');
-    me.bkey = ''; renderMe(); renderTeam(); sendMeTo(PB.on ? pickSpot(me, 'desk') : me.desk); fly('workspace');
+    me.bkey = ''; renderMe(); renderTeam(); sendMeTo(pickSpot(me, 'desk')); fly('workspace');
   }
   setupEl.addEventListener('click', e => {
     const b = e.target.closest('[data-su]'); if (!b) return;
@@ -12718,6 +12760,7 @@ function main(){
     const bx = new THREE.Box3(); it.els.forEach(o => bx.expandByObject(o));
     if (bx.isEmpty()) { const o = it.els[0]; it.pivot = { x: o.position.x, y: o.position.y, z: o.position.z }; it.top = o.position.y + 0.3; it.r = 0.3; return it; }
     it.pivot = { x: (bx.min.x + bx.max.x) / 2, y: bx.min.y, z: (bx.min.z + bx.max.z) / 2 };
+    { const o = it.els[0]; it.lp = null; if (o && o.parent && o.parent !== scene && o.parent !== decor) { const p = o.parent.worldToLocal(new THREE.Vector3(it.pivot.x, it.pivot.y, it.pivot.z)); it.lp = { x: p.x, y: p.y, z: p.z }; } }
     it.top = bx.max.y; it.r = Math.max(0.15, Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z) / 2);
     return it;
   }
@@ -12735,7 +12778,7 @@ function main(){
     TOUCH.anims = TOUCH.anims.filter(a => {
       const k = (elapsed - a.t0) / a.dur;
       if (k >= 1) { restoreT(a); if (a.done) a.done(); return false; }
-      const e = 1 - k, P = a.it.pivot, A = a.amp;
+      const e = 1 - k, P = a.it.lp || a.it.pivot, A = a.amp;
       let kh = 1, kv = 1, dx = 0, dy = 0, dz = 0, ry = 0, rz = 0;
       if (a.type === 'bounce') { const s = Math.sin(k * Math.PI * 4) * e * 0.14 * A; kv = 1 - s; kh = 1 + s * 0.6; }
       else if (a.type === 'hop') { dy = Math.abs(Math.sin(k * Math.PI * 2)) * e * 0.28 * A; const s = Math.sin(k * Math.PI * 6) * e * 0.07 * A; kv = 1 + s; kh = 1 - s * 0.5; }
@@ -14966,9 +15009,9 @@ function main(){
     const px = hit.point.x, pz = hit.point.z;
     if (px > 6.9 && px < 12.1 && pz > -7.3 && pz < -5.7) return nearestFree(SPOTS.meeting, px, pz) || 'full';
     let best = null, bd = 0.6;
-    desks.forEach(d => { const dd = Math.min(Math.max(0, Math.hypot(px - d.cx, pz - d.cz) - 0.3), Math.hypot(px - d.pos[0], pz - d.pos[1])); if (dd < bd) { bd = dd; best = d; } });
-    [SPOTS.meeting, SPOTS.lounge, SPOTS.kitchen, SPOTS.game, SPOTS.party, SPOTS.court, SPOTS.movie, SPOTS.beach, SPOTS.hall || [], SPOTS.xtra || []].forEach(list => list.forEach(s => { if (s.sit <= 0) return; const dd = Math.hypot(px - s.pos[0], pz - s.pos[1]); if (dd < bd) { bd = dd; best = s; } }));
-    [SPOTS.sleep, SPOTS.pool, SPOTS.gym, SPOTS.beach].forEach(list => list.forEach(s => { const r = s.rect; if (r && px > r[0] - 0.1 && px < r[1] + 0.1 && pz > r[2] - 0.1 && pz < r[3] + 0.1) { best = s; bd = 0; } }));
+    desks.forEach(d => { if (d.gone) return; const dd = Math.min(Math.max(0, Math.hypot(px - d.cx, pz - d.cz) - 0.3), Math.hypot(px - d.pos[0], pz - d.pos[1])); if (dd < bd) { bd = dd; best = d; } });
+    [SPOTS.meeting, SPOTS.lounge, SPOTS.kitchen, SPOTS.game, SPOTS.party, SPOTS.court, SPOTS.movie, SPOTS.beach, SPOTS.hall || [], SPOTS.xtra || []].forEach(list => list.forEach(s => { if (s.sit <= 0 || s.gone) return; const dd = Math.hypot(px - s.pos[0], pz - s.pos[1]); if (dd < bd) { bd = dd; best = s; } }));
+    [SPOTS.sleep, SPOTS.pool, SPOTS.gym, SPOTS.beach].forEach(list => list.forEach(s => { const r = s.rect; if (r && !s.gone && px > r[0] - 0.1 && px < r[1] + 0.1 && pz > r[2] - 0.1 && pz < r[3] + 0.1) { best = s; bd = 0; } }));
     return best;
   }
   const ownerOf = d => workers.find(w => w !== me && w.desk === d);
@@ -20310,6 +20353,162 @@ function main(){
     scene.children.filter(o => o.isLight && o.position && zoneAt(o.position.x, o.position.z) === 'movie').forEach(o => scene.remove(o));
     try { if (movieLight.parent) movieLight.parent.remove(movieLight); } catch (e) {}
     MOVIE_REMOVED = dead.length; }
+  // ================= 🏗️ the office's own furniture as Arrange pieces =================
+  // Everything the office was built with (desks, sofas, beds, gym machines, plants, the Christmas tree…) is grouped into pieces.
+  // In the office each one moves, turns, copies and goes like any other piece; in every server they can be copied from the 🏗️ Built-in tab.
+  // A piece keeps its own objects: moving it moves them, plus the seats, desks, drink spots and walking space that go with it.
+  const SCN = { list: [], rooms: [], th: {}, thQ: [], thT: 0, thR: null };
+  const ZC = { office: 'of', hall: 'ha', game: 'ga', pool: 'po', court: 'co', sleep: 'sl', bar: 'ba', gym: 'gy', town: 'to', beach: 'be' };
+  const SCN_E = [[/christmas tree|mini tree/, '🎄'], [/present/, '🎁'], [/snowman/, '⛄'], [/wreath/, '🎄'], [/stocking/, '🧦'], [/corgi/, '🐶'], [/bean bag/, '🫘'], [/plant/, '🪴'], [/bookshelf/, '📚'], [/lamp/, '💡'], [/coffee table/, '☕'], [/whiteboard/, '📋'],
+    [/bell|reception/, '🛎️'], [/jukebox/, '📻'], [/dumbbell/, '🏋️'], [/tiki|bar/, '🍹'], [/lifeguard/, '🛟'], [/sandcastle/, '🏰'], [/surf/, '🏄'], [/ball/, '🏐'], [/bonfire/, '🔥'], [/crab/, '🦀'], [/dummy/, '🥊'], [/arcade/, '🕹️'], [/float/, '🛟'], [/hoop/, '🏀'], [/disco/, '🪩'], [/popcorn/, '🍿'], [/vending/, '🥤'], [/water cooler/, '🚰'],
+    [/coffee machine|coffee/, '☕'], [/fridge|drinks/, '🧃'], [/food|snack/, '🍪'], [/desk/, '🖥️'], [/bed/, '🛏️'], [/sofa|seat/, '🛋️'], [/chair/, '🪑'], [/treadmill|bike|row|bench|squat|press|yoga|boxing|gym/, '🏋️'], [/pool table|billiard/, '🎱'], [/ping|pong|table tennis/, '🏓'], [/hockey/, '🏒'], [/foos/, '⚽'], [/dart/, '🎯'], [/console|cycles|game/, '🎮'], [/rug|mat|towel/, '🟫'], [/table/, '🍽️'], [/shelf|cabinet|locker|wardrobe/, '🗄️']];
+  const scnEmoji = n => { for (const e of SCN_E) if (e[0].test(n)) return e[1]; return '📦'; };
+  const scnCap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  function scnCollect() {
+    scene.updateMatrixWorld(true);
+    const skip = new Set([ground, snow, sun, sun.target, marker, tileCur].concat(cityBits, habboOnly));
+    workers.forEach(w => skip.add(w.v.root)); DOORS.forEach(D => { skip.add(D.gA); skip.add(D.gB); }); FUR.items.forEach(it => skip.add(it.g));
+    const cand = [], lights = [], bb = new THREE.Box3(), v3 = new THREE.Vector3();
+    const STRUCT = new Set([mWall, mFloor, mCarpet, mFrame, mGlass].concat(typeof mPartCap !== 'undefined' ? [mPartCap] : []));
+    const visit = o => {
+      if (skip.has(o) || o.isCamera || o.isPoints || o.userData.worker || o.userData.outline || o.userData.arrUi) return;
+      if (o.isLight) { if (o.isPointLight || o.isSpotLight) { o.getWorldPosition(v3); lights.push({ o: o, x: v3.x, y: v3.y, z: v3.z, p: o.position.clone() }); } return; }
+      bb.makeEmpty(); bb.setFromObject(o);
+      if (bb.isEmpty()) { o.children.slice().forEach(visit); return; }
+      const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z, zs = zonesOfBox(bb);
+      if (!zs.length) return;
+      if ((sx > 6.5 || sz > 6.5 || zs.length > 1) && !o.isMesh && o.children.length) { o.children.slice().forEach(visit); return; }
+      let struct = true, any = false; o.traverse(m => { if (m.isMesh) { any = true; if (!STRUCT.has(m.userData.std || m.material)) struct = false; } });   // made only of wall, floor, frame or glass
+      const wall = (any && struct) || sx > 6.5 || sz > 6.5 || zs.length > 1 || (sy >= 1.9 && Math.min(sx, sz) < 0.26 && Math.max(sx, sz) >= 0.9);   // walls, pillars, glass, partitions, door frames and floors stay
+      if (wall) { if (bb.min.y < 1.0 && sy > 0.6 && Math.min(sx, sz) < 0.6) NAVG.wall(bb.min.x - 0.32, bb.max.x + 0.32, bb.min.z - 0.32, bb.max.z + 0.32); return; }
+      if (!ZC[zs[0]] || bb.min.y >= 2.0) return;   // outside the rooms, or up at the ceiling
+      const flat = sy < 0.035; if (flat && sx * sz > 30) return;
+      cand.push({ o: o, b: bb.clone(), z: zs[0], flat: flat, dec: o.parent === decor });
+    };
+    scene.children.slice().forEach(visit);
+    // pieces that touch belong together (a desk with its chair and screen, a bed with its pillow); rugs only join rugs
+    const n = cand.length, par = cand.map((_, i) => i), root = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, T = 0.03;
+    for (let i = 0; i < n; i++) { const A = cand[i], a = A.b; for (let j = i + 1; j < n; j++) { const B = cand[j], b = B.b;
+      if (A.z !== B.z || A.flat !== B.flat || A.dec !== B.dec) continue;
+      if (a.max.x + T < b.min.x || b.max.x + T < a.min.x || a.max.z + T < b.min.z || b.max.z + T < a.min.z || a.max.y + T < b.min.y || b.max.y + T < a.min.y) continue;
+      par[root(j)] = root(i); } }
+    // the parts of one thing you can click (a tiki bar, a fridge) stay together, unless that "thing" is spread round the room (all the plants)
+    { const ik = new Map(); cand.forEach((c, i) => { const seen = new Set(); c.o.traverse(m => { const it = m.userData.item; const key = it && !/^door/.test(it.name || '') ? it : (m.userData.pantry ? 'p:' + c.z + ':' + m.userData.pantry : null); if (key && !seen.has(key)) { seen.add(key); if (!ik.has(key)) ik.set(key, []); ik.get(key).push(i); } }); });
+      ik.forEach(ix => { if (ix.length < 2) return; const b = new THREE.Box3(); ix.forEach(i => b.union(cand[i].b)); if (b.max.x - b.min.x > 4.5 || b.max.z - b.min.z > 4.5) return; ix.forEach(i => { if (cand[i].z === cand[ix[0]].z && cand[i].flat === cand[ix[0]].flat && cand[i].dec === cand[ix[0]].dec) par[root(i)] = root(ix[0]); }); }); }
+    const groups = new Map(); cand.forEach((c, i) => { const r = root(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(c); });
+    const list = Array.from(groups.values()).map(g => { const b = new THREE.Box3(); g.forEach(c => b.union(c.b)); return { g: g, b: b, flat: g[0].flat, z: g[0].z, spots: [], pts: [], lights: [] }; });
+    const inB = (b, x, z, e) => x > b.min.x - e && x < b.max.x + e && z > b.min.z - e && z < b.max.z + e;
+    const area = c => (c.b.max.x - c.b.min.x) * (c.b.max.z - c.b.min.z);
+    const best = (x, z, e, zone, flatOk) => { let bc = null; list.forEach(c => { if (c.z !== zone || (c.flat && !flatOk) || !inB(c.b, x, z, e)) return; if (!bc || (bc.flat && !c.flat) || (bc.flat === c.flat && area(c) < area(bc))) bc = c; }); return bc; };
+    // seats, desks, beds and machines go with the piece they're on
+    const allS = []; Object.keys(SPOTS).forEach(k => (SPOTS[k] || []).forEach(s => { if (!s.fur && allS.indexOf(s) < 0) allS.push(s); })); desks.forEach(d => { if (allS.indexOf(d) < 0) allS.push(d); });
+    allS.forEach(s => { const x = s.cx != null ? s.cx : s.pos[0], z = s.cz != null ? s.cz : s.pos[1], zone = zoneAt(s.pos[0], s.pos[1]); const c = best(x, z, 0.3, zone, false) || best(s.pos[0], s.pos[1], 0.05, zone, true); if (c) c.spots.push(s); });
+    // the places people stand to get a drink, the town hall podium, the jukebox
+    const pts = []; Object.keys(PST).forEach(k => (PST[k].spots || []).forEach(p => pts.push(p))); if (TOWN.podium) pts.push(TOWN.podium); pts.push(JB);
+    pts.forEach(p => { const c = best(p[0], p[1], 1.0, zoneAt(p[0], p[1]), false); if (c) c.pts.push(p); });
+    lights.forEach(L => { let bc = null; list.forEach(c => { if (!c.flat && c.z === zoneAt(L.x, L.z) && inB(c.b, L.x, L.z, 0.15) && L.y < c.b.max.y + 0.4 && (!bc || area(c) < area(bc))) bc = c; }); if (bc) bc.lights.push(L); });
+    const cnt = {}, sigs = {};
+    list.forEach(c => {
+      const zc = ZC[c.z]; cnt[zc] = (cnt[zc] || 0) + 1; let nm = 0; const names = [];
+      c.g.forEach(x => x.o.traverse(m => { if (m.isMesh) nm++; const it = m.userData.item; if (it && it.name && !/^door/.test(it.name) && names.indexOf(it.name) < 0) names.push(it.name); const pk = m.userData.pantry; if (pk && PST[pk] && names.indexOf(PST[pk].label) < 0) names.push(PST[pk].label); if (m.userData.jukebox && names.indexOf('jukebox') < 0) names.push('jukebox'); }));
+      const id = 'o' + zc + cnt[zc], k = 'b' + zc + cnt[zc] + 'm' + nm;
+      const hx = r3((c.b.min.x + c.b.max.x) / 2), hz = r3((c.b.min.z + c.b.max.z) / 2), sx = c.b.max.x - c.b.min.x, sy = c.b.max.y - c.b.min.y, sz = c.b.max.z - c.b.min.z;
+      const blk = []; if (!c.flat) c.g.forEach(x => { const b = x.b; if (b.max.y - b.min.y > 0.05 && b.min.y < 1.8) blk.push([b.min.x - hx, b.max.x - hx, b.min.z - hz, b.max.z - hz]); });
+      const seats = [], lie = [];
+      c.spots.forEach(s => { const lx = s.pos[0] - hx, lz = s.pos[1] - hz; if (s.lie) lie.push([lx, lz, s.face || 0, s.sit, s.anchor[0] - s.pos[0], s.anchor[1] - s.pos[1]]); else if (s.sit > 0) seats.push([lx, lz, s.face || 0, s.sit]); });
+      const nd = c.spots.filter(s => s.type === 'desk').length, gy = c.spots.find(s => s.gym), gm = c.spots.find(s => s.game), nb = lie.length, ns = seats.length;
+      let name = nd ? (nd === 1 ? 'desk' : 'desk pod (' + nd + ' desks)') : names.length ? names[0] : gy ? String(gy.gym).replace(/[_-]/g, ' ') : gm ? String(gm.game).replace(/[_-]/g, ' ') : nb ? (nb === 1 ? 'bed' : nb + ' beds') : ns ? (ns === 1 ? (sy > 1.25 ? 'big chair' : 'chair') : ns >= 6 ? 'seating (' + ns + ' seats)' : 'sofa (' + ns + ' seats)')
+        : c.flat ? (c.z === 'beach' ? 'towel / mat' : 'rug / floor mat') : sy > 1.45 ? (sx * sz < 0.5 ? 'tall stand' : 'cabinet / shelf') : sy < 1.15 && sx * sz > 0.45 ? 'table' : sx * sz < 0.3 ? 'small decoration' : 'piece';
+      const lock = (c.z === 'court' && hx > COURT.x0 - 0.3 && hx < COURT.x1 + 0.3 && hz > COURT.z0 - 0.3 && hz < COURT.z1 + 0.3) || (c.z === 'pool' && c.b.max.x > POOL.x0 - 0.2 && c.b.min.x < POOL.x1 + 0.2 && c.b.max.z > POOL.z0 - 0.2 && c.b.min.z < POOL.z1 + 0.2);
+      const sig = c.z + '|' + nm + '|' + sx.toFixed(1) + 'x' + sz.toFixed(1) + 'x' + sy.toFixed(1) + '|' + name;
+      const D = { k: k, cat: 'built', e: scnEmoji(name), n: scnCap(name), w: Math.max(0.2, r3(sx)), d: Math.max(0.2, r3(sz)), cols: [0x9aa0a8], seats: seats, lie: lie, block: blk.length > 0, blk: blk, bi: true, lock: lock,
+        homeId: id, hx: hx, hz: hz, room: c.z, rep: !sigs[sig], same: 1, nav: { open: false, at: null }, moved: false, hidden: false, holder: null,
+        objs: c.g.map(x => ({ o: x.o, Hw: x.o.matrixWorld.clone(), pi: x.o.parent.matrixWorld.clone().invert() })), lights: c.lights,
+        spots: c.spots.map(s => ({ s: s, p: s.pos.slice(), a: s.anchor.slice(), f: s.face, via: s.via, cx: s.cx, cz: s.cz, rect: s.rect ? s.rect.slice() : null })), pts: c.pts.map(p => ({ a: p, p: p.slice() })) };
+      D.b = g => scnBuild(D, g);
+      if (!lock) { if (sigs[sig]) sigs[sig].same++; else sigs[sig] = D; } else D.rep = false;
+      FC[k] = D; SCN.list.push(D); if (SCN.rooms.indexOf(c.z) < 0) SCN.rooms.push(c.z);
+      if (!PB.on) { const d = { k: k, x: hx, z: hz, r: 0, c: 0 }; FUR.defs.set(id, d); furSpawn(id, d); }
+    });
+    SCN.rooms.sort((a, b) => Object.keys(ZC).indexOf(a) - Object.keys(ZC).indexOf(b));
+  }
+  // a copy of a built-in piece (for copies, pictures and the piece you're about to place) — the piece itself keeps its own objects
+  function scnClone(o) {
+    if (o.isLight || o.isPoints || o.userData.outline) return null;
+    let c;
+    if (o.isInstancedMesh) { c = new THREE.InstancedMesh(o.geometry, o.userData.std || o.material, o.count); c.instanceMatrix.copy(o.instanceMatrix); }
+    else if (o.isMesh) c = new THREE.Mesh(o.geometry, o.userData.std || o.material);
+    else if (o.isLineSegments) c = new THREE.LineSegments(o.geometry, o.material);
+    else if (o.isLine) c = new THREE.Line(o.geometry, o.material);
+    else if (o.isSprite) c = new THREE.Sprite(o.material);
+    else c = new THREE.Group();
+    c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); c.visible = o.visible; c.castShadow = o.castShadow; c.receiveShadow = o.receiveShadow;
+    o.children.forEach(ch => { const k = scnClone(ch); if (k) c.add(k); });
+    return c;
+  }
+  const _sM = new THREE.Matrix4(), _sM2 = new THREE.Matrix4();
+  function scnBuild(D, g) {
+    if (FUR.spawnId === D.homeId) return;   // the piece itself: its own objects stay where they are and move with it
+    _sM2.makeTranslation(-D.hx, 0, -D.hz);
+    D.objs.forEach(r => { const c = scnClone(r.o); if (!c) return; _sM.multiplyMatrices(_sM2, r.Hw); _sM.decompose(c.position, c.quaternion, c.scale); g.add(c); });
+  }
+  const scnHome = (D, it) => it && Math.abs(it.x - D.hx) < 1e-3 && Math.abs(it.z - D.hz) < 1e-3 && Math.abs(Math.sin(it.r)) < 1e-4 && Math.cos(it.r) > 0;
+  function scnMv(D, it) { return new THREE.Matrix4().makeTranslation(it.x, 0, it.z).multiply(new THREE.Matrix4().makeRotationY(it.r)).multiply(new THREE.Matrix4().makeTranslation(-D.hx, 0, -D.hz)); }
+  function scnPlace(D, it) {   // put the piece's own objects where the piece is now
+    if (D.hidden) { D.objs.forEach(r => r.o.traverse(o => { if (D.masks && D.masks.has(o)) o.layers.mask = D.masks.get(o); })); D.lights.forEach(L => { L.o.visible = L.vis !== false; }); D.hidden = false; }
+    const home = scnHome(D, it); if (home && !D.moved) return;
+    const Mv = scnMv(D, it);
+    D.objs.forEach(r => { _sM.multiplyMatrices(Mv, r.Hw); _sM.premultiply(r.pi); _sM.decompose(r.o.position, r.o.quaternion, r.o.scale); if (!r.o.matrixAutoUpdate) r.o.updateMatrix();
+      r.o.traverse(o => { if (o.userData.item) o.userData.item.pivot = null; if (o.userData.genItem) o.userData.genItem.pivot = null; }); });
+    D.lights.forEach(L => { const p = new THREE.Vector3(L.x, L.y, L.z).applyMatrix4(Mv); if (L.o.parent) L.o.parent.worldToLocal(p); L.o.position.copy(p); });
+    D.moved = !home;
+  }
+  function scnHide(D) {   // removed: its objects stop being drawn (they're kept, so Reset can bring it back)
+    if (D.hidden) return; D.masks = D.masks || new Map();
+    D.objs.forEach(r => r.o.traverse(o => { D.masks.set(o, o.layers.mask); o.layers.mask = 0; }));
+    D.lights.forEach(L => { L.vis = L.o.visible; L.o.visible = false; }); D.hidden = true;
+  }
+  function scnNav(D, it) {   // walking space: free the old spot once it's gone from there, block the new one
+    if (!FUR.navOk) return;
+    const S = D.nav, home = scnHome(D, it);
+    const rects = (x, z, r, pad) => D.blk.map(b => { const c = [[b[0], b[2]], [b[1], b[2]], [b[0], b[3]], [b[1], b[3]]].map(p => wld(x, z, r, p[0], p[1])); return [Math.min(...c.map(p => p[0])) - pad, Math.max(...c.map(p => p[0])) + pad, Math.min(...c.map(p => p[1])) - pad, Math.max(...c.map(p => p[1])) + pad]; });
+    if (S.at) { rects(S.at.x, S.at.z, S.at.r, 0.05).forEach(q => NAVG.dyn(q[0], q[1], q[2], q[3], -1)); S.at = null; }
+    const op = !home; if (op !== S.open) { rects(D.hx, D.hz, 0, 0.45).forEach(q => NAVG.open(q[0], q[1], q[2], q[3], op ? 1 : -1)); S.open = op; }
+    if (it && !home) { rects(it.x, it.z, it.r, 0.05).forEach(q => NAVG.dyn(q[0], q[1], q[2], q[3], 1)); S.at = { x: it.x, z: it.z, r: it.r }; }
+  }
+  function scnSpots(D, it) {   // seats, desks and beds go with the piece; while it's gone nobody can use them
+    const home = scnHome(D, it);
+    D.spots.forEach(q => { const s = q.s;
+      if (!it) { s.gone = true; if (!s.by) s.by = '#gone';
+        if (typeof workers !== 'undefined') workers.forEach(w => { if (w.at === s && !w.remote) { const a = NAVG.snap(s.anchor[0], s.anchor[1]); placeAt(w, { area: 'free', pos: a, anchor: a.slice(), via: [], face: s.face, sit: 0, by: null }); } });
+        return; }
+      if (s.gone) { s.gone = false; if (s.by === '#gone') s.by = null; }
+      const P = (p, o) => { if (home) { o[0] = p[0]; o[1] = p[1]; } else { const w = wld(it.x, it.z, it.r, p[0] - D.hx, p[1] - D.hz); o[0] = w[0]; o[1] = w[1]; } };
+      P(q.p, s.pos); P(q.a, s.anchor); s.face = home ? q.f : q.f + it.r; s.via = home ? q.via : [];
+      if (!home && FUR.navOk && !NAVG.freeAt(s.anchor[0], s.anchor[1])) { const a = NAVG.snap(s.anchor[0], s.anchor[1]); s.anchor[0] = a[0]; s.anchor[1] = a[1]; }
+      if (q.cx != null) { const c = home ? [q.cx, q.cz] : wld(it.x, it.z, it.r, q.cx - D.hx, q.cz - D.hz); s.cx = c[0]; s.cz = c[1]; }
+      if (q.rect) { const R = q.rect, c = [[R[0], R[2]], [R[1], R[2]], [R[0], R[3]], [R[1], R[3]]].map(p => home ? p : wld(it.x, it.z, it.r, p[0] - D.hx, p[1] - D.hz));
+        s.rect[0] = Math.min(...c.map(p => p[0])); s.rect[1] = Math.max(...c.map(p => p[0])); s.rect[2] = Math.min(...c.map(p => p[1])); s.rect[3] = Math.max(...c.map(p => p[1])); } });
+    if (it) D.pts.forEach(q => { if (home) { q.a[0] = q.p[0]; q.a[1] = q.p[1]; } else { const w = wld(it.x, it.z, it.r, q.p[0] - D.hx, q.p[1] - D.hz); q.a[0] = w[0]; q.a[1] = w[1]; } });
+  }
+  function scnApply(D, it) { if (it) scnPlace(D, it); else scnHide(D); scnNav(D, it); scnSpots(D, it); D.holder = it || null; FUR.anchT = 1; }
+  // pictures of the built-in pieces for the Arrange list (made one at a time, when the list is open)
+  function scnThumbs(keys) { keys.forEach(k => { if (SCN.th[k] == null && SCN.thQ.indexOf(k) < 0) SCN.thQ.push(k); }); if (SCN.thQ.length && !SCN.thT) SCN.thT = setTimeout(scnThumbRun, 30); }
+  function scnThumbRun() {
+    SCN.thT = 0; const k = SCN.thQ.shift(); if (!k) return;
+    if (SCN.th[k] == null) {
+      SCN.th[k] = '';
+      try {
+        if (!SCN.thR) { const cv = document.createElement('canvas'); SCN.thR = wdRenderer(cv, 112, 112, true); SCN.thS = new THREE.Scene(); wdLights(SCN.thS); SCN.thC = new THREE.PerspectiveCamera(28, 1, 0.05, 300); }
+        const g = furBuild(k, 0); g.rotation.y = -0.55; applyStyleTo(g); g.traverse(o => { o.layers.mask = 1; }); SCN.thS.add(g); g.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(g); if (!b.isEmpty()) wdFitCam(SCN.thC, b, 0.62, 1.06);
+        SCN.thR.render(SCN.thS, SCN.thC); SCN.th[k] = SCN.thR.domElement.toDataURL('image/png') || ''; SCN.thS.remove(g);
+      } catch (e) { SCN.th[k] = ''; }
+    }
+    if (SCN.th[k]) try { arrBox.querySelectorAll('img[data-th]').forEach(im => { if (im.dataset.th === k) { im.src = SCN.th[k]; im.hidden = false; } }); } catch (e) {}
+    if (SCN.thQ.length && FARR.on) SCN.thT = setTimeout(scnThumbRun, 16);
+  }
+  try { scnCollect(); } catch (e) { console.warn('built-in pieces', e); }
   // 🛋️ from here on new pieces get their room's layer and the current look; then the layout this browser remembers (the server's arrives on connect)
   FUR.init = true;
   (PB.scen || []).forEach(m => SCENERY.add(m));
@@ -20383,7 +20582,7 @@ function main(){
     hideDoorTip(); me.travel = null; goDoor(D);
   }
   const ENTRY = { office: { p: [-1.4, 8.4], from: [-1.4, 10] }, hall: { p: [-1.4, 11.4], from: [-1.4, 10] } };
-  if (PB.on) ENTRY.pb_sala = { p: [PB.by.sala.cx, 3.5], from: [PB.by.sala.cx, 6] };
+  if (PB.on) ENTRY[PB.home.id] = PB.kind === 'empty' ? { p: [PB.home.cx, 1.5], from: [PB.home.cx, 4] } : { p: [PB.home.cx, 3.5], from: [PB.home.cx, 6] };
   function goZone(id, then) {
     if (id === 'movie') id = 'hall';   // the movie room has been removed
     if (!ZBY[id] || id === 'void') return;
@@ -21079,6 +21278,7 @@ function main(){
     const G = FARR.ghost; if (!G) return; G.x = arrSnap(x); G.z = arrSnap(z); G.has = true; G.ok = arrOk(G.k, G.x, G.z, G.r);
     G.g.position.set(G.x, 0, G.z); G.g.rotation.y = G.r; G.g.visible = true; G.m = arrMark(G.k, G.x, G.z, G.r, G.ok ? 0x5fc23f : 0xff4d4d, G.m);
   }
+  function arrShow(it, x, z) { if (isHold(it)) scnPlace(FC[it.k], { x: x, z: z, r: it.r }); else it.g.position.set(x, 0, z); }   // while dragging
   function arrSelect(it) {
     FARR.sel = it || null; arrUnmark();
     if (it) FARR.hi = arrMark(it.k, it.x, it.z, it.r, 0xffd23f, null);
@@ -21092,9 +21292,9 @@ function main(){
     furSave(); FARR.sig = '';
     const it2 = FUR.items.get(id); if (FARR.sel && (FARR.sel.id === id || !FUR.items.has(FARR.sel.id))) arrSelect(it2 || null); else arrRender();
   }
-  function arrTurn(it, da) { if (!it) return; const nr = it.r + da; if (!arrOk(it.k, it.x, it.z, nr)) { toast('🛋️ It doesn’t fit that way here. Move it away from the wall or the door first.'); return; } arrDo(it.id, Object.assign(arrState(it), { r: nr })); }
+  function arrTurn(it, da) { if (!it) return; if (FC[it.k].lock) { toast('🔒 That one is part of the ' + (FC[it.k].room === 'court' ? 'basketball court' : 'pool') + ', so it stays where it is.'); return; } const nr = it.r + da; if (!arrOk(it.k, it.x, it.z, nr)) { toast('🛋️ It doesn’t fit that way here. Move it away from the wall or the door first.'); return; } arrDo(it.id, Object.assign(arrState(it), { r: nr })); }
   function arrColor(it, c) { if (!it) return; arrDo(it.id, Object.assign(arrState(it), { c: c })); }
-  function arrDel(it) { if (!it) return; if (it.spots.some(o => o.by && byId[o.by] && byId[o.by].at === o)) { toast('🛋️ Someone is using that. Try again when they get up.'); return; } arrDo(it.id, null); arrSelect(null); }
+  function arrDel(it) { if (!it) return; if (FC[it.k].lock) { toast('🔒 That one is part of the ' + (FC[it.k].room === 'court' ? 'basketball court' : 'pool') + ', so it stays.'); return; } if (it.spots.some(o => o.by && byId[o.by] && byId[o.by].at === o)) { toast('🛋️ Someone is using that. Try again when they get up.'); return; } arrDo(it.id, null); arrSelect(null); }
   function arrCopy(it) { if (!it) return; arrPick(it.k); const G = FARR.ghost; G.r = it.r; G.c = it.c; const ng = furBuild(it.k, it.c); while (G.g.children.length) G.g.remove(G.g.children[0]); ng.children.slice().forEach(ch => G.g.add(ch)); G.g.traverse(o => { o.userData.arrUi = true; }); setMask(G.g, (ZBY[ZS.cur] || ZBY.office).bit); try { applyStyleTo(G.g); } catch (e) {} toast('📋 Now click the floor where the copy should go.'); }
   function arrUndo() {
     const u = FARR.undo.pop(); if (!u) { toast('Nothing to undo'); return; }
@@ -21109,6 +21309,18 @@ function main(){
     if (NET.on) netSend({ t: 'furn', op: 'reset', ids: ids });
     toast('🏠 The room is back to how it started.');
   }
+  // 🧹 empty the room completely (people's own pieces are removed, the built-in ones hidden) so you can start decorating again
+  function arrClear() {
+    const g = GRP(ZS.cur), ids = Array.from(FUR.items.values()).filter(it => GRP(it.zone) === g && !FC[it.k].lock).map(it => it.id);
+    if (!ids.length) { toast('🧹 This room is already empty.'); FARR.clearT = 0; arrRender(); return; }
+    if (Date.now() - (FARR.clearT || 0) > 4000) { FARR.clearT = Date.now(); toast('🧹 Press Clear room again to remove all ' + ids.length + ' pieces from this room, for everyone. ' + (PB.kind === 'empty' ? 'This can’t be undone.' : '🏠 Reset room brings the original furniture back.')); FARR.sig = ''; arrRender(); return; }
+    FARR.clearT = 0;
+    if (ids.some(id => { const it = FUR.items.get(id); return it && it.spots.some(o => o.by && byId[o.by] && byId[o.by].at === o && byId[o.by] !== me); })) toast('🧹 People sitting on the furniture were helped up.');
+    ids.forEach(id => { if (/^u/.test(id)) delete FUR.ov[id]; else FUR.ov[id] = null; });
+    furApplyAll(FUR.ov); furSave(); FARR.undo = []; arrSelect(null); arrGhostOff();
+    if (NET.on) netSend({ t: 'furn', op: 'clear', ids: ids });
+    toast('🧹 The room is empty. Pick a piece on the left to start decorating.');
+  }
   function arrToggle(on) {
     if (on == null) on = !FARR.on; if (on && setupOpen) return;
     FARR.on = on; arrBox.hidden = !on; arrPill.hidden = !on; document.body.classList.toggle('arranging', on);
@@ -21120,26 +21332,37 @@ function main(){
   function arrRender() {
     if (!FARR.on) return;
     const G = FARR.ghost, it = FARR.sel, here = ZBY[ZS.cur], n = Array.from(FUR.items.values()).filter(x => GRP(x.zone) === GRP(ZS.cur)).length;
-    const sig = JSON.stringify([FARR.cat, G && [G.k, G.c], it && [it.id, it.c, it.r], ZS.cur, n, FARR.undo.length, FARR.resetT > Date.now() - 4000]);
+    const sig = JSON.stringify([FARR.cat, G && [G.k, G.c], it && [it.id, it.c, it.r], ZS.cur, n, FARR.undo.length, FARR.resetT > Date.now() - 4000, FARR.clearT > Date.now() - 4000]);
     if (sig === FARR.sig) return; FARR.sig = sig;
     let h = '<div class="arrh"><b>🛋️ Arrange</b><span>' + esc(here ? here.name : '') + ' · ' + n + (n === 1 ? ' piece' : ' pieces') + '</span><button data-ar="close" title="Done (Esc)" aria-label="Done">✕</button></div>';
     h += '<div class="arrtabs">' + FCAT.map(c => '<button data-ar="cat" data-v="' + c[0] + '" class="' + (c[0] === FARR.cat ? 'on' : '') + '" title="' + c[2] + '">' + c[1] + '</button>').join('') + '</div>';
-    h += '<div class="arrcat">' + esc((FCAT.find(c => c[0] === FARR.cat) || FCAT[0])[2]) + '</div><div class="arrgrid">' + Object.keys(FC).filter(k => FC[k].cat === FARR.cat).map(k => '<button data-ar="pick" data-v="' + k + '" class="' + (G && G.k === k ? 'on' : '') + '" title="' + esc(FC[k].n) + '"><span>' + FC[k].e + '</span><i>' + esc(FC[k].n) + '</i></button>').join('') + '</div>';
+    h += '<div class="arrcat">' + esc((FCAT.find(c => c[0] === FARR.cat) || FCAT[0])[2]) + '</div>';
+    let thK = [];
+    if (FARR.cat === 'built') {
+      if (SCN.rooms.indexOf(FARR.broom) < 0) FARR.broom = SCN.rooms.indexOf(ZS.cur) > -1 ? ZS.cur : SCN.rooms[0];
+      h += '<div class="arrrooms">' + SCN.rooms.map(z => '<button data-ar="broom" data-v="' + z + '" class="' + (z === FARR.broom ? 'on' : '') + '">' + esc((ZBY[z] && (ZBY[z].short || ZBY[z].name)) || z) + '</button>').join('') + '</div>';
+      const L = SCN.list.filter(D => D.rep && !D.lock && D.room === FARR.broom); thK = L.map(D => D.k);
+      h += '<div class="arrgrid bi">' + (L.length ? L.map(D => '<button data-ar="pick" data-v="' + D.k + '" class="' + (G && G.k === D.k ? 'on' : '') + '" title="' + esc(D.n) + (D.same > 1 ? ' (' + D.same + ' in the room)' : '') + '"><img data-th="' + D.k + '" alt=""' + (SCN.th[D.k] ? ' src="' + SCN.th[D.k] + '"' : ' hidden') + '><span' + (SCN.th[D.k] ? ' hidden' : '') + '>' + D.e + '</span><i>' + esc(D.n) + (D.same > 1 ? ' ×' + D.same : '') + '</i></button>').join('') : '<div class="arrtip">Nothing here.</div>') + '</div>';
+    } else h += '<div class="arrgrid">' + Object.keys(FC).filter(k => FC[k].cat === FARR.cat).map(k => '<button data-ar="pick" data-v="' + k + '" class="' + (G && G.k === k ? 'on' : '') + '" title="' + esc(FC[k].n) + '"><span>' + FC[k].e + '</span><i>' + esc(FC[k].n) + '</i></button>').join('') + '</div>';
     const cur = G ? { k: G.k, c: G.c } : it;
     if (cur) {
       const D = FC[cur.k];
       h += '<div class="arrsel"><div class="arrsn">' + D.e + ' <b>' + esc(D.n) + '</b>' + (G ? '<em>placing</em>' : '') + '</div>';
-      h += '<div class="arrsw">' + D.cols.map((c, i) => '<button data-ar="cset" data-v="' + i + '" class="' + (i === (cur.c % D.cols.length) ? 'on' : '') + '" style="background:' + arrHex(c) + '" title="Colour ' + (i + 1) + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div>';
-      h += '<div class="arrtools"><button data-ar="rotl" title="Turn left">⟲</button><button data-ar="rotr" title="Turn right (R)">⟳</button>' + (G ? '<button data-ar="cancel" title="Esc">✕ Cancel</button>' : '<button data-ar="dup" title="Copy">📋 Copy</button><button data-ar="del" class="bad" title="Remove (Del)">🗑️ Remove</button>') + '</div>';
+      if (D.bi) h += '<div class="arrtip">' + (G ? 'A copy of a piece the office was built with.' : D.lock ? '🔒 Part of the ' + (D.room === 'court' ? 'basketball court' : 'swimming pool') + ', so it stays where it is. You can copy it.' : 'Built into the office. Move it, turn it, copy it or remove it. 🏠 Reset puts it back.') + '</div>';
+      else h += '<div class="arrsw">' + D.cols.map((c, i) => '<button data-ar="cset" data-v="' + i + '" class="' + (i === (cur.c % D.cols.length) ? 'on' : '') + '" style="background:' + arrHex(c) + '" title="Colour ' + (i + 1) + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div>';
+      h += '<div class="arrtools">' + (!G && D.lock ? '' : '<button data-ar="rotl" title="Turn left">⟲</button><button data-ar="rotr" title="Turn right (R)">⟳</button>') + (G ? '<button data-ar="cancel" title="Esc">✕ Cancel</button>' : '<button data-ar="dup" title="Copy">📋 Copy</button>' + (D.lock ? '' : '<button data-ar="del" class="bad" title="Remove (Del)">🗑️ Remove</button>')) + '</div>';
       h += '<div class="arrtip">' + (G ? 'Click the floor to put it down. Hold Shift to place more than one. Green means it fits.' : 'Drag it to move it. R turns it, Del removes it, Esc deselects it.') + '</div></div>';
     } else h += '<div class="arrtip">Pick a piece above, then click the floor to place it. Click a piece in the room to pick it up, or drag it to move it.</div>';
-    h += '<div class="arrfoot"><button data-ar="undo"' + (FARR.undo.length ? '' : ' disabled') + '>↩ Undo</button><button data-ar="reset" class="' + (FARR.resetT > Date.now() - 4000 ? 'warn' : '') + '">' + (FARR.resetT > Date.now() - 4000 ? '⚠️ Press again' : '🏠 Reset room') + '</button><button data-ar="close" class="ok">✓ Done</button></div>';
+    const clr = FARR.clearT > Date.now() - 4000, rst = FARR.resetT > Date.now() - 4000;
+    h += '<div class="arrfoot"><button data-ar="undo"' + (FARR.undo.length ? '' : ' disabled') + ' title="Undo (Ctrl+Z)">↩ Undo</button>' + (PB.kind === 'empty' ? '' : '<button data-ar="reset" class="' + (rst ? 'warn' : '') + '" title="Put back the room’s original furniture">' + (rst ? '⚠️ Again' : '🏠 Reset') + '</button>') + '<button data-ar="clear" class="' + (clr ? 'warn' : '') + '" title="Remove every piece in this room">' + (clr ? '⚠️ Again' : '🧹 Clear room') + '</button><button data-ar="close" class="ok">✓ Done</button></div>';
     arrBox.innerHTML = h;
+    if (thK.length) scnThumbs(thK);
   }
   arrBox.addEventListener('click', e => {
     const b = e.target.closest('[data-ar]'); if (!b || b.disabled) return; const a = b.dataset.ar, v = b.dataset.v;
     if (a === 'close') arrToggle(false);
     else if (a === 'cat') { FARR.cat = v; arrRender(); }
+    else if (a === 'broom') { FARR.broom = v; FARR.sig = ''; arrRender(); }
     else if (a === 'pick') { if (FARR.ghost && FARR.ghost.k === v) { arrGhostOff(); arrRender(); } else arrPick(v); }
     else if (a === 'cancel') { arrGhostOff(); arrRender(); }
     else if (a === 'rotl' || a === 'rotr') { const da = (a === 'rotl' ? -1 : 1) * Math.PI / 4; if (FARR.ghost) { FARR.ghost.r += da; FARR.gr = FARR.ghost.r; if (FARR.ghost.has) arrGhostAt(FARR.ghost.x, FARR.ghost.z); } else arrTurn(FARR.sel, da); }
@@ -21148,12 +21371,14 @@ function main(){
     else if (a === 'del') arrDel(FARR.sel);
     else if (a === 'undo') arrUndo();
     else if (a === 'reset') arrReset();
+    else if (a === 'clear') arrClear();
   });
   // pointer handling while arranging (called first by the 3D view's own handlers; true means "handled here")
   function arrDown(e) {
     if (e.button === 2 || e.altKey || e.button === 1) return false;   // right-drag still turns the camera
     if (FARR.ghost) return false;
     arrRay(e); const it = arrHit(); if (!it) return false;
+    if (FC[it.k].lock) { arrSelect(it); return true; }
     const p = ray.ray.intersectPlane(floorPlane, hitPt);
     FARR.drag = { it: it, sx: e.clientX, sy: e.clientY, ox: p ? it.x - p.x : 0, oz: p ? it.z - p.z : 0, x: it.x, z: it.z, moved: false, ok: true };
     if (FARR.sel !== it) arrSelect(it);
@@ -21166,7 +21391,7 @@ function main(){
       if (!D.moved && Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < 5) return true;
       D.moved = true; arrRay(e); const p = ray.ray.intersectPlane(floorPlane, hitPt); if (!p) return true;
       D.x = arrSnap(p.x + D.ox); D.z = arrSnap(p.z + D.oz); D.ok = arrOk(D.it.k, D.x, D.z, D.it.r);
-      D.it.g.position.set(D.x, 0, D.z); FARR.hi = arrMark(D.it.k, D.x, D.z, D.it.r, D.ok ? 0xffd23f : 0xff4d4d, FARR.hi);
+      arrShow(D.it, D.x, D.z); FARR.hi = arrMark(D.it.k, D.x, D.z, D.it.r, D.ok ? 0xffd23f : 0xff4d4d, FARR.hi);
       return true;
     }
     if (FARR.ghost) { arrRay(e); const p = ray.ray.intersectPlane(floorPlane, hitPt); if (p && GRP(zoneAt(p.x, p.z)) === GRP(ZS.cur)) arrGhostAt(p.x, p.z); else if (FARR.ghost.g) { FARR.ghost.g.visible = false; if (FARR.ghost.m) FARR.ghost.m.visible = false; FARR.ghost.has = false; } }
@@ -21176,7 +21401,7 @@ function main(){
     const D = FARR.drag;
     if (D) { FARR.drag = null; const it = D.it;
       if (D.moved && D.ok && (D.x !== it.x || D.z !== it.z)) arrDo(it.id, Object.assign(arrState(it), { x: D.x, z: D.z }));
-      else { if (D.moved && !D.ok) toast('🛋️ It can’t go there. Keep it inside the room and away from the doors.'); it.g.position.set(it.x, 0, it.z); arrSelect(it); }
+      else { if (D.moved && !D.ok) toast('🛋️ It can’t go there. Keep it inside the room and away from the doors.'); arrShow(it, it.x, it.z); arrSelect(it); }
       return true; }
     if (!small) return false;
     const G = FARR.ghost;
@@ -21219,6 +21444,7 @@ function main(){
     if (m.op === 'set' && m.id && m.it) { FUR.ov[m.id] = m.it; furPut(m.id, m.it); }
     else if (m.op === 'del' && m.id) { if (/^u/.test(m.id)) delete FUR.ov[m.id]; else FUR.ov[m.id] = null; const it = FUR.items.get(m.id); if (it) furRemove(it); }
     else if (m.op === 'reset' && Array.isArray(m.ids)) { m.ids.forEach(id => delete FUR.ov[id]); furApplyAll(FUR.ov); }
+    else if (m.op === 'clear' && Array.isArray(m.ids)) { m.ids.forEach(id => { if (/^u/.test(id)) delete FUR.ov[id]; else FUR.ov[id] = null; }); furApplyAll(FUR.ov); const w = peerW(m.from); post(null, '🧹 ' + (w ? w.name : 'Someone') + ' cleared the room to start decorating again'); }
     if (m.rev) FUR.rev = +m.rev; furSave(); FARR.sig = ''; arrRender();
   }
   function furWelcome(f) {
@@ -21228,9 +21454,9 @@ function main(){
   }
 
   // ================= 🌐 servers: switch between the Virtual Office, the PBB house and any server people added =================
-  const SRV = { open: false, sel: null, list: [], counts: {}, adding: false, addWorld: 'pbb', t: 0, sig: '', busy: false };
+  const SRV = { open: false, sel: null, list: [], counts: {}, adding: false, addWorld: 'empty', t: 0, sig: '', busy: false };
   const SRV_KEY = 'virtualOffice.servers', SRV_MINE = 'virtualOffice.serverKeys';
-  if (!/^(pbb|vo-)/.test(WROOM)) { try { localStorage.setItem('virtualOffice.officeRoom', WROOM); } catch (e) {} }
+  if (!/^(pbb|vo-|es-)/.test(WROOM)) { try { localStorage.setItem('virtualOffice.officeRoom', WROOM); } catch (e) {} }
   const officeRoom = () => { if (WORLD === 'office' && !/^vo-/.test(WROOM)) return WROOM; try { return localStorage.getItem('virtualOffice.officeRoom') || 'lobby'; } catch (e) { return 'lobby'; } };
   const srvMine = () => { try { const o = JSON.parse(localStorage.getItem(SRV_MINE) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
   function srvCache(list) { if (list) { try { localStorage.setItem(SRV_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {} return list; } try { const a = JSON.parse(localStorage.getItem(SRV_KEY) || '[]'); return Array.isArray(a) ? a.filter(s => s && typeof s.room === 'string' && typeof s.name === 'string') : []; } catch (e) { return []; } }
@@ -21239,7 +21465,8 @@ function main(){
     const b = [{ room: officeRoom(), name: 'Virtual Office', world: 'office', e: '🏢', c: '#3b82f6', builtin: true, d: 'The office: desks, the Harbour meeting room, the hallway, the town hall, games, the pool, the bar, the gym and the beach.' },
       { room: 'pbb', name: 'PBB House', world: 'pbb', e: '🏠', c: '#e8590c', builtin: true, d: 'A Pinoy Big Brother–style house: living room, kitchen & dining, bedroom, bathroom, confession room, garden with a pool, activity area, gym, storage room and the eviction stage.' }];
     const mine = srvMine();
-    return b.concat(SRV.list.filter(s => s.room !== 'pbb' && s.room !== b[0].room).map(s => ({ room: s.room, name: s.name, world: s.world === 'pbb' ? 'pbb' : 'office', e: s.world === 'pbb' ? '🏠' : '🏢', c: s.world === 'pbb' ? '#f59f00' : '#4dabf7', by: s.by, mine: !!mine[s.room], d: (s.world === 'pbb' ? 'A copy of the PBB house' : 'A copy of the Virtual Office') + (s.by ? ', added by ' + s.by : '') + '. Its furniture, chat and people are its own.' })));
+    const WK = { pbb: ['🏠', '#f59f00', 'A copy of the PBB house'], office: ['🏢', '#4dabf7', 'A copy of the Virtual Office'], empty: ['⬜', '#94d82d', 'An empty space to decorate from scratch'] };
+    return b.concat(SRV.list.filter(s => s.room !== 'pbb' && s.room !== b[0].room).map(s => { const wk = WK[s.world] ? s.world : 'office', K = WK[wk]; return { room: s.room, name: s.name, world: wk, e: K[0], c: K[1], by: s.by, mine: !!mine[s.room], d: K[2] + (s.by ? ', added by ' + s.by : '') + '. Its furniture, chat and people are its own.' }; }));
   }
   const srvCur = () => srvAll().find(s => s.room === WROOM) || null;
   function srvUrl(room) { const q = new URLSearchParams(location.search); q.set('room', room); const base = (location.origin && location.origin !== 'null' ? location.origin + location.pathname : String(location.href || '').split('?')[0]); return base + '?' + q.toString(); }
@@ -21254,12 +21481,13 @@ function main(){
     const sig = JSON.stringify([SRV.sel, SRV.adding, SRV.addWorld, all.map(s => [s.room, s.name, srvCount(s.room)]), SRV.busy]); if (sig === SRV.sig) return; SRV.sig = sig;
     const tot = all.reduce((a, s) => a + (srvCount(s.room) || 0), 0); $('srvTot').textContent = '👤 ' + tot + ' online · ' + all.length + ' servers';
     $('srvL').innerHTML = all.map(s => { const n = srvCount(s.room), here = s.room === WROOM;
-      return '<button class="rmr' + (!SRV.adding && s.room === sel.room ? ' sel' : '') + '" data-sv="sel" data-v="' + esc(s.room) + '" role="option"><span class="rmt" style="--c:' + s.c + '">' + s.e + '</span><span class="rmn"><b>' + esc(s.name) + '</b><i>' + (here ? '📍 You’re here' : s.builtin ? (s.world === 'pbb' ? 'The PBB house' : 'The main office') : (s.world === 'pbb' ? 'PBB house' : 'Office') + (s.by ? ' · by ' + esc(s.by) : '')) + '</i></span><span class="rmc' + (n ? ' on' : '') + '">👤 ' + (n == null ? '–' : n) + '</span></button>'; }).join('') +
-      '<button class="rmr srvadd' + (SRV.adding ? ' sel' : '') + '" data-sv="add"><span class="rmt" style="--c:#868e96">➕</span><span class="rmn"><b>Add server</b><i>Make a new copy of the office or the PBB house</i></span></button>';
+      return '<button class="rmr' + (!SRV.adding && s.room === sel.room ? ' sel' : '') + '" data-sv="sel" data-v="' + esc(s.room) + '" role="option"><span class="rmt" style="--c:' + s.c + '">' + s.e + '</span><span class="rmn"><b>' + esc(s.name) + '</b><i>' + (here ? '📍 You’re here' : s.builtin ? (s.world === 'pbb' ? 'The PBB house' : 'The main office') : ({ pbb: 'PBB house', empty: 'Empty space', office: 'Office' }[s.world] || 'Office') + (s.by ? ' · by ' + esc(s.by) : '')) + '</i></span><span class="rmc' + (n ? ' on' : '') + '">👤 ' + (n == null ? '–' : n) + '</span></button>'; }).join('') +
+      '<button class="rmr srvadd' + (SRV.adding ? ' sel' : '') + '" data-sv="add"><span class="rmt" style="--c:#868e96">➕</span><span class="rmn"><b>Add server</b><i>An empty space, or a copy of the office or the PBB house</i></span></button>';
     if (SRV.adding) {
       $('srvD').innerHTML = '<div class="rmdn">➕ Add a server</div><div class="rmdd">A server is its own copy of a world, with its own people, chat and furniture. Everyone sees the servers you add.</div>' +
         '<label class="srvl">Name<input id="srvName" maxlength="30" placeholder="e.g. Team Bardagulan" autocomplete="off"></label>' +
-        '<div class="rmwl">Build it as</div><div class="srvw"><button data-sv="w" data-v="pbb" class="' + (SRV.addWorld === 'pbb' ? 'on' : '') + '">🏠 PBB House</button><button data-sv="w" data-v="office" class="' + (SRV.addWorld === 'office' ? 'on' : '') + '">🏢 Office</button></div>' +
+        '<div class="rmwl">Build it as</div><div class="srvw"><button data-sv="w" data-v="empty" class="' + (SRV.addWorld === 'empty' ? 'on' : '') + '">⬜ Empty space</button><button data-sv="w" data-v="pbb" class="' + (SRV.addWorld === 'pbb' ? 'on' : '') + '">🏠 PBB House</button><button data-sv="w" data-v="office" class="' + (SRV.addWorld === 'office' ? 'on' : '') + '">🏢 Office</button></div>' +
+        '<div class="rmdd">' + ({ empty: '⬜ A big empty floor with nothing on it. Use 🛋️ Arrange to build your own rooms with walls, floors and furniture.', pbb: '🏠 The full PBB house, ready to use. Every piece can be moved, or cleared to start over.', office: '🏢 A copy of the Virtual Office. Add your own pieces with 🛋️ Arrange.' }[SRV.addWorld] || '') + '</div>' +
         '<button class="rmgo" data-sv="create"' + (SRV.busy ? ' disabled' : '') + '>' + (SRV.busy ? 'Creating…' : '✨ Create and join') + '</button><div class="rmdd" id="srvErr"></div>';
       const ni = $('srvName'); if (ni) { ni.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') srvCreate(); }); setTimeout(() => { try { ni.focus(); } catch (er) {} }, 20); }
       return;
@@ -21283,7 +21511,7 @@ function main(){
     const ni = $('srvName'), name = ni ? ni.value.replace(/[<>]/g, '').trim().slice(0, 30) : '', err = $('srvErr');
     if (name.length < 2) { if (err) err.textContent = '⚠️ Give it a name (at least 2 letters).'; return; }
     if (srvAll().some(s => s.name.toLowerCase() === name.toLowerCase())) { if (err) err.textContent = '⚠️ There’s already a server with that name.'; return; }
-    const world = SRV.addWorld === 'office' ? 'office' : 'pbb', room = (world === 'pbb' ? 'pbb-' : 'vo-') + srvSlug(name) + '-' + Math.random().toString(36).slice(2, 6);
+    const world = SRV.addWorld === 'office' ? 'office' : SRV.addWorld === 'empty' ? 'empty' : 'pbb', room = ({ pbb: 'pbb-', empty: 'es-', office: 'vo-' }[world]) + srvSlug(name) + '-' + Math.random().toString(36).slice(2, 6);
     const key = Math.random().toString(36).slice(2) + Date.now().toString(36);
     const mine = srvMine(); mine[room] = key; try { localStorage.setItem(SRV_MINE, JSON.stringify(mine)); } catch (e) {}
     const entry = { id: room, room: room, name: name, world: world, by: me.name || '', ts: Date.now() };
@@ -21334,6 +21562,7 @@ function main(){
     if (FUR.anchT) furAnchors();
     arrTick(); srvTick(dt);
     if (!PB.on) return;
+    if (PB.kind === 'empty' && !PB.told && !setupOpen) { PB.told = true; setTimeout(() => { if (!FUR.items.size) toast('⬜ This is an empty space. Press 🛋️ Arrange (F) to build: walls, floors and furniture are all in there.'); }, 1500); }
     PB.t = (PB.t || 0) + dt; if (PB.t < 0.5) return; PB.t = 0;
     pbClockDraw();
     const s = me.at;
@@ -21341,8 +21570,8 @@ function main(){
     else PB.kuya = false;
   }
   function pbSpot(w, place) {
-    const zone = { meeting: 'pb_task', lounge: 'pb_garden', kitchen: 'pb_kitchen' }[place] || 'pb_sala';
-    if (w === me && zone === 'pb_sala') { const c = PB.by.sala, p = NAVG.snap(c.cx + (Math.random() - 0.5) * 3, 2 + Math.random() * 2); return { area: 'free', pos: p, anchor: p.slice(), via: [], face: Math.PI * 0.25, sit: 0, by: null }; }
+    const zone = PB.kind === 'empty' ? PB.home.id : { meeting: 'pb_task', lounge: 'pb_garden', kitchen: 'pb_kitchen' }[place] || 'pb_sala';
+    if (w === me && zone === PB.home.id) { const c = PB.home, p = NAVG.snap(c.cx + (Math.random() - 0.5) * 3, (PB.kind === 'empty' ? -1 : 2) + Math.random() * 2); return { area: 'free', pos: p, anchor: p.slice(), via: [], face: Math.PI * 0.25, sit: 0, by: null }; }
     const free = SPOTS.xtra.filter(o => o.fur && o.fur.zone === zone && !o.lie && o.sit > 0.05 && (!o.by || o.by === w.id));
     if (free.length) return free.find(o => o === w.res) || rnd(free);
     const r = PB.by[zone.slice(3)], p = NAVG.snap(r.cx + (Math.random() - 0.5) * 6, r.cz + (Math.random() - 0.5) * 4);
@@ -21490,7 +21719,8 @@ function main(){
     ['gym', '💪', 'Gym', '#22c55e', 'Treadmills, bikes, weights, a boxing ring and yoga mats.'],
     ['beach', '🏖️', 'Beach', '#14b8a6', 'Sand, the sea, a tiki bar, a bonfire and a lifeguard tower.']
   ];
-  if (PB.on) ROOM_LIST.splice(0, ROOM_LIST.length,
+  if (PB.kind === 'empty') ROOM_LIST.splice(0, ROOM_LIST.length, ['pb_lot', '⬜', 'Empty space', '#94d82d', 'An empty floor to build on. Press 🛋️ Arrange to add walls, floors and furniture.']);
+  else if (PB.on) ROOM_LIST.splice(0, ROOM_LIST.length,
     ['pb_sala', '🛋️', 'Living room', '#e8590c', 'The heart of the house: big sofas, the house TV, the house clock and a door to every room.'],
     ['pb_kitchen', '🍳', 'Kitchen & dining', '#2f9e44', 'A long table for everyone, counters, a stove, two fridges and an island with stools.'],
     ['pb_bed', '🛏️', 'Bedroom', '#7048e8', '16 beds: boys on one side, girls on the other, with wardrobes, lockers and a dresser.'],

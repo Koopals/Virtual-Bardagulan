@@ -85,6 +85,19 @@ A pixel-hotel style virtual office that runs in the browser. Real people open th
 - **Rooms:** add `?room=yourteam` to the link to get a separate office. Use the **🔗 Copy invite link** button.
 
 
+
+### 🏗️ Every built-in piece can be moved or removed, and 🎤 Lectern
+- In the office and all its rooms, **everything the office was built with is now an Arrange piece**: desks and desk pods, chairs, sofas, beds, tables, shelves, gym machines, game tables, plants, the Christmas tree and decorations. Drag to move, R to turn, Del to remove, 📋 Copy, ↩ Undo, 🏠 Reset brings the originals back. Everyone sees the same changes.
+- Seats, desks, beds, drink spots and the town hall podium move with their furniture. If your desk is removed you sit somewhere else.
+- **🏗️ Built-in** tab in Arrange: pick a room, then any of its pieces (with a picture) to place a copy. Works in every server, including empty spaces and the PBB House.
+- Walls, floors, doors and ceiling lights stay. The basketball hoop and the pieces in the swimming pool are 🔒 fixed because their games use them, but you can still copy them.
+- New **🎤 Lectern** in the 💼 Office group.
+
+### ⬜ Empty space servers and 🧹 Clear room
+- **🌐 Servers → ➕ Add server → Build it as ⬜ Empty space** (now the default): a big empty floor with nothing on it. Rooms called `es-…` are empty spaces.
+- Build with **🛋️ Arrange (F)**: the 🧱 Walls & floors group now has **4×4 floor tiles** (wood, tile, grass, concrete) plus walls, glass walls, doorways and carpets; every other group (office, home, garden…) works too.
+- **🧹 Clear room** (Arrange footer, press twice): removes every piece in the room you're in, for everyone, so you can start decorating over. Works in every server. In the PBB house and office, **🏠 Reset** still brings the original furniture back.
+
 ## Latest changes
 - **✝️ Priest and holy water:**
   - A new **Priest** look (Customize → Characters) and a **Priest Cassock** top (Everyday & work). The cassock has a collar tab and a purple stole, and comes in black or a white sotana (pick the colour).
