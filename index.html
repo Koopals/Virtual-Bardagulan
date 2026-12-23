@@ -4396,6 +4396,8 @@ input:focus,select:focus{outline:2px solid var(--page-accent);outline-offset:-1p
 #stage canvas{display:block;outline:none}
 #bubbles{pointer-events:none;overflow:hidden}
 
+/* 📷 camera boxes above heads */
+.camb{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:auto;cursor:pointer;width:112px;height:84px;border-radius:14px;overflow:hidden;background:#0f1220;border:3px solid var(--c,#4dabf7);box-shadow:0 6px 16px rgba(8,10,24,.45);transition:width .15s,height .15s} .camb.big{width:256px;height:192px} .camb video,.camb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0f1220} .camb.me video{transform:scaleX(-1)} .camb .cw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#cfd3e6;font-size:11px;font-weight:700;padding:4px} body.habbo .camb{border:2px solid #111;border-radius:8px;box-shadow:0 0 0 2px var(--c,#4dabf7),0 4px 0 rgba(0,0,0,.35)} .camrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0} .camrow .camshow{font-size:12px;display:flex;align-items:center;gap:4px;color:var(--color-text-secondary)} #camBtn.on{background:#2f9e44;color:#fff}
 /* head bubbles */
 .bub{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:6px;background:#171b2d;color:#f4f5fb;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px 6px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 50%,transparent),0 6px 16px rgba(8,10,24,.35);user-select:none}
 .bub::before{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#171b2d;border-bottom:0}
@@ -5232,7 +5234,7 @@ body.habbo .rxpk{border:2px solid #111;border-radius:8px}
 
 <nav class="topbar" id="topbar" aria-label="Menus">
   <button class="tb tbme" data-dd="me" title="You: status, mic and actions" aria-haspopup="true" aria-expanded="false"><span class="tbav" id="tbAv">?</span><span class="tbst" id="tbSt">💻</span></button>
-  <button class="tb" id="tbMic" title="Mic (M)" aria-pressed="false">🎤<span class="tbslash"></span></button>
+  <button class="tb" id="tbMic" title="Mic (M)" aria-pressed="false">🎤<span class="tbslash"></span></button>   <button class="tb" id="tbCam" title="Camera (V)" aria-pressed="false">📷<span class="tbslash"></span></button>
   <button class="tb" id="tbSrv" title="Servers" aria-haspopup="dialog">🌐</button>   <button class="tb" id="tbRooms" title="Rooms" aria-haspopup="dialog">🚪</button>   <button class="tb" id="tbArr" title="Arrange furniture (F)" aria-pressed="false">🛋️</button>
   <button class="tb" data-dd="team" title="Team" aria-haspopup="true" aria-expanded="false">👥<span class="rdot" id="bTeam" hidden></span></button>
   <button class="tb" data-dd="tasks" title="Tasks" aria-haspopup="true" aria-expanded="false">✅<span class="rdot" id="bTasks" hidden></span></button>
@@ -5257,7 +5259,7 @@ body.habbo .rxpk{border:2px solid #111;border-radius:8px}
     <div class="micsel"><label for="micDev">🎙️ Microphone</label><select id="micDev" aria-label="Microphone"><option value="">System default</option></select></div>
     <div class="micnote" id="micNote"></div>
     <div class="micsel"><label for="spkDev">🔈 Speaker</label><select id="spkDev" aria-label="Speaker"><option value="">System default</option></select></div>
-    <div class="micnote" id="spkNote"></div>
+    <div class="micnote" id="spkNote"></div>     <div class="micsel"><label for="camDev">📷 Camera</label><select id="camDev" aria-label="Camera"><option value="">System default</option></select></div>     <div class="camrow"><button id="camBtn" class="ic off" aria-pressed="false" title="Camera (V)">📷 Camera off</button><label class="camshow"><input type="checkbox" id="camShow" checked> Show others’ cameras</label></div>
     <div class="vlist" id="vList"></div>
     <div class="emo" id="emoBar"></div>
   </div>
@@ -13179,7 +13181,7 @@ function main(){
       netStatus('on');
     } else if (m.t === 'leave') {
       const w = peerW(m.id); if (w) post(null, w.name + ' left the office');
-      closeVPeer(String(m.id)); gamesPeerLeft(String(m.id)); billPeerLeft(String(m.id)); arcPeerLeft(String(m.id)); thPeerLeft(String(m.id)); callPeerLeft(String(m.id)); removePeer(m.id); netStatus('on');
+      closeVPeer(String(m.id)); try { wcPeerLeft(String(m.id)); } catch (e) {} gamesPeerLeft(String(m.id)); billPeerLeft(String(m.id)); arcPeerLeft(String(m.id)); thPeerLeft(String(m.id)); callPeerLeft(String(m.id)); removePeer(m.id); netStatus('on');
     } else if (m.t === 'state') { const w = peerW(m.id); if (w) applyPatch(w, m.patch); }
     else if (m.t === 'chat') { const w = peerW(m.from); if (w && m.text) post(w.id, String(m.text).slice(0, 300), { net: true, to: m.to ? 'me' : null, voice: !!m.voice, priv: !!m.priv, mid: m.mid ? String(m.mid).slice(0, 24) : null, re: reIn(m.re) }); }
     else if (m.t === 'hist') histNet(m);
@@ -13193,7 +13195,7 @@ function main(){
     else if (m.t === 'snap') thSnapIn(m.d);
     else if (m.t === 'tha') thsIn(m.d);
     else if (m.t === 'ev') { const w0 = peerW(m.from); hush(w0, () => netEvent(w0, m)); }
-    else if (m.t === 'rtc') { if (m.data && m.data.scr) thRtc(String(m.from || ''), m.data); else if (m.data && m.data.ss) ssRtc(String(m.from || ''), m.data); else onRtc(String(m.from || ''), m.data); }
+    else if (m.t === 'rtc') { if (m.data && m.data.scr) thRtc(String(m.from || ''), m.data); else if (m.data && m.data.ss) ssRtc(String(m.from || ''), m.data); else if (m.data && m.data.cam) wcRtc(String(m.from || ''), m.data); else onRtc(String(m.from || ''), m.data); }
     else if (m.t === 'token' && m.token) saveToken(String(m.token));
     else if (m.t === 'auth') onAuth(m);
     else if (m.t === 'locked') {
@@ -13222,6 +13224,7 @@ function main(){
   }
   function removePeer(id) {
     const w = peerW(id); if (!w) return;
+    try { wcFree(w); } catch (e) {}
     if (w.res && w.res.by === w.id) w.res.by = null;
     if (w.at && w.at.scr && w.at.type === 'desk') w.at.scr.material = offMat;
     const set = new Set(); w.v.root.traverse(o => set.add(o));
@@ -13799,6 +13802,196 @@ function main(){
     if (CALL.id) { toast('🖥️ You’re in a talk with ' + namesOf(mates(CALL.id)) + '. Share your screen there, or leave it first.'); return; }
     SS.after = id; if (CALL.out !== id) callAsk(id); toast('🖥️ When ' + w.name + ' accepts the talk, pick the screen or window to share.');
   }
+
+  // ================= 📷 cameras: your live camera shows in a box on top of your character's head =================
+  // Turn it on with 📷 (top bar), V, or the You menu. Everyone in the same room sees it above your name tag (up to 12 people
+  // at a time, nearest first). Video goes straight between computers; when a direct link can't be made, small pictures
+  // (about 1.5 a second) go through the server instead. Only the picture is sent: your voice still uses the mic.
+  const WCAM = { local: null, dev: '', pcs: new Map(), inc: new Map(), nope: new Set(), show: true, MAX: 12, t: 0, picT: 0, cv: null, busy: false };
+  const WCDEV_KEY = 'virtualOffice.camDev', WCSHOW_KEY = 'virtualOffice.camShow';
+  try { WCAM.dev = localStorage.getItem(WCDEV_KEY) || ''; WCAM.show = localStorage.getItem(WCSHOW_KEY) !== '0'; } catch (e) {}
+  const wcMd = () => (typeof navigator !== 'undefined' && navigator.mediaDevices) || null;
+  function wcVisible(w) {
+    if (!w || !w.camEl) return false;
+    if (w === me) return !!WCAM.local;
+    const I = WCAM.inc.get(String(w.netId || '')); return !!(WCAM.show && I && (I.live || I.pic));
+  }
+  function wcBox(w) {   // the box above someone's head (made the first time it's needed)
+    if (w.camEl) return w.camEl;
+    const el = document.createElement('div'); el.className = 'camb' + (w === me ? ' me' : ''); el.style.display = 'none';
+    el.innerHTML = '<video autoplay playsinline muted></video><img alt="" hidden><div class="cw" hidden></div>';
+    el.addEventListener('click', e => { if (e && e.stopPropagation) e.stopPropagation(); el.classList.toggle('big'); });
+    el.title = (w === me ? 'Your camera' : w.name + '’s camera') + ' · click to make it bigger or smaller';
+    bubLayer.appendChild(el); w.camEl = el; w._bhK = null; return el;
+  }
+  const wcVid = w => wcBox(w).querySelector('video'), wcImg = w => wcBox(w).querySelector('img'), wcMsg = w => wcBox(w).querySelector('.cw');
+  function wcFree(w) { if (!w || !w.camEl) return; try { wcVid(w).srcObject = null; } catch (e) {} if (w.camEl.parentNode) w.camEl.parentNode.removeChild(w.camEl); w.camEl = null; }
+  function wcUI() {
+    const on = !!WCAM.local, b = $('tbCam');
+    if (b) { b.classList.toggle('live', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Camera on (V)' : 'Camera off (V)'; }
+    const c = document.getElementById('camBtn'); if (c) { c.textContent = on ? '📷 Camera on' : '📷 Camera off'; c.classList.toggle('on', on); c.classList.toggle('off', !on); c.setAttribute('aria-pressed', String(on)); }
+    const sh = document.getElementById('camShow'); if (sh) sh.checked = WCAM.show;
+  }
+  async function wcGet(dev) {
+    const v = { width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 15, max: 20 } };
+    if (dev) v.deviceId = { exact: dev }; else v.facingMode = 'user';
+    try { return await wcMd().getUserMedia({ video: v, audio: false }); }
+    catch (e) { if (dev && e && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) { WCAM.dev = ''; try { localStorage.setItem(WCDEV_KEY, ''); } catch (er) {} return wcGet(''); } throw e; }
+  }
+  async function wcStart() {
+    if (WCAM.local || WCAM.busy) return;
+    const md = wcMd(); if (!md || typeof md.getUserMedia !== 'function') { toast('📷 This browser can’t use a camera. Use Chrome or Edge, and open the office from its https address.'); return; }
+    WCAM.busy = true; let st;
+    try { st = await wcGet(WCAM.dev); }
+    catch (e) { WCAM.busy = false; const n = e && e.name;
+      toast(n === 'NotAllowedError' ? '📷 The camera was blocked. Click the camera icon in the address bar and choose Allow, then try again.' : n === 'NotFoundError' ? '📷 No camera was found on this computer.' : n === 'NotReadableError' ? '📷 Another app (Teams, Zoom…) is using the camera. Close it there and try again.' : '📷 Couldn’t start the camera (' + (n || 'error') + ').'); return; }
+    WCAM.busy = false;
+    const vt = st && st.getVideoTracks()[0]; if (!vt) { try { st.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
+    WCAM.local = st; if (vt.addEventListener) vt.addEventListener('ended', () => { if (WCAM.local === st) { wcStop(true); toast('📷 Your camera was disconnected.'); } });
+    const v = wcVid(me); v.srcObject = st; try { const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    WCAM.t = 9; wcTick(0);
+    toast(ONLINE && NET.on ? '📷 Your camera is on. People in the same room see it above your head. Press V or 📷 to turn it off.' : '📷 Your camera is on. In the online office, people in the same room see it above your head.');
+    wcUI(); wcList();
+  }
+  function wcStop(quiet) {
+    const st = WCAM.local; WCAM.local = null;
+    if (st) { try { st.getTracks().forEach(t => t.stop()); } catch (e) {} }
+    WCAM.pcs.forEach((o, id) => { try { o.pc.close(); } catch (e) {} if (NET.on) netSend({ t: 'rtc', to: id, data: { cam: 1, type: 'stop', sdp: '' } }); });
+    WCAM.pcs.clear();
+    if (me.camEl) { try { wcVid(me).srcObject = null; } catch (e) {} me.camEl.style.display = 'none'; }
+    if (st && !quiet) toast('📷 Your camera is off.');
+    wcUI();
+  }
+  function wcToggle() { if (WCAM.local) wcStop(); else wcStart(); }
+  async function wcSwitch(dev) {
+    WCAM.dev = dev || ''; try { localStorage.setItem(WCDEV_KEY, WCAM.dev); } catch (e) {}
+    if (!WCAM.local) return;
+    let st; try { st = await wcGet(WCAM.dev); } catch (e) { toast('📷 Couldn’t switch to that camera.'); return; }
+    const old = WCAM.local, vt = st.getVideoTracks()[0]; WCAM.local = st;
+    WCAM.pcs.forEach(o => { try { const r = o.tx.replaceTrack(vt); if (r && r.catch) r.catch(() => {}); } catch (e) {} });
+    try { wcVid(me).srcObject = st; } catch (e) {}
+    try { old.getTracks().forEach(t => t.stop()); } catch (e) {}
+    if (vt.addEventListener) vt.addEventListener('ended', () => { if (WCAM.local === st) wcStop(true); });
+    toast('📷 Switched camera.');
+  }
+  async function wcList() {
+    const sel = document.getElementById('camDev'); if (!sel) return; const md = wcMd();
+    if (!md || !md.enumerateDevices) { const ms = sel.closest && sel.closest('.micsel'); if (ms) ms.hidden = true; return; }
+    let ds = []; try { ds = (await md.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch (e) {}
+    sel.innerHTML = '<option value="">System default</option>' + ds.filter(d => d.deviceId).map((d, i) => '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === WCAM.dev ? ' selected' : '') + '>' + esc(d.label || ('Camera ' + (i + 1))) + '</option>').join('');
+  }
+  // ---- sending my camera ----
+  function wcTargets() {   // the people who should see my camera: same room, nearest first
+    if (!WCAM.local || !NET.on) return [];
+    const g = GRP(zoneAt(me.x, me.z));
+    return workers.filter(w => w.remote && w.netId && typeof w.x === 'number' && GRP(zoneAt(w.x, w.z)) === g && !WCAM.nope.has(String(w.netId)))
+      .sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z)).slice(0, WCAM.MAX).map(w => String(w.netId));
+  }
+  async function wcOffer(id) {
+    if (!WCAM.local || WCAM.pcs.has(id) || typeof RTCPeerConnection === 'undefined') return;
+    const pc = new RTCPeerConnection({ iceServers: iceServers() }), o = { pc: pc, tx: null, t0: Date.now(), ok: false }; WCAM.pcs.set(id, o);
+    try {
+      const vt = WCAM.local.getVideoTracks()[0]; o.tx = pc.addTransceiver('video', { direction: 'sendonly' }).sender;
+      if (vt) { const r = o.tx.replaceTrack(vt); if (r && r.catch) r.catch(() => {}); }
+      pc.onconnectionstatechange = () => { if (WCAM.pcs.get(id) !== o) return; const st = pc.connectionState; if (st === 'connected') o.ok = true; else if (st === 'failed' || st === 'closed') o.ok = false; };
+      await pc.setLocalDescription(await pc.createOffer());
+      try { const p = o.tx.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].maxBitrate = 250000; p.encodings[0].maxFramerate = 15; const r = o.tx.setParameters(p); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+      await iceDone(pc);
+      if (WCAM.pcs.get(id) !== o) return;
+      netSend({ t: 'rtc', to: id, data: { cam: 1, type: 'offer', sdp: pc.localDescription.sdp } });
+    } catch (e) { WCAM.pcs.delete(id); try { pc.close(); } catch (er) {} }
+  }
+  function wcPic() {   // a small picture of my camera, for people the video can't reach directly
+    try {
+      const v = me.camEl && wcVid(me); if (!v || !(v.videoWidth > 0)) return '';
+      if (!WCAM.cv) { WCAM.cv = document.createElement('canvas'); WCAM.cv.width = 160; WCAM.cv.height = 120; }
+      const c = WCAM.cv.getContext('2d'); if (!c) return '';
+      const vw = v.videoWidth, vh = v.videoHeight || vw * 0.75, k = Math.max(160 / vw, 120 / vh), dw = vw * k, dh = vh * k;
+      c.save(); c.translate(160, 0); c.scale(-1, 1); c.drawImage(v, (160 - dw) / 2, (120 - dh) / 2, dw, dh); c.restore();   // mirrored like the box you see
+      let d = WCAM.cv.toDataURL('image/jpeg', 0.6); if (d && d.length > 17000) d = WCAM.cv.toDataURL('image/jpeg', 0.4);
+      return d && d.length < 18500 && /^data:image\/jpeg;base64,/.test(d) ? d : '';
+    } catch (e) { return ''; }
+  }
+  function wcTick(dt) {
+    WCAM.t += dt;
+    if (WCAM.local && WCAM.t >= 0.7) {
+      WCAM.t = 0;
+      const want = new Set(wcTargets());
+      want.forEach(id => { if (!WCAM.pcs.has(id)) wcOffer(id); });
+      WCAM.pcs.forEach((o, id) => {
+        if (!want.has(id)) { try { o.pc.close(); } catch (e) {} WCAM.pcs.delete(id); if (NET.on) netSend({ t: 'rtc', to: id, data: { cam: 1, type: 'stop', sdp: '' } }); return; }
+        if (!o.ok && Date.now() - o.t0 > 25000) { try { o.pc.close(); } catch (e) {} WCAM.pcs.delete(id); }   // no direct link yet: try again now and then (pictures keep going meanwhile)
+      });
+    }
+    // people the video hasn't reached after a few seconds get small pictures through the server instead
+    if (WCAM.local && NET.on) {
+      WCAM.picT += dt;
+      if (WCAM.picT >= 0.65) {
+        WCAM.picT = 0; const now = Date.now(), slow = [];
+        WCAM.pcs.forEach((o, id) => { if (!o.ok && now - o.t0 > 6000) slow.push(id); });
+        wcTargets().forEach(id => { if (!WCAM.pcs.has(id) && slow.indexOf(id) < 0) slow.push(id); });
+        if (slow.length) { const d = wcPic(); if (d) slow.forEach(id => netSend({ t: 'rtc', to: id, data: { cam: 1, type: 'pic', sdp: '', d: d } })); }
+      }
+    }
+    // pictures that stopped coming (their computer closed, or they left the room): hide the box
+    WCAM.inc.forEach((I, id) => { if (I.pic && !I.live && Date.now() - I.picAt > 6000) { I.pic = false; const w = peerW(id); if (w && w.camEl) wcImg(w).hidden = true; } });
+  }
+  setInterval(() => { try { wcTick(0.35); } catch (e) {} }, 350);
+  // ---- seeing other people's cameras ----
+  function wcDrop(id) {
+    const I = WCAM.inc.get(id); if (!I) return; WCAM.inc.delete(id);
+    try { if (I.pc) I.pc.close(); } catch (e) {}
+    const w = peerW(id); if (w && w.camEl) { try { wcVid(w).srcObject = null; } catch (e) {} wcImg(w).hidden = true; w.camEl.style.display = 'none'; }
+  }
+  function wcPeerLeft(id) { wcDrop(id); const o = WCAM.pcs.get(id); if (o) { try { o.pc.close(); } catch (e) {} WCAM.pcs.delete(id); } WCAM.nope.delete(id); }
+  async function wcRtc(from, data) {
+    if (!from || !data) return;
+    const t = data.type;
+    if (t === 'no') { WCAM.nope.add(from); const o = WCAM.pcs.get(from); if (o) { try { o.pc.close(); } catch (e) {} WCAM.pcs.delete(from); } return; }
+    if (t === 'want') { WCAM.nope.delete(from); return; }
+    if (t === 'answer') { const o = WCAM.pcs.get(from); if (o && o.pc.signalingState === 'have-local-offer' && typeof data.sdp === 'string' && data.sdp.length < 20000) { try { await o.pc.setRemoteDescription({ type: 'answer', sdp: data.sdp }); } catch (e) {} } return; }
+    if (t === 'stop') { wcDrop(from); return; }
+    const w = peerW(from); if (!w) return;
+    if (!WCAM.show) { netSend({ t: 'rtc', to: from, data: { cam: 1, type: 'no', sdp: '' } }); return; }
+    if (t === 'pic') {
+      if (typeof data.d !== 'string' || data.d.length > 19000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data.d)) return;
+      let I = WCAM.inc.get(from); if (!I) { I = { pc: null, live: false, pic: false, picAt: 0 }; WCAM.inc.set(from, I); }
+      I.pic = true; I.picAt = Date.now();
+      if (!I.live) { const im = wcImg(w); im.src = data.d; im.hidden = false; wcMsg(w).hidden = true; }
+      return;
+    }
+    if (t !== 'offer' || typeof data.sdp !== 'string' || data.sdp.length > 20000 || typeof RTCPeerConnection === 'undefined') return;
+    const old = WCAM.inc.get(from); if (old && old.pc) { try { old.pc.close(); } catch (e) {} }
+    const pc = new RTCPeerConnection({ iceServers: iceServers() }), I = { pc: pc, live: false, pic: old ? old.pic : false, picAt: old ? old.picAt : 0, ms: new MediaStream() };
+    WCAM.inc.set(from, I);
+    pc.ontrack = e => {
+      if (WCAM.inc.get(from) !== I || e.track.kind !== 'video') return;
+      I.ms.getTracks().forEach(tr => I.ms.removeTrack(tr)); I.ms.addTrack(e.track);
+      const v = wcVid(w); v.srcObject = I.ms; try { const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); } catch (er) {}
+    };
+    pc.onconnectionstatechange = () => { if (WCAM.inc.get(from) !== I) return; const st = pc.connectionState;
+      if (st === 'connected') { I.live = true; if (w.camEl) { wcImg(w).hidden = true; wcMsg(w).hidden = true; } }
+      else if (st === 'failed' || st === 'closed' || st === 'disconnected') I.live = false; };
+    try {
+      await pc.setRemoteDescription({ type: 'offer', sdp: data.sdp });
+      await pc.setLocalDescription(await pc.createAnswer());
+      await iceDone(pc);
+      if (WCAM.inc.get(from) !== I) return;
+      netSend({ t: 'rtc', to: from, data: { cam: 1, type: 'answer', sdp: pc.localDescription.sdp } });
+    } catch (e) { if (WCAM.inc.get(from) === I) { try { pc.close(); } catch (er) {} I.pc = null; } }
+  }
+  function wcShowOthers(on) {
+    WCAM.show = !!on; try { localStorage.setItem(WCSHOW_KEY, on ? '1' : '0'); } catch (e) {}
+    if (!on) Array.from(WCAM.inc.keys()).forEach(id => { wcDrop(id); if (NET.on) netSend({ t: 'rtc', to: id, data: { cam: 1, type: 'no', sdp: '' } }); });
+    else if (NET.on) workers.forEach(w => { if (w.remote && w.netId) netSend({ t: 'rtc', to: String(w.netId), data: { cam: 1, type: 'want', sdp: '' } }); });
+    toast(on ? '📷 You’ll see people’s cameras above their heads.' : '📷 Other people’s cameras are hidden for you.');
+    wcUI();
+  }
+  $('tbCam').addEventListener('click', () => wcToggle());
+  { const b = document.getElementById('camBtn'); if (b) b.addEventListener('click', () => wcToggle()); }
+  { const c = document.getElementById('camShow'); if (c) c.addEventListener('change', e => wcShowOthers(e.target.checked)); }
+  { const sel = document.getElementById('camDev'); if (sel) { sel.addEventListener('change', e => wcSwitch(e.target.value)); sel.addEventListener('focus', () => wcList()); } }
+  wcUI();
 
   // How loud someone is: full volume up close, fading out by 10 tiles, silent through the meeting room glass.
   function hearGain(w, send) {   // send: true when deciding whether my voice goes to w
@@ -14960,6 +15153,7 @@ function main(){
     if (k === 'b' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey && isPriest(me)) { blessAll(); return; }
     if (k === 'g' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) { let c = null; try { c = cpOf(me); } catch (er) {} if (c) { cpUse(null); return; } }
     if (k === 'm' && !e.repeat && !walking) toggleMic();
+    if (k === 'v' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) wcToggle();
     if (k === 'n' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) toggleMusicMute();
     if (!e.repeat && !walking && !e.ctrlKey && !e.metaKey) { if (k === 'q') rotateCam(-1); else if (k === 'e') rotateCam(1); else if (k === 't') cycleTilt(); else if (k === 'r') resetCam(); }
     if (k === 'h' && !e.repeat) setHud(!hudHidden);
@@ -15308,16 +15502,24 @@ function main(){
     const w0 = W(), h0 = H();
     placeJuke(w0, h0);
     workers.forEach(w => {
-      if (otherZone(w)) { w.el.style.display = 'none'; return; }
+      if (otherZone(w)) { w.el.style.display = 'none'; if (w.camEl) w.camEl.style.display = 'none'; return; }
       bubbleHTML(w);
       v3.set(w._vx != null ? w._vx : w.x, w.v.body.position.y + (w.v.bubY || BUB_Y) + (w._vy || 0), w._vz != null ? w._vz : w.z);
       const d = viewD(v3);
       v3.project(camera);
-      if (v3.z > 1 || Math.abs(v3.x) > 1.15 || Math.abs(v3.y) > 1.15 || d < 0.8) { w.el.style.display = 'none'; return; }
+      if (v3.z > 1 || Math.abs(v3.x) > 1.15 || Math.abs(v3.y) > 1.15 || d < 0.8) { w.el.style.display = 'none'; if (w.camEl) w.camEl.style.display = 'none'; return; }
       const x = (v3.x + 1) / 2 * w0, y = (1 - v3.y) / 2 * h0, s = Math.max(0.6, Math.min(1.05, 13 / d));
       w.el.style.display = '';
       w.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) translate(-50%,-100%) scale(' + s.toFixed(3) + ')';
       w.el.style.zIndex = String(1000 - Math.round(d * 10));
+      if (w.camEl) {   // 📷 their camera sits on top of the name tag
+        if (!wcVisible(w)) w.camEl.style.display = 'none';
+        else { if (w._bhK !== w.bkey) { w._bhK = w.bkey; w._bh = w.el.offsetHeight || 30; }
+          const cs2 = Math.max(0.75, Math.min(1.1, 15 / d));
+          w.camEl.style.display = ''; w.camEl.style.setProperty('--c', w.color || '#4dabf7');
+          w.camEl.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y - (w._bh + 8) * s).toFixed(1) + 'px,0) translate(-50%,-100%) scale(' + cs2.toFixed(3) + ')';
+          w.camEl.style.zIndex = String(1001 - Math.round(d * 10)); }
+      }
     });
   }
 
