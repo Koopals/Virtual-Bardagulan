@@ -4573,7 +4573,7 @@ input:focus,select:focus{outline:2px solid var(--page-accent);outline-offset:-1p
 .pacts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}
 .pacts .dnc{background:#fdeaf4;border-color:#f9a8d4;color:#9d174d}
 .pacts:has(.swt){grid-template-columns:repeat(4,1fr)}.pacts:has(.swt) button{font-size:12px;padding:9px 4px}
-.pacts .swt{background:#fff0f6;border-color:#f472b6;color:#be185d}.pacts .swt:hover{background:#ffe0ee}
+.pacts .swt{background:#fff0f6;border-color:#f472b6;color:#be185d}.pacts .swt:hover{background:#ffe0ee}.pacts .cpw,button.cpw{background:#fff7e0;border-color:#f5b400;color:#8a5a00}.pacts .cpw:hover,button.cpw:hover{background:#ffeeb8}
 .pacts button{padding:9px 8px;font-size:13px;font-weight:800}
 .pacts .wsp{background:#f3eaff;border-color:#c4b5fd;color:#4c1d95}
 .pacts .wsp.cur{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
@@ -7626,7 +7626,32 @@ function main(){
     professor: { name: '🧠 Mind Professor', t: 0x2b2d33, t2: 0x9fa5b0, arm: 0x2b2d33, leg: 0x2b2d33, shoe: 0x18181e, glove: 0xf0c6a8, tie: 0x7a1f2b, bald: true, chair: true }
   };
   const SUIT_GROUP = { xteam: 1, claws: 1, visor: 1, storm: 1, gambit: 1, rogue: 1, beast: 1, iceman: 1, magneto: 1, professor: 1 };
-  const SUITS = [['none', 'No costume']].concat(Object.keys(SUIT).map(k => [k, SUIT[k].name]));
+  const CPOW = {
+    captain:  { n: 'Shield Toss', e: '🛡️', t: 'toss', col: 0xd6262f, fx: 'spin', say: 'threw a shield at', txt: '🛡️ CLANG!' },
+    armor:    { n: 'Repulsor Blast', e: '🖐️', t: 'beam', src: 'hand', col: 0x8ff0ff, fx: 'launch', knock: 3, say: 'hit {t} with a repulsor blast', txt: '💥 Repulsed!' },
+    thunder:  { n: 'Thunderbolt', e: '⚡', t: 'old', old: 'thunder', say: 'called a thunderbolt down on' },
+    smash:    { n: 'Ground Smash', e: '💥', t: 'area', R: 3.4, col: 0x8fe05a, fx: 'flat', knock: 3, hop: 1.4, say: 'smashed the ground', txt: '🌋 SMASH!' },
+    spider:   { n: 'Web Shot', e: '🕸️', t: 'old', old: 'web', say: 'webbed up' },
+    ninja:    { n: 'Shadow Step', e: '🗡️', t: 'step', col: 0xff3040, fx: 'spin', say: 'vanished and struck', txt: '🗡️ Too fast!' },
+    spy:      { n: "Widow's Sting", e: '⚡', t: 'zap', col: 0xffe066, fx: 'zap', knock: 2, say: 'stung {t} with a wrist zapper', txt: '⚡ Bzzzt!' },
+    panther:  { n: 'Kinetic Pulse', e: '🐾', t: 'area', R: 3.0, col: 0xa05cff, fx: 'spin', knock: 2, hop: 0.3, say: 'released a kinetic pulse', txt: '🟣 WHOOMP!' },
+    mystic:   { n: 'Portal', e: '🌀', t: 'portal', col: 0xff9a2a, say: 'opened a portal under', txt: '🌀 Where am I?!' },
+    crimson:  { n: 'Hex', e: '🔮', t: 'shot', shape: 'wisp', col: 0xff2a4a, fx: 'frog', say: 'put a hex on', txt: '🐸 Ribbit!' },
+    archer:   { n: 'Trick Arrow', e: '🏹', t: 'shot', shape: 'arrow', col: 0xb07cff, fx: 'spin', say: 'fired a trick arrow at', txt: '🎯 Bullseye!' },
+    cosmic:   { n: 'Photon Blast', e: '✨', t: 'beam', src: 'hands', col: 0xffd23f, fx: 'launch', knock: 3, say: 'fired a photon blast at', txt: '✨ ZAAAP!' },
+    xteam:    { n: 'Team Rally', e: '🧬', t: 'rally', R: 4.5, col: 0xffd23f, ally: 1, say: 'rallied the team', txt: '💪 Let’s go, team!' },
+    claws:    { n: 'Claw Slash', e: '🐺', t: 'slash', col: 0xe8eef6, fx: 'spin', say: 'lunged and slashed at', txt: '💢 SNIKT!' },
+    visor:    { n: 'Optic Blast', e: '🔴', t: 'beam', src: 'eyes', col: 0xff2020, fx: 'launch', knock: 3, say: 'fired an optic blast at', txt: '🔴 BLASTED!' },
+    storm:    { n: 'Whirlwind', e: '🌪️', t: 'tornado', col: 0xdfe8f2, knock: 2, say: 'summoned a whirlwind on', txt: '🌪️ Whoaaa!' },
+    gambit:   { n: 'Charged Cards', e: '🃏', t: 'shot', shape: 'card', count: 3, col: 0xff3fa4, fx: 'burnt', say: 'threw charged cards at', txt: '🃏 BOOM BOOM BOOM!' },
+    rogue:    { n: 'Power Drain', e: '💚', t: 'drain', col: 0x5be07a, say: 'drained the energy out of', txt: '😩 So… tired…' },
+    beast:    { n: 'Mega Pounce', e: '🦍', t: 'pounce', col: 0x2f5fb8, fx: 'flat', knock: 3, say: 'pounced on', txt: '🦍 POUNCED!' },
+    iceman:   { n: 'Ice Blast', e: '🧊', t: 'beam', src: 'hands', col: 0xbfeaff, fx: 'frozen', say: 'froze', txt: '🧊 FROZEN SOLID!' },
+    magneto:  { n: 'Magnetic Lift', e: '🧲', t: 'lift', col: 0xc04fff, say: 'lifted {t} into the air with magnetism', txt: '🧲 Put me down!' },
+    professor:{ n: 'Mind Trick', e: '🧠', t: 'mind', col: 0xff7ae0, say: 'took over the mind of', txt: '🧠 I… must… dance…' }
+  };
+
+  const SUITS = [['none', 'No costume']].concat(Object.keys(SUIT).map(k => [k, SUIT[k].name + (CPOW[k] ? ' · ' + CPOW[k].e + ' ' + CPOW[k].n : '')]));   // each costume shows its power
   const HAT_COVER = { beanie: 1, beret: 1, cowboy: 1, tophat: 1, hardhat: 1, hijab: 1, sunhat: 1,
     bcap: 1, snapback: 1, dadcap: 1, trucker: 1, bucket: 1, fedora: 1, trilby: 1, flatcap: 1, newsboy: 1, strawhat: 1, bandana: 1, milberet: 1, sombrero: 1, chef: 1, santahat: 1,
     conhelmet: 1, bikehelmet: 1, tachelmet: 1, boonie: 1, policecap: 1, firehelmet: 1, wizard: 1, witch: 1, pirate: 1, viking: 1, kabuto: 1 };
@@ -12016,7 +12041,7 @@ function main(){
   function renderEmoteBar() {
     const el = $('emoBar'), ha = document.getElementById('hudActs'); if (!el && !ha) return;
     const html = Object.keys(EMOTES).map(k => { const on = !!(me.emote && me.emote.type === k); return '<button data-emo="' + k + '" class="' + (on ? 'cur' : '') + '" aria-pressed="' + on + '">' + EMOTES[k].emoji + ' ' + EMOTES[k].short + '</button>'; }).join('') +
-      (function () { const sOn = typeof isSittingDown === 'function' && isSittingDown(); const on = typeof isResting === 'function' && isResting(); return '<button data-emo="sit" class="' + (sOn ? 'cur' : '') + '" aria-pressed="' + sOn + '" title="Sit down (6)">' + (sOn ? '🧍 Stand up' : '🪑 Sit') + '</button><button data-emo="lie" class="' + (on ? 'cur' : '') + '" aria-pressed="' + on + '" title="Lie down (5)">🛌 ' + (on ? 'Get up' : 'Lie down') + '</button>' + (isPriest(me) ? '<button data-emo="bless" title="Bless everyone near you with holy water (B)">💧 Bless all</button>' : ''); })();
+      (function () { const sOn = typeof isSittingDown === 'function' && isSittingDown(); const on = typeof isResting === 'function' && isResting(); return '<button data-emo="sit" class="' + (sOn ? 'cur' : '') + '" aria-pressed="' + sOn + '" title="Sit down (6)">' + (sOn ? '🧍 Stand up' : '🪑 Sit') + '</button><button data-emo="lie" class="' + (on ? 'cur' : '') + '" aria-pressed="' + on + '" title="Lie down (5)">🛌 ' + (on ? 'Get up' : 'Lie down') + '</button>' + (isPriest(me) ? '<button data-emo="bless" title="Bless everyone near you with holy water (B)">💧 Bless all</button>' : '') + (function () { try { const c = cpOf(me); return c ? '<button data-emo="cpow" class="cpw" title="' + esc(c.n) + (c.t === 'area' || c.t === 'rally' ? ': everyone near you' : ': on the nearest person') + ' (G)">' + c.e + ' ' + esc(c.n) + '</button>' : ''; } catch (e) { return ''; } })(); })();
     if (el) el.innerHTML = html;
     if (ha && ha._html !== html) { ha._html = html; ha.innerHTML = html; }
   }
@@ -13294,6 +13319,7 @@ function main(){
       else if (m.k === 'music') applyNetMusic(m, w);
       else if (m.k === 'mpos') msyncIn(m, w);
       else if (m.k === 'bless') blessNet(w, m);
+      else if (m.k === 'cpow') cpNet(w, m);
       else if (m.k === 'movie') applyNetMovie(m, w);
       else if (m.k === 'slide') startSlide(w);
       else if (m.k === 'shoot') { if (m.next) matchShot(w, !!m.made, +m.pts === 3 ? 3 : 2, String(m.next)); else startShot(w, !!m.made, +m.pts === 3 ? 3 : 2); }
@@ -14703,7 +14729,7 @@ function main(){
   }
   function whisperBlock(w) {
     if (w.id === 'me') return '';
-    let s = '<div class="pacts"><button class="wsp' + (cs.wsp ? ' cur' : '') + '" data-act="wsp">🤫 Whisper</button><button class="slp' + (cs.atk ? ' cur' : '') + '" data-act="atkm">🥊 Fight</button><button class="dnc" data-act="dtog">💃 Dance</button><button class="swt" data-act="sweet" title="Slow dance together">💞 Sweet</button>' + (isPriest(me) && !w.isDummy ? '<button class="bls" data-act="bless" title="Bless with holy water">💧 Bless</button>' : '') + '</div>' + cardTalk(w);
+    let s = '<div class="pacts"><button class="wsp' + (cs.wsp ? ' cur' : '') + '" data-act="wsp">🤫 Whisper</button><button class="slp' + (cs.atk ? ' cur' : '') + '" data-act="atkm">🥊 Fight</button><button class="dnc" data-act="dtog">💃 Dance</button><button class="swt" data-act="sweet" title="Slow dance together">💞 Sweet</button>' + (isPriest(me) && !w.isDummy ? '<button class="bls" data-act="bless" title="Bless with holy water">💧 Bless</button>' : '') + (function () { try { return cpBtn('data-act="cpow"'); } catch (e) { return ''; } })() + '</div>' + cardTalk(w);
     if (cs.atk) s += '<div class="lbl">🤲 Carry</div><div class="fgrid cry">' + fbtn('data-act="carry"', '🤲', me.carrying === w ? 'Carrying' : 'Pick up', me.carrying === w ? 'cur' : '') + (me.carrying === w ? fbtn('data-act="cthrow"', '🚀', 'Throw') + fbtn('data-act="cdrop"', '⬇️', 'Put down') : '') + '</div>' +
       '<div class="lbl">🥊 Fight</div><div class="fgrid mel">' + Object.keys(MELEE).map(k => fbtn('data-act="atk" data-o="' + k + '"', MELEE[k][0], MELEE[k][1])).join('') + '</div>' +
       '<div class="lbl">🎯 Throw something</div><div class="fgrid thr">' + Object.keys(THROWS).filter(k => !POWERS[k]).map(k => fbtn('data-act="atk" data-o="' + k + '"', THROWS[k][0], THROWS[k][1])).join('') + '</div>' +
@@ -14815,6 +14841,7 @@ function main(){
     else if (act === 'dtog') danceWith(w);
     else if (act === 'sweet') { sweetDance(w); closeCard(); }
     else if (act === 'bless') { blessW(w); closeCard(); }
+      else if (act === 'cpow') { cpUse(w); closeCard(); }
     else if (act === 'talk') { if (w.remote && w.netId) { callAsk(String(w.netId)); renderCard(); } }
     else if (act === 'sshare') { if (SS.local && w.callId && w.callId === CALL.id) ssStop(); else ssShareWith(w); renderCard(); }
     else if (act === 'look' && !w.remote) { cs.look = true; renderCard(); flyToWorker(w); }
@@ -14931,6 +14958,7 @@ function main(){
     const k = e.key.toLowerCase(); keys[k] = true;
     if (k === 'f' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) { arrToggle(); return; }
     if (k === 'b' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey && isPriest(me)) { blessAll(); return; }
+    if (k === 'g' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) { let c = null; try { c = cpOf(me); } catch (er) {} if (c) { cpUse(null); return; } }
     if (k === 'm' && !e.repeat && !walking) toggleMic();
     if (k === 'n' && !e.repeat && !walking && !e.ctrlKey && !e.metaKey) toggleMusicMute();
     if (!e.repeat && !walking && !e.ctrlKey && !e.metaKey) { if (k === 'q') rotateCam(-1); else if (k === 'e') rotateCam(1); else if (k === 't') cycleTilt(); else if (k === 'r') resetCam(); }
@@ -15300,10 +15328,10 @@ function main(){
   renderAV(); renderMe(); renderTeam(); renderTasks(); renderCounts(); renderEmoteBar(); renderDock();
   $('dock').addEventListener('click', e => { if (e.target.closest('[data-instr]')) { toggleInstrPicker(); return; } if (e.target.closest('[data-dance]')) { ipick.hidden = true; toggleDancePicker(); return; } const b = e.target.closest('[data-rx]'); if (b) react(me, b.dataset.rx); });
   { const hbIn = $('hbIn'); mpAttach(hbIn); if (hbIn) hbIn.addEventListener('keydown', e => { e.stopPropagation(); if (mpKey(e, hbIn)) return; if (e.key === 'Enter') { const t = hbIn.value.trim(); if (t) { hbIn.value = ''; mpClose(); const re = replyTo; clearReply(); sendText(t, { re: re }); } } }); }
-  const emoClick = e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'bless') { blessAll(); return; } if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); renderEmoteBar(); };
+  const emoClick = e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'bless') { blessAll(); return; } if (b.dataset.emo === 'cpow') { cpUse(null); return; } if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); renderEmoteBar(); };
   $('hudActs').addEventListener('click', emoClick); renderEmoteBar();
   { const r = document.getElementById('rooms'); if (r) { r.hidden = true; r.innerHTML = ''; } }
-  $('emoBar').addEventListener('click', e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'bless') { blessAll(); return; } if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); });
+  $('emoBar').addEventListener('click', e => { const b = e.target.closest('[data-emo]'); if (!b) return; if (b.dataset.emo === 'bless') { blessAll(); return; } if (b.dataset.emo === 'cpow') { cpUse(null); return; } if (b.dataset.emo === 'lie') toggleLie(); else if (b.dataset.emo === 'sit') toggleSit(); else if (b.dataset.emo === 'dance') danceButton(); else if (INST[b.dataset.emo]) menuInstr(b.dataset.emo); else setEmote(me, b.dataset.emo); });
   post(null, 'Welcome to the office chat · ' + fmtT(new Date()));
   post(null, '🎄 The office is decorated for Christmas! Play 🔔 Jingle Bells in the Music tab.');
   if (ONLINE) post(null, '🌐 This is the multiplayer office. Everyone you see here is a real person who opened the same link.');
@@ -16117,10 +16145,10 @@ function main(){
   function tintT(t, mat) {
     const root = hRoot(t); if (!root) return;
     const m2 = (habbo && !mat.isMeshBasicMaterial) ? toonOf(mat) : mat;
-    root.traverse(o => { if (!o.isMesh || o.userData.outline) return; if (!o.userData._om) o.userData._om = o.material; o.material = m2; });
+    root.traverse(o => { if (!o.isMesh || o.userData.outline) return; if (o.userData.px) { if (o.userData._oc == null && o.material.color) { o.userData._oc = o.material.color.getHex(); o.material.color.copy(mat.color || new THREE.Color(0xffffff)); } return; } if (!o.userData._om) o.userData._om = o.material; o.material = m2; });
     t._tinted = root;
   }
-  function untintT(t) { const root = t._tinted; if (!root) return; root.traverse(o => { if (o.userData._om) { o.material = o.userData._om; delete o.userData._om; } }); t._tinted = null; }
+  function untintT(t) { const root = t._tinted; if (!root) return; root.traverse(o => { if (o.userData._oc != null) { o.material.color.setHex(o.userData._oc); delete o.userData._oc; } if (o.userData._om) { o.material = o.userData._om; delete o.userData._om; } }); t._tinted = null; }
   function hitFx(t, kind) {
     const k = HFX_KIND[kind]; if (!k || !hRoot(t)) return;
     if (t._hfx) endHfx(t);
@@ -19438,6 +19466,7 @@ function main(){
     if (!tgt || tgt === me || setupOpen) return;
     if (me.downUntil > Date.now()) { toast('💫 You’re still seeing stars…'); return; }
     if (elapsed - lastAtk < 1.0) { toast('Catch your breath for a second…'); return; } lastAtk = elapsed;
+    if (kind === 'cpow') { lastAtk = elapsed - 2; cpUse(tgt); return; }
     if (THROWS[kind]) { doThrow(me, tgt, kind); return; }
     const d = Math.hypot(tgt.x - me.x, tgt.z - me.z);
     if (d > 1.2) {
@@ -19792,7 +19821,8 @@ function main(){
     } catch (err) {}
   }
   function atkButtons(tag) {
-    return '<div class="lbl">🥊 Fight</div><div class="fgrid mel">' + Object.keys(MELEE).map(k => fbtn('data-' + tag + '="' + k + '"', MELEE[k][0], MELEE[k][1])).join('') + '</div>' +
+    let cp = ''; try { const c = cpOf(me); if (c) cp = '<div class="lbl">🦸 ' + esc(SUIT[c.id].name) + ' power</div><div class="fgrid pwr">' + fbtn('data-' + tag + '="cpow"', c.e, c.n) + '</div>'; } catch (e) {}
+    return cp + '<div class="lbl">🥊 Fight</div><div class="fgrid mel">' + Object.keys(MELEE).map(k => fbtn('data-' + tag + '="' + k + '"', MELEE[k][0], MELEE[k][1])).join('') + '</div>' +
       '<div class="lbl">🎯 Throw something</div><div class="fgrid thr">' + Object.keys(THROWS).filter(k => !POWERS[k]).map(k => fbtn('data-' + tag + '="' + k + '"', THROWS[k][0], THROWS[k][1])).join('') + '</div>' +
       '<div class="lbl">⚡ Powers</div><div class="fgrid pwr">' + Object.keys(POWERS).map(k => fbtn('data-' + tag + '="' + k + '"', THROWS[k][0], THROWS[k][1])).join('') + '</div>';
   }
@@ -21579,6 +21609,329 @@ function main(){
   }
 
 
+
+  // ================= 🦸 costume powers: every hero costume has its own power =================
+  // Wear a costume (Customize → Costumes). Then click a person (or the training dummy) → 🦸 your power, or press G / the
+  // 🦸 button at the bottom to use it on the nearest person. Area powers hit everyone around you. Everyone online sees it.
+  const CP = { list: [], cool: -9, told: '', was: '' };
+  const cpOf = w => { const s = w && w.look && w.look.suit; return s && CPOW[s] ? Object.assign({ id: s }, CPOW[s]) : null; };
+  const cpBit = (x, z) => (ZBY[zoneAt(x, z)] || ZBY.office).bit;
+  const cpMat = (col, op) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op == null ? 1 : op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  function cpAdd(f, m, x, z) { m.raycast = () => {}; m.castShadow = false; m.traverse && m.traverse(o => { o.raycast = () => {}; o.castShadow = false; }); scene.add(m); setMask(m, cpBit(x == null ? m.position.x : x, z == null ? m.position.z : z)); f.parts.push(m); return m; }
+  function cpEyes(w) {
+    const V = w.v; if (!V || !V.head) return [w.x, 1.45, w.z];
+    V.root.updateMatrixWorld(true); const p = V.head.getWorldPosition(new THREE.Vector3()), yw = w.yaw || 0;
+    return [p.x + Math.sin(yw) * 0.2, p.y + 0.02, p.z + Math.cos(yw) * 0.2];
+  }
+  function cpHands(w) {
+    const V = w.v; if (!V || !V.hands) return [[w.x, 1.1, w.z], [w.x, 1.1, w.z]];
+    V.root.updateMatrixWorld(true); return V.hands.map(h => { const p = h.getWorldPosition(new THREE.Vector3()); return [p.x, p.y, p.z]; });
+  }
+  const cpChest = t => [t.x, 1.0 + (t.v && t.v.root ? Math.max(0, t.v.root.position.y) : 0), t.z];
+  // the person it lands on: a short effect on their body (all of these play on everyone's screen)
+  function cpPerson(t, k, dur, extra) {
+    if (!t || t.isDummy) return;
+    if (t._cpx) cpPersonEnd(t);
+    t._cpx = Object.assign({ k: k, t0: elapsed, dur: dur }, extra || {});
+  }
+  function cpPersonEnd(t) {
+    const X = t._cpx; t._cpx = null; if (!X || !t.v) return;
+    const R = t.v.root; R.scale.set(1, 1, 1); R.rotation.z = 0; R.visible = true;
+    if (X.tinted) untintT(t);
+    if (X.obj) X.obj.forEach(o => { if (o.parent) o.parent.remove(o); });
+  }
+  function cpPersonTick(t, dt) {
+    const X = t._cpx; if (!X || !t.v) return;
+    const R = t.v.root, u = elapsed - X.t0, k = u / X.dur;
+    if (k >= 1) { const was = X.k; cpPersonEnd(t); if (t === me && (was === 'tornado') ) { try { knockDown(2); } catch (e) {} } return; }
+    if (X.k === 'frog') {
+      if (!X.tinted) { X.tinted = true; tintT(t, HFX_MAT.slime); }
+      const hop = Math.max(0, Math.sin(u * 7)); R.scale.set(1.25, 0.45 + hop * 0.12, 1.25); R.position.y += hop * 0.18;
+      X.r = (X.r || 0) - dt; if (X.r <= 0) { X.r = 1.4; floatFx(t, rnd(['🐸 Ribbit!', '🐸', '🐸 Croak!'])); }
+    } else if (X.k === 'lift') {
+      const up = k < 0.2 ? k / 0.2 : k > 0.85 ? (1 - k) / 0.15 : 1, e = up * up * (3 - 2 * up);
+      R.position.y += 1.15 * e + Math.sin(u * 3) * 0.05 * e; R.rotation.y += u * 1.6 * e; R.rotation.z = Math.sin(u * 2.3) * 0.25 * e;
+    } else if (X.k === 'tornado') {
+      const up = k < 0.25 ? k / 0.25 : k > 0.88 ? (1 - k) / 0.12 : 1;
+      R.position.y += 1.5 * up; R.rotation.y += u * 14 * up;
+      if (X.cone) { X.cone.position.set(t.x, 0, t.z); X.cone.rotation.y -= dt * 9; setMask(X.cone, cpBit(t.x, t.z)); X.cone.material.opacity = 0.32 * Math.min(1, up * 2); }
+      X.d = (X.d || 0) - dt; if (X.d <= 0) { X.d = 0.08; cpSpark(t.x + (Math.random() - 0.5) * 1.2, Math.random() * 2.2, t.z + (Math.random() - 0.5) * 1.2, 0xffffff, 0.06); }
+    } else if (X.k === 'portal') {
+      if (u < 0.6) { const s = 1 - u / 0.6; R.position.y -= (1 - s) * 1.6; R.scale.set(1, Math.max(0.05, s), 1); }
+      else if (u < 1.2) R.visible = false;
+      else { R.visible = true; const s = Math.min(1, (u - 1.2) / 0.5); R.position.y -= (1 - s) * 1.6; R.scale.set(1, Math.max(0.05, s), 1); if (!X.out) { X.out = 1; cpRing(t.x, t.z, 0xff9a2a, 0.7, 0.9); } }
+      if (X.ring) { X.ring.position.set(t.x, 0.03, t.z); X.ring.rotation.z += dt * 5; X.ring.visible = u < 0.7 || (u > 1.15 && u < 1.8); }
+    } else if (X.k === 'rally') {
+      if (X.ring) { X.ring.position.set(t.x, 0.03, t.z); X.ring.rotation.z += dt * 3; X.ring.material.opacity = 0.8 * (1 - k); setMask(X.ring, cpBit(t.x, t.z)); }
+      R.position.y += Math.max(0, Math.sin(u * 8)) * 0.12 * (1 - k);
+    } else if (X.k === 'drained') {
+      if (!X.tinted && u > 0.1) { X.tinted = true; tintT(t, HFX_MAT.dust); }
+      if (X.tinted && u > 3.2) { untintT(t); X.tinted = false; X.done = 1; }
+      if (!X.done) { R.scale.set(1, 0.92 + Math.sin(u * 2) * 0.03, 1); R.rotation.z = Math.sin(u * 1.5) * 0.08; }
+      X.z = (X.z || 0) - dt; if (X.z <= 0) { X.z = 1.6; floatFx(t, rnd(['😩', '💤', '🥱'])); }
+    } else if (X.k === 'mind') {
+      X.z = (X.z || 0) - dt; if (X.z <= 0) { X.z = 1.1; floatFx(t, rnd(['😵‍💫', '🌀', '🎶'])); }
+      if (X.halo) { X.halo.position.set(t.x, 2.15 + Math.sin(u * 4) * 0.05, t.z); X.halo.rotation.y += dt * 4; setMask(X.halo, cpBit(t.x, t.z)); }
+    } else if (X.k === 'hop') {
+      const hk = Math.min(1, u / X.dur); R.position.y += Math.sin(hk * Math.PI) * (X.h || 1.4);
+    }
+  }
+  function cpSpark(x, y, z, col, r) { const f = { parts: [], t0: elapsed, kind: 'spark', dur: 0.5 }; const m = new THREE.Mesh(PW_SPH, cpMat(col, 0.9)); m.scale.setScalar(r || 0.08); m.position.set(x, y, z); cpAdd(f, m, x, z); f.vy = 0.6 + Math.random(); CP.list.push(f); }
+  function cpRing(x, z, col, r0, dur) {   // a ring that spreads out on the floor
+    const f = { parts: [], t0: elapsed, kind: 'ring', dur: dur || 0.7, r0: r0 || 0.3, r1: (r0 || 0.3) * 4 };
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), cpMat(col, 0.85)); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.04, z); m.material.side = THREE.DoubleSide; cpAdd(f, m, x, z); f.m = m; CP.list.push(f); return f;
+  }
+  function cpShock(x, z, col, R) { const f = cpRing(x, z, col, 0.2, 0.55); f.r1 = R; f.flat = 1; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; cpSpark(x + Math.cos(a) * R * 0.6, 0.1, z + Math.sin(a) * R * 0.6, col, 0.09); } }
+  function cpBurst(P, col, size) { try { pwBurst(P[0], P[1], P[2], col, 0xffffff, size || 1.1); } catch (e) {} }
+  function cpMesh(shape, col) {
+    const g = new THREE.Group();
+    if (shape === 'shield') {
+      [[0.24, 0xd6262f], [0.18, 0xf4f4f4], [0.12, 0xd6262f], [0.075, 0x2a3f8f]].forEach((r, k) => { const d = new THREE.Mesh(new THREE.CylinderGeometry(r[0], r[0], 0.03, 24), M(r[1], { metalness: 0.5, roughness: 0.3 })); d.position.y = k * 0.004; g.add(d); });
+      const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.05, 0), M(0xffffff)); st.position.y = 0.025; st.scale.set(1, 0.3, 1); g.add(st);
+    } else if (shape === 'arrow') {
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 6), M(0x5a3a22)); sh.rotation.x = Math.PI / 2; g.add(sh);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 6), cpMat(col, 1)); tip.rotation.x = Math.PI / 2; tip.position.z = 0.38; g.add(tip);
+      [-1, 1].forEach(s => { const fl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.004, 0.1), M(0x6a48b2)); fl.position.set(s * 0.025, 0, -0.32); g.add(fl); });
+    } else if (shape === 'card') {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.17, 0.008), M(0xf4f4f4)); g.add(c);
+      const gl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.21, 0.004), cpMat(col, 0.7)); g.add(gl);
+    } else {   // a glowing wisp
+      g.add(new THREE.Mesh(PW_SPH, cpMat(0xffffff, 1))); g.children[0].scale.setScalar(0.06);
+      const s = new THREE.Mesh(PW_SPH, cpMat(col, 0.6)); s.scale.setScalar(0.15); g.add(s);
+    }
+    return g;
+  }
+  // ---- the power itself, played on everyone's screen ----
+  function cpFire(from, tgt, id) {
+    const P = CPOW[id]; if (!P || !from) return;
+    const area = P.t === 'area' || P.t === 'rally';
+    if (!area && (!tgt || tgt === from)) return;
+    if (tgt) from.tyaw = Math.atan2(tgt.x - from.x, tgt.z - from.z);
+    const who = from === me ? 'You' : from.name, tn = tgt ? tgtName(tgt) : '';
+    const said = P.say.indexOf('{t}') > -1 ? P.say.replace('{t}', tn) : area ? P.say : P.say + ' ' + tn;
+    post(null, P.e + ' ' + who + ' ' + said + '! (' + P.n + ')');
+    if (P.t === 'old') { from.act = { kind: POW_ACT[P.old], t0: elapsed, dur: POW_DUR[P.old] }; startPower(from, tgt, P.old); return; }
+    const f = { id: id, P: P, from: from, tgt: tgt, t0: elapsed, parts: [], kind: P.t, dur: 2 };
+    CP.list.push(f);
+    const t = P.t;
+    if (t === 'beam') { from.act = { kind: P.src === 'eyes' ? 'point' : 'beam', t0: elapsed, dur: 1.3 }; f.dur = 1.35; fxSound('laser'); }
+    else if (t === 'zap') { from.act = { kind: 'point', t0: elapsed, dur: 1.0 }; f.dur = 1.0; fxSound('zap'); }
+    else if (t === 'toss') { from.act = { kind: 'throw', t0: elapsed, dur: 0.8 }; f.dur = 1.9; fxSound('whoosh'); }
+    else if (t === 'shot') { from.act = { kind: P.shape === 'arrow' ? 'aim' : P.shape === 'card' ? 'throw' : 'orb', t0: elapsed, dur: 1.0 }; f.dur = 1.9; }
+    else if (t === 'area') { from.act = { kind: 'summon', t0: elapsed, dur: 1.1 }; f.dur = 1.6; cpPerson(from, 'hop', 0.6, { h: P.hop || 0.5 }); }
+    else if (t === 'rally') { from.act = { kind: 'summon', t0: elapsed, dur: 1.0 }; f.dur = 1.2; tsound('jingle'); }
+    else if (t === 'step') { f.dur = 1.3; fxSound('whoosh'); }
+    else if (t === 'slash') { f.dur = 1.1; fxSound('whoosh'); }
+    else if (t === 'pounce') { f.dur = 1.3; cpPerson(from, 'hop', 0.7, { h: 1.6 }); fxSound('roar'); }
+    else if (t === 'portal') { from.act = { kind: 'summon', t0: elapsed, dur: 1.0 }; f.dur = 2.2; fxSound('swirl'); }
+    else if (t === 'tornado') { from.act = { kind: 'summon', t0: elapsed, dur: 1.2 }; f.dur = 3.4; fxSound('whoosh'); }
+    else if (t === 'drain') { from.act = { kind: 'beam', t0: elapsed, dur: 1.6 }; f.dur = 1.7; fxSound('swirl'); }
+    else if (t === 'lift') { from.act = { kind: 'summon', t0: elapsed, dur: 3.6 }; f.dur = 3.6; fxSound('zap'); }
+    else if (t === 'mind') { from.act = { kind: 'snap', t0: elapsed, dur: 1.4 }; f.dur = 1.6; fxSound('swirl'); }
+  }
+  // what it does when it lands
+  function cpLand(f, t) {
+    const P = f.P, from = f.from;
+    if (!t) return;
+    if (t.isDummy) { try { dummyHit(P.fx === 'frozen' ? 'snowball' : P.fx === 'zap' ? 'hammer' : P.fx === 'burnt' ? 'meteor' : P.knock ? 'cannon' : 'shield'); } catch (e) {} floatFx(t, P.txt || '💥'); return; }
+    if (!workers.includes(t)) return;
+    if (P.fx && HFX_DUR[P.fx]) { try { if (t._hfx) endHfx(t); t._hfx = { k: P.fx, t0: elapsed, dur: HFX_DUR[P.fx] }; } catch (e) {} }
+    if (P.fx === 'frog') cpPerson(t, 'frog', 6);
+    if (P.txt) floatFx(t, P.txt);
+    t.hit = P.knock ? 2.0 : 1.2;
+    try { pow(screenPos(t)); } catch (e) {}
+    if (t === me) {
+      me.speech = { text: P.txt || 'Whoa!', until: Date.now() + 2500 };
+      if (P.knock) setTimeout(() => { try { knockDown(P.knock + 2); toast(P.e + ' ' + nmOf(from) + '’s ' + P.n + ' got you!'); } catch (e) {} }, P.fx === 'launch' ? 1500 : 350);
+      else toast(P.e + ' ' + nmOf(from) + ' used ' + P.n + ' on you!');
+    }
+  }
+  // the area powers hit everyone near the caster
+  function cpNear(from, R, incl) { return workers.filter(w => (incl || w !== from) && !w.carriedBy && GRP(zoneAt(w.x, w.z)) === GRP(zoneAt(from.x, from.z)) && Math.hypot(w.x - from.x, w.z - from.z) < R); }
+  function cpStep(f, dt) {
+    const P = f.P, from = f.from, tgt = f.tgt, u = elapsed - f.t0, t = P.t;
+    if (!workers.includes(from) && from !== DUMMY) return true;
+    const C = tgt ? cpChest(tgt) : null;
+    if (t === 'beam') {
+      if (!f.glow && u > 0.3) { f.glow = cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(P.col, 0.45))); f.core = cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(0xffffff, 1))); if (P.src === 'hands') { f.glow2 = cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(P.col, 0.45))); f.core2 = cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(0xffffff, 1))); } }
+      if (f.glow) {
+        const on = u < 1.2, pul = 1 + Math.sin(u * 40) * 0.2, wide = P.src === 'eyes' ? 1.6 : 1;
+        const srcs = P.src === 'eyes' ? [cpEyes(from)] : P.src === 'hands' ? cpHands(from) : [cpHands(from)[1]];
+        [[f.glow, f.core], [f.glow2, f.core2]].forEach((b, i) => { if (!b[0]) return; const S = srcs[i] || srcs[0]; b.forEach(m => { m.visible = on; }); if (on) { setBeam(b[0], S, C, 0.11 * pul * wide); setBeam(b[1], S, C, 0.032 * pul * wide); } });
+        f.sp = (f.sp || 0) - dt; if (on && f.sp <= 0) { f.sp = 0.06; cpSpark(C[0] + (Math.random() - 0.5) * 0.3, C[1] + (Math.random() - 0.5) * 0.4, C[2] + (Math.random() - 0.5) * 0.3, Math.random() < 0.5 ? P.col : 0xffffff, 0.07); }
+        if (!f.hit && u > 0.45) { f.hit = 1; cpLand(f, tgt); }
+      }
+    } else if (t === 'zap') {
+      if (!f.segs && u > 0.25) { f.segs = []; for (let k = 0; k < 7; k++) f.segs.push(cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(k % 2 ? 0xffffff : P.col, 0.95)))); }
+      if (f.segs) {
+        const H = cpHands(from)[1], on = u < 0.95, pts = [H];
+        for (let k = 1; k < 7; k++) { const q = k / 7; pts.push([H[0] + (C[0] - H[0]) * q + (Math.random() - 0.5) * 0.25, H[1] + (C[1] - H[1]) * q + (Math.random() - 0.5) * 0.25, H[2] + (C[2] - H[2]) * q + (Math.random() - 0.5) * 0.25]); }
+        pts.push(C);
+        f.segs.forEach((m, k) => { m.visible = on && Math.random() < 0.85; if (on) setBeam(m, pts[k], pts[k + 1], 0.018); });
+        if (!f.hit && u > 0.35) { f.hit = 1; cpLand(f, tgt); }
+      }
+    } else if (t === 'toss') {
+      if (!f.sh && u > 0.3) { f.sh = cpAdd(f, cpMesh('shield')); f.a = cpHands(from)[1]; }
+      if (f.sh) {
+        const go = 0.45, k = (u - 0.3) / go, back = k > 1;
+        const A = back ? C : f.a, B = back ? cpHands(from)[1] : C, kk = Math.min(1, back ? (u - 0.3 - go) / go : k);
+        f.sh.position.set(A[0] + (B[0] - A[0]) * kk, A[1] + (B[1] - A[1]) * kk + Math.sin(kk * Math.PI) * 0.25, A[2] + (B[2] - A[2]) * kk);
+        f.sh.rotation.y += dt * 25; f.sh.rotation.x = Math.PI / 2 * 0.85; setMask(f.sh, cpBit(f.sh.position.x, f.sh.position.z));
+        if (!f.hit && k >= 1) { f.hit = 1; fxSound('clang'); cpLand(f, tgt); }
+        if (back && kk >= 1) f.sh.visible = false;
+      }
+    } else if (t === 'shot') {
+      const n = P.count || 1;
+      if (!f.pr && u > 0.35) { f.pr = []; const H = cpHands(from)[1]; for (let i = 0; i < n; i++) { const m = cpAdd(f, cpMesh(P.shape, P.col)); m.userData.t0 = 0.35 + i * 0.16; m.userData.a = H.slice(); m.visible = false; f.pr.push(m); } if (P.shape === 'arrow') fxSound('whoosh'); else if (P.shape === 'card') fxSound('throw'); else fxSound('swirl'); }
+      if (f.pr) f.pr.forEach((m, i) => {
+        const d = Math.hypot(C[0] - m.userData.a[0], C[2] - m.userData.a[2]), dur = Math.min(0.8, 0.2 + d * 0.06), k = (u - m.userData.t0) / dur;
+        if (k < 0 || m.userData.done) return;
+        if (k >= 1) { m.userData.done = 1; m.visible = false; cpBurst(C, P.col, P.shape === 'card' ? 0.8 : 1.2); if (P.shape === 'card') fxSound('bang'); if (!f.hit) { f.hit = 1; cpLand(f, tgt); } return; }
+        m.visible = true; const A = m.userData.a, arc = P.shape === 'arrow' ? 0.6 : 0.15;
+        m.position.set(A[0] + (C[0] - A[0]) * k, A[1] + (C[1] - A[1]) * k + Math.sin(k * Math.PI) * arc, A[2] + (C[2] - A[2]) * k);
+        if (P.shape === 'arrow') m.lookAt(C[0], C[1], C[2]); else m.rotation.y += dt * 18;
+        setMask(m, cpBit(m.position.x, m.position.z));
+        f.tr = (f.tr || 0) - dt; if (f.tr <= 0) { f.tr = 0.035; cpSpark(m.position.x, m.position.y, m.position.z, P.col, 0.05); }
+      });
+    } else if (t === 'area' || t === 'rally') {
+      const at = t === 'area' ? 0.6 : 0.4;
+      if (!f.hit && u > at) {
+        f.hit = 1; const R = P.R;
+        if (t === 'area') { cpShock(from.x, from.z, P.col, R); fxSound('boom');  }
+        else { cpRing(from.x, from.z, P.col, 0.4, 1.0).r1 = R; }
+        cpNear(from, R, t === 'rally').forEach((w, k) => setTimeout(() => {
+          if (!workers.includes(w)) return;
+          if (t === 'area') cpLand(f, w);
+          else {
+            const rg = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 28), cpMat(P.col, 0.8)); rg.rotation.x = -Math.PI / 2; rg.material.side = THREE.DoubleSide; rg.raycast = () => {}; scene.add(rg);
+            cpPerson(w, 'rally', 4, { ring: rg, obj: [rg] }); floatFx(w, rnd(['💪', '🔥', '⭐']));
+            for (let j = 0; j < 6; j++) cpSpark(w.x + (Math.random() - 0.5) * 0.6, 0.3 + Math.random() * 1.4, w.z + (Math.random() - 0.5) * 0.6, P.col, 0.06);
+            if (w === me) { const fx = me.fx || (me.fx = {}); fx.spd = 1.35; fx.spdUntil = Date.now() + 30000; me.bkey = ''; me.downUntil = 0; me.flatUntil = 0; me.hit = 0; toast('🧬 ' + nmOf(from) + ' rallied the team! You move faster for 30 seconds.'); }
+          }
+        }, 80 + Math.hypot(w.x - from.x, w.z - from.z) * 70));
+      }
+    } else if (t === 'step' || t === 'slash' || t === 'pounce') {
+      if (!f.moved && u > (t === 'pounce' ? 0.05 : 0.15)) {
+        f.moved = 1;
+        if (t === 'step') { for (let k = 0; k < 10; k++) cpSpark(from.x + (Math.random() - 0.5) * 0.7, 0.2 + Math.random() * 1.6, from.z + (Math.random() - 0.5) * 0.7, 0x2a2a30, 0.14); }
+        if (from === me && tgt) {   // jump in next to them (behind them for the ninja)
+          const a = t === 'step' ? (tgt.yaw || 0) + Math.PI : Math.atan2(me.x - tgt.x, me.z - tgt.z), d = t === 'pounce' ? 0.55 : 0.75;
+          const p = NAVG.snap(tgt.x + Math.sin(a) * d, tgt.z + Math.cos(a) * d) || [me.x, me.z];
+          const s = { area: 'free', pos: p, anchor: p.slice(), via: [], face: Math.atan2(tgt.x - p[0], tgt.z - p[1]), sit: 0, by: null };
+          try { placeAt(me, s); me.tyaw = s.face; } catch (e) {}
+        }
+      }
+      if (t === 'step' && !f.smoke2 && u > 0.35) { f.smoke2 = 1; for (let k = 0; k < 10; k++) cpSpark(from.x + (Math.random() - 0.5) * 0.7, 0.2 + Math.random() * 1.6, from.z + (Math.random() - 0.5) * 0.7, 0x2a2a30, 0.14); }
+      if (!f.hit && u > (t === 'pounce' ? 0.65 : 0.45)) {
+        f.hit = 1; from.act = { kind: t === 'pounce' ? 'punch' : 'slap', t0: elapsed, dur: 0.5 };
+        if (t !== 'pounce') { for (let k = 0; k < 3; k++) { const m = cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(k ? P.col : 0xffffff, 0.95))); const a = -0.6 + k * 0.55, cx = C[0], cy = C[1] + 0.1, cz = C[2]; const yw = from.yaw || 0, sx = Math.cos(yw) * 0.35, sz = -Math.sin(yw) * 0.35; setBeam(m, [cx - sx, cy + 0.3 + a * 0.2, cz - sz], [cx + sx, cy - 0.3 + a * 0.2, cz + sz], 0.015); m.userData.die = u + 0.3; } fxSound('whoosh'); }
+        else { cpShock(tgt.x, tgt.z, 0xffffff, 1.2); fxSound('thud'); }
+        cpLand(f, tgt);
+      }
+      f.parts.forEach(m => { if (m.userData.die && u > m.userData.die) m.visible = false; });
+    } else if (t === 'portal') {
+      if (!f.op && u > 0.3) {
+        f.op = 1; const rg = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.62, 32), cpMat(P.col, 0.95)); rg.rotation.x = -Math.PI / 2; rg.material.side = THREE.DoubleSide; rg.raycast = () => {}; scene.add(rg); setMask(rg, cpBit(tgt.x, tgt.z));
+        if (tgt.isDummy) { cpLand(f, tgt); scene.remove(rg); }
+        else { cpPerson(tgt, 'portal', 2.0, { ring: rg, obj: [rg] }); floatFx(tgt, '🌀'); }
+        for (let k = 0; k < 10; k++) cpSpark(tgt.x + (Math.random() - 0.5) * 1, 0.1 + Math.random() * 0.4, tgt.z + (Math.random() - 0.5) * 1, P.col, 0.07);
+      }
+      if (f.op && !f.moved && u > 1.2 && tgt === me) {   // come out of a second portal a few steps away
+        f.moved = 1; let p = null;
+        for (let i = 0; i < 12 && !p; i++) { const a = Math.random() * Math.PI * 2, d = 3 + Math.random() * 2.5, q = NAVG.snap(me.x + Math.sin(a) * d, me.z + Math.cos(a) * d); if (q && zoneAt(q[0], q[1]) === zoneAt(me.x, me.z) && Math.hypot(q[0] - me.x, q[1] - me.z) > 2) p = q; }
+        if (p) { try { placeAt(me, { area: 'free', pos: p, anchor: p.slice(), via: [], face: me.yaw, sit: 0, by: null }); } catch (e) {} }
+        toast('🌀 ' + nmOf(from) + ' sent you through a portal!');
+      }
+      if (!f.said && u > 1.5 && tgt && !tgt.isDummy) { f.said = 1; floatFx(tgt, P.txt); }
+    } else if (t === 'tornado') {
+      if (!f.on && u > 0.4) {
+        f.on = 1;
+        if (tgt.isDummy) { cpLand(f, tgt); }
+        else { const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.18, 2.6, 18, 4, true), cpMat(P.col, 0.3)); cone.geometry.translate(0, 1.3, 0); cone.raycast = () => {}; scene.add(cone); cpPerson(tgt, 'tornado', 2.8, { cone: cone, obj: [cone] }); floatFx(tgt, P.txt); if (tgt === me) toast('🌪️ ' + nmOf(from) + '’s whirlwind picked you up!'); }
+      }
+    } else if (t === 'drain') {
+      if (!f.b && u > 0.2) { f.b = []; for (let k = 0; k < 3; k++) f.b.push(cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(k ? P.col : 0xffffff, k ? 0.5 : 0.9)))); f.orbs = []; for (let k = 0; k < 5; k++) { const o = cpAdd(f, new THREE.Mesh(PW_SPH, cpMat(P.col, 0.9))); o.scale.setScalar(0.06); f.orbs.push(o); } }
+      if (f.b) {
+        const H = cpHands(from)[1], on = u < 1.55;
+        f.b.forEach((m, k) => { m.visible = on; if (on) setBeam(m, C, H, k ? 0.06 + Math.sin(u * 20 + k) * 0.02 : 0.018); });
+        f.orbs.forEach((o, k) => { const q = ((u * 1.6 + k / 5) % 1); o.visible = on; o.position.set(C[0] + (H[0] - C[0]) * q, C[1] + (H[1] - C[1]) * q, C[2] + (H[2] - C[2]) * q); setMask(o, cpBit(o.position.x, o.position.z)); });
+        if (!f.hit && u > 0.5) {
+          f.hit = 1;
+          if (tgt.isDummy) cpLand(f, tgt);
+          else { cpPerson(tgt, 'drained', 15); floatFx(tgt, P.txt); if (tgt === me) { const fx = me.fx || (me.fx = {}); fx.spd = 0.6; fx.spdUntil = Date.now() + 15000; me.bkey = ''; toast('💚 ' + nmOf(from) + ' drained your energy! You’re slow for 15 seconds.'); } }
+          floatFx(from, '💪 Power up!');
+          if (from === me) { const fx = me.fx || (me.fx = {}); fx.spd = 1.4; fx.spdUntil = Date.now() + 20000; me.bkey = ''; }
+        }
+      }
+    } else if (t === 'lift') {
+      if (!f.arcs && u > 0.2) { f.arcs = []; for (let k = 0; k < 4; k++) f.arcs.push(cpAdd(f, new THREE.Mesh(PW_CYL, cpMat(k % 2 ? 0xffffff : P.col, 0.7)))); if (tgt.isDummy) cpLand(f, tgt); else { cpPerson(tgt, 'lift', 3.3); floatFx(tgt, P.txt); if (tgt === me) toast('🧲 ' + nmOf(from) + ' is lifting you with magnetism!'); } }
+      if (f.arcs) {
+        const H = cpHands(from), on = u < 3.4, T = cpChest(tgt);
+        f.arcs.forEach((m, k) => { const S = H[k % 2], mid = [(S[0] + T[0]) / 2 + (Math.random() - 0.5) * 0.3, (S[1] + T[1]) / 2 + 0.3 + (Math.random() - 0.5) * 0.3, (S[2] + T[2]) / 2 + (Math.random() - 0.5) * 0.3]; m.visible = on && Math.random() < 0.8; if (on) setBeam(m, k < 2 ? S : mid, k < 2 ? mid : T, 0.02); });
+      }
+    } else if (t === 'mind') {
+      if (!f.rings) { f.rings = []; for (let k = 0; k < 5; k++) { const r = cpAdd(f, new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 6, 24), cpMat(P.col, 0.9))); r.visible = false; f.rings.push(r); } }
+      const E = cpEyes(from), T = [tgt.x, (tgt.isDummy ? 1.4 : 1.6), tgt.z];
+      f.rings.forEach((r, k) => { const q = (u - 0.3 - k * 0.12) / 0.6; r.visible = q > 0 && q < 1; if (!r.visible) return; r.position.set(E[0] + (T[0] - E[0]) * q, E[1] + (T[1] - E[1]) * q, E[2] + (T[2] - E[2]) * q); r.lookAt(T[0], T[1], T[2]); r.scale.setScalar(0.7 + q * 1.2); setMask(r, cpBit(r.position.x, r.position.z)); });
+      if (!f.hit && u > 0.95) {
+        f.hit = 1;
+        if (tgt.isDummy) cpLand(f, tgt);
+        else {
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.02, 6, 24), cpMat(P.col, 0.85)); halo.rotation.x = Math.PI / 2; halo.raycast = () => {}; scene.add(halo);
+          cpPerson(tgt, 'mind', 8, { halo: halo, obj: [halo] }); floatFx(tgt, P.txt);
+          if (tgt === me) { try { if (me.mode === 'sit') { const p = [me.x, me.z]; placeAt(me, { area: 'free', pos: p, anchor: p.slice(), via: [], face: me.yaw, sit: 0, by: null }); } startDance(me, rnd(DANCE_IDS), 8); } catch (e) {} toast('🧠 ' + nmOf(from) + ' is controlling your mind… you can’t stop dancing!'); }
+        }
+      }
+    }
+    return u > f.dur;
+  }
+  function cpTick(dt) {
+    workers.forEach(w => { try { cpPersonTick(w, dt); } catch (e) { w._cpx = null; } });
+    for (let i = CP.list.length - 1; i >= 0; i--) {
+      const f = CP.list[i], u = elapsed - f.t0; let done = true;
+      try {
+        if (f.kind === 'spark') { const m = f.parts[0], k = u / f.dur; if (k < 1) { done = false; m.position.y += dt * f.vy; m.scale.multiplyScalar(0.96); m.material.opacity = 0.9 * (1 - k); } }
+        else if (f.kind === 'ring') { const k = u / f.dur; if (k < 1) { done = false; const r = f.r0 + (f.r1 - f.r0) * (1 - Math.pow(1 - k, 2)); f.m.scale.set(r, r, r); f.m.material.opacity = 0.85 * (1 - k); } }
+        else done = cpStep(f, dt);
+      } catch (e) { done = true; if (!cpTick.warned) { cpTick.warned = true; console.warn('costume power:', e); } }
+      if (done) { f.parts.forEach(o => { if (o.parent) o.parent.remove(o); o.traverse && o.traverse(c => { if (c.material && c.material.dispose) c.material.dispose(); }); }); CP.list.splice(i, 1); }
+    }
+    const mine = cpOf(me), key = mine ? mine.id : '';
+    if (key !== CP.was) { CP.was = key; try { renderEmoteBar(); } catch (e) {} if (mine && CP.told !== key && !setupOpen) { CP.told = key; setTimeout(() => toast(mine.e + ' Your costume power: ' + mine.n + '! Click someone → ' + mine.e + ' ' + mine.n + ', or press G' + (mine.t === 'area' || mine.t === 'rally' ? '.' : ' to use it on the nearest person.')), 900); } }
+  }
+  // you use your power: on a person (from their card), on the training dummy, or (no target) on the nearest person
+  function cpUse(tgt) {
+    const mine = cpOf(me);
+    if (!mine) { toast('🦸 Put on a costume first (Customize → Costumes). Each costume has its own power.'); return; }
+    if (me.downUntil > Date.now()) { toast('💫 You’re still seeing stars…'); return; }
+    if (elapsed - CP.cool < 2.2) { toast('⏳ Your power is recharging…'); return; }
+    const area = mine.t === 'area' || mine.t === 'rally';
+    if (!area) {
+      if (!tgt) {
+        const near = workers.filter(w => w !== me && !w.carriedBy && GRP(zoneAt(w.x, w.z)) === GRP(zoneAt(me.x, me.z))).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z));
+        tgt = near[0] && Math.hypot(near[0].x - me.x, near[0].z - me.z) < 10 ? near[0] : (Math.hypot(DUMMY.x - me.x, DUMMY.z - me.z) < 10 ? DUMMY : null);
+        if (!tgt) { toast(mine.e + ' Nobody is close enough. Walk up to someone (or the training dummy) and press G.'); return; }
+      }
+      if (tgt === me) return;
+      if (!tgt.isDummy && GRP(zoneAt(tgt.x, tgt.z)) !== GRP(zoneAt(me.x, me.z))) { toast(tgt.name + ' is in another room.'); return; }
+      if (Math.hypot(tgt.x - me.x, tgt.z - me.z) > 12) { toast(mine.e + ' Get a bit closer to ' + tgtName(tgt) + ' first.'); return; }
+    }
+    CP.cool = elapsed;
+    if (me.emote) setEmote(me, null);
+    if (me.mode === 'sit' && !(me.at && me.at.lie)) { const p = [me.x, me.z]; try { placeAt(me, { area: 'free', pos: p, anchor: p.slice(), via: [], face: me.yaw, sit: 0, by: null }); } catch (e) {} }
+    cpFire(me, area ? null : tgt, mine.id);
+    if (NET.on) netSend({ t: 'ev', k: 'cpow', item: mine.id, to: area ? 'all' : tgt.isDummy ? 'dummy' : String(tgt.netId || 'x') });
+  }
+  function cpNet(w, m) {
+    if (!w || !w.v) return;
+    const id = String(m.item || ''); if (!CPOW[id]) return;
+    const to = String(m.to || ''), area = CPOW[id].t === 'area' || CPOW[id].t === 'rally';
+    const tgt = area ? null : to === String(NET.id) ? me : to === 'dummy' ? DUMMY : peerW(to);
+    if (!area && !tgt) return;
+    cpFire(w, tgt, id);
+  }
+  function cpBtn(attr) { const c = cpOf(me); return c ? '<button class="cpw" ' + attr + ' title="Your costume power: ' + esc(c.n) + ' (G)">' + c.e + ' ' + esc(c.n) + '</button>' : ''; }
+
   // ================= ✝️ the priest: bless people with holy water =================
   // Anyone wearing the Priest Cassock can bless: click a person → 💧 Bless, or 💧 Bless all (key B) to sprinkle everyone nearby.
   // Holy water flies from the sprinkler in an arc; the blessed get a halo, sparkles and a lift: it also gets them up and sobers them up.
@@ -21822,6 +22175,7 @@ function main(){
     dogT -= dt; if (dogT <= 0) { dogT = 1.7; if (elapsed > dogAwake) floatFx(dogW, rnd(['z', 'Z', 'zz']), 'z'); }
     if (marker.visible) { if (!me.path.length || me.at !== marker.userData.tgt) marker.visible = false; else { const k = 1 + Math.sin(elapsed * 6) * 0.12; marker.scale.set(k, k, k); } }
     workers.forEach(w => animateWorker(w, dt));
+    try { cpTick(dt); } catch (e) {}
     if (TH.view) thCam(); else if (MV.on) movieCam(dt); else if (walking) stepWalk(dt); else { stepTween(now || performance.now()); applyCam(); }
     olRes(renderer); if (!(TH.view && (TH.rf = (TH.rf || 0) + 1) % 2)) renderer.render(scene, camera);   // in the presentation view the room strip is drawn at half rate
     placeBubbles();
